@@ -1141,6 +1141,22 @@ body::after {
 .screen[data-screen="play"] .dock .sheetlist { min-height: 208px; }
 .screen[data-screen="play"] .dock .dockhead { display: none; }
 
+/* الكارت بياخد ارتفاع الخانة بالظبط، والصورة هي اللي بتتنازل مش النص */
+.screen.play .q-card, .screen[data-screen="reveal"] .q-card { height: 100%; max-height: 100%; display: flex; flex-direction: column; }
+.screen.play .q-card .artwrap, .screen[data-screen="reveal"] .q-card .artwrap { flex: 1 1 auto; min-height: 64px; }
+.screen.play .q-card .q, .screen[data-screen="reveal"] .q-card .q { flex: 0 0 auto; }
+.screen.play .q-card .credit, .screen[data-screen="reveal"] .q-card .credit { flex: 0 0 auto; }
+
+/* نفس الحاجة لوضع التجربة (الشاشة مش .play) */
+.screen[data-screen="play"] .q-card { height: 100%; max-height: 100%; display: flex; flex-direction: column; }
+.screen[data-screen="play"] .q-card .artwrap { flex: 1 1 auto; min-height: 64px; }
+.screen[data-screen="play"] .q-card .q, .screen[data-screen="play"] .q-card .credit { flex: 0 0 auto; }
+
+@media (max-height: 700px) {
+  .screen[data-screen="play"] .dock .sheetlist { min-height: 140px; }
+  .screen[data-screen="play"] .q-card .artwrap { min-height: 48px; }
+}
+
 </style>
 </head>
 <body>
@@ -2188,6 +2204,7 @@ window.STICKERS = [
   var LENGTHS = { 6: ["قصيرة", "٣٠ ثانية للسؤال", 30000], 12: ["كاملة", "٦٠ ثانية للسؤال", 60000], 18: ["ماراثون", "٤٥ ثانية للسؤال", 45000] };
 
   var urlRoom = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  var FORCE_Q = params.get("q") || "";
   var SYNC_KIND = params.get("sync") || (location.protocol === "file:" ? "local" : "mqtt");
   var WS_URL = params.get("ws") || ((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + "/relay");
 
@@ -2377,6 +2394,10 @@ window.STICKERS = [
     }
     if (!picked.length) picked = shuffle(BANK.slice()).slice(0, n);
     var ids = picked.map(function (q) { return q.id; });
+    if (FORCE_Q && BANK.some(function (bq) { return bq.id === FORCE_Q; })) {
+      ids = [FORCE_Q].concat(ids.filter(function (id) { return id !== FORCE_Q; }));
+      return ids;
+    }
     seenSave(seen.concat(ids));
     S.exhausted = exhausted;
     return shuffle(ids);
@@ -2856,7 +2877,11 @@ window.STICKERS = [
     [1, 2].forEach(function (k) {
       var id = m.qids[roundNo() + k];
       if (!id || !window.PHOTO_SRC || !window.PHOTO_SRC[id]) return;
-      try { var im = new Image(); im.src = window.PHOTO_SRC[id]; } catch (e) {}
+      try {
+        var im = new Image();
+        im.onload = function () { try { fitQuestion(); } catch (e) {} };
+        im.src = window.PHOTO_SRC[id];
+      } catch (e) {}
     });
   }
 
@@ -3334,6 +3359,7 @@ window.STICKERS = [
       var inp = app.querySelector('[data-t="answer"]');
       if (inp) inp.focus();
     }
+    if (p === "play" || p === "rate" || p === "reveal") fitQuestion();
     if (p === "reveal") { revealSfx(); celebrateReveal(); }
     celebrate(p);
     update();
@@ -3410,6 +3436,29 @@ window.STICKERS = [
     S.celebrated = roundNo();
     var host = app.querySelector('[data-t="celebrate"]') || app.querySelector(".q-card");
     ART.burst(host, catOf(qq).color);
+  }
+
+  function fitQuestion() {
+    var card = app.querySelector('.q-card'), qq = app.querySelector('.q-card .q');
+    if (!card || !qq) return;
+    qq.style.fontSize = "";
+    var art = app.querySelector('.artwrap');
+    if (art) { art.style.maxHeight = ""; art.style.display = ""; }
+    var box = card.closest(".qhero") || card.closest(".mid") || card.parentNode;
+    var size = parseFloat(getComputedStyle(qq).fontSize) || 22;
+    var steps = 0;
+    function over() {
+      var cb = card.getBoundingClientRect().bottom, bb = box.getBoundingClientRect().bottom;
+      return card.scrollHeight > card.clientHeight + 1 || cb > bb + 1;
+    }
+    while (over() && size > 12 && steps < 18) {
+      size -= 1; steps++;
+      qq.style.fontSize = size + "px";
+      if (steps === 4 && art) art.style.maxHeight = "20vh";
+      if (steps === 7 && art) art.style.maxHeight = "14vh";
+      if (steps === 10 && art) art.style.maxHeight = "9vh";
+    }
+    if (over() && art) { art.style.display = "none"; }
   }
 
   function update() {
