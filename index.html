@@ -1123,6 +1123,15 @@ body::after {
 /* شاشات مش فاضية: كروت أكبر */
 .games .grow { min-height: 104px; }
 
+/* وضع التجربة: صفوف الاختيار كاملة فوق زرار الإرسال */
+.screen[data-screen="play"] .mid { overflow-y: auto; }
+.screen[data-screen="play"] .mid .who-card .whoart { display: none; }
+.screen[data-screen="play"] .mid .who-card { padding: 8px 10px; }
+.screen[data-screen="play"] .mid .whobtn { min-height: 44px; }
+.solo-input { margin-top: 6px; }
+.solo-input .lbl { display: block; font-size: 10px; font-weight: 800; color: #6E739B; margin-bottom: 3px; }
+.screen[data-screen="play"] .mid .artwrap { max-height: 30vh; }
+
 </style>
 </head>
 <body>
@@ -2879,7 +2888,7 @@ window.STICKERS = [
     var soloRow = S.solo ? '' :
       '<button class="grow solo" data-t="solo"><span class="gicon">' + icon("who", 34) + '</span>' +
       '<span class="gtxt"><b>العب لوحدك</b><i>جرّب اللعبة من غير ما تستنى حد.</i></span></button>';
-    return '<div class="screen" data-screen="games">' +
+    return '<div class="screen" data-screen="games">' + navRow() +
       '<h1 class="screentitle">اختار لعبة</h1>' +
       '<div class="mid"><div class="games">' + cards + soloRow + lastRow + '</div>' +
       '<div class="gsteps">' +
@@ -2911,7 +2920,7 @@ window.STICKERS = [
       return '<button class="lenpill' + (on ? " on" : "") + '" data-t="pickround" data-n="' + n + '">' + L[0] + ' · ' + n + '</button>';
     }).join("");
     var n0 = m.rounds || g.rounds;
-    return '<div class="screen" data-screen="cats">' +
+    return '<div class="screen" data-screen="cats">' + navRow() +
       '<h1 class="screentitle">' + (isWho ? 'مين فينا؟' : 'اختار الفئة') + '</h1>' +
       '<div class="mid">' +
       (isWho ? '<div class="card center"><p class="hint">مش محتاجة فئات: الاتنين بيختاروا واحد منكم في كل جملة.</p></div>' :
@@ -3162,7 +3171,7 @@ window.STICKERS = [
         '<div class="tieline">محدش كسب… ولا حد خسر</div>' +
         '<div class="scorebits">' + esc(resultSentence(winner, loser, sc)) + '</div></div>';
     }
-    return '<div class="screen result" data-screen="result">' +
+    return '<div class="screen result" data-screen="result">' + navRow() +
       '<div class="rgroup">' + hero +
       '<button class="btn btn-primary big" data-t="again">' + icon("rematch", 22) + ' ماتش تاني</button>' +
       (S.solo ? '' : '<button class="btn btn-ghost small" data-t="shareresult">' + icon("share", 18) + ' ابعت النتيجة</button>') +
