@@ -1508,6 +1508,35 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   .screen[data-screen="play"]:has(.dock.solo) .q-card .q { font-size: 15px; }
 }
 
+/* شاشة قصيرة (360×640): الصورة تبقى مصغّرة جنب السؤال بدل شريط مقصوص */
+@media (max-height: 700px) {
+  .screen[data-screen="play"]:has(.dock.solo) .q-card {
+    display: grid;
+    grid-template-columns: 1fr 64px;
+    grid-template-areas: "q art" "credit art";
+    align-items: start;
+    padding-bottom: 8px;
+  }
+  .screen[data-screen="play"]:has(.dock.solo) .q-card .artwrap {
+    grid-area: art;
+    width: 64px; height: 64px; min-height: 0; max-height: none;
+    margin: 9px 0 0 9px;
+    border: 3px solid var(--line); border-radius: 12px;
+    overflow: hidden; flex: 0 0 auto;
+  }
+  .screen[data-screen="play"]:has(.dock.solo) .q-card .artwrap img,
+  .screen[data-screen="play"]:has(.dock.solo) .q-card .artwrap > * {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .screen[data-screen="play"]:has(.dock.solo) .q-card .q {
+    grid-area: q; margin: 10px 10px 0 0; font-size: 15px; line-height: 1.35;
+  }
+  .screen[data-screen="play"]:has(.dock.solo) .q-card .credit {
+    grid-area: credit; margin: 4px 10px 0 0; font-size: 9.5px; text-align: start;
+  }
+  .screen[data-screen="play"]:has(.dock.solo) .q-card .cat-chip { display: none; }
+}
+
 </style>
 </head>
 <body>
