@@ -547,6 +547,19 @@ img.sticker { width: 88px; height: 88px; display: block; }
 
 .cat-chip { z-index: 2; }
 
+/* v7.1 — إصلاحات */
+.roundpill b { color: #fff; font-weight: 800; }
+.roundpill { min-width: 54px; text-align: center; }
+.ans b { font-size: 17px; line-height: 1.5; display: block; margin-top: 2px; }
+.anshead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.statusline:empty { display: none; }
+.screen[data-screen="play"] > .mid,
+.screen[data-screen="reveal"] > .mid { justify-content: center; }
+.q-card .q-art, .q-card .q-photo, .q-card .ph { height: clamp(180px, 32vh, 300px); }
+.screen.chat-open .q-card .q-art,
+.screen.chat-open .q-card .q-photo,
+.screen.chat-open .q-card .ph { height: 0; }
+
 </style>
 </head>
 <body>
@@ -2237,10 +2250,10 @@ window.STICKERS = [
       return '<div class="screen" data-screen="reveal">' + topbar() +
         '<div class="mid">' + artCard(qq, true) +
         '<div class="reveal-grid">' +
-        '<div class="ans ' + (okA ? "good" : "bad") + '"><div class="anshead"><span class="tag">' + esc(nameOf("A")) + '</span>' +
+        '<div class="ans ' + (okA ? "good" : "bad") + '"><div class="anshead"><span class="tag">إجابة ' + esc(nameOf("A")) + '</span>' +
         '<span class="pts ' + (okA ? "plus" : "zero") + '" dir="ltr">' + (okA ? "+3" : "0") + '</span></div>' +
         '<b>' + esc(a.A ? a.A.text : "مجاوبش") + '</b></div>' +
-        '<div class="ans ' + (okB ? "good" : "bad") + '"><div class="anshead"><span class="tag">' + esc(nameOf("B")) + '</span>' +
+        '<div class="ans ' + (okB ? "good" : "bad") + '"><div class="anshead"><span class="tag">إجابة ' + esc(nameOf("B")) + '</span>' +
         '<span class="pts ' + (okB ? "plus" : "zero") + '" dir="ltr">' + (okB ? "+3" : "0") + '</span></div>' +
         '<b>' + esc(a.B ? a.B.text : "مجاوبش") + '</b></div>' +
         '</div>' +
