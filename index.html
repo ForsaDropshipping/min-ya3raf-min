@@ -424,6 +424,7 @@ h1 { font-size: 30px; line-height: 1.3; margin: 0 0 6px; font-weight: 800; lette
 .stickers .stk { padding: 2px; background: none; border: 0; cursor: pointer; }
 .stickers .stk img { width: 34px; height: 34px; display: block; }
 img.sticker { width: 88px; height: 88px; display: block; }
+.btn-install { background: #fff; border: 1.5px dashed var(--gold); color: #8A6A2F; }
 
 </style>
 </head>
@@ -1249,7 +1250,7 @@ window.STICKERS = [
     revealRound: -1, revealAt: 0, rateRound: -1, rateAt: 0,
     themTypingAt: 0, lastThemTyping: 0, lastBeat: 0, lastTyping: 0,
     submitted: false, error: "", celebrated: -1,
-    view: null, inline: false, chatSeen: 0, chatInput: "",
+    view: null, inline: false, installHint: "", chatSeen: 0, chatInput: "",
     rec: null, recStart: 0, playing: null, audio: null, micErr: "", sfxRound: -1,
     solo: params.get("solo") === "1"
   };
@@ -1761,6 +1762,8 @@ window.STICKERS = [
       '<div class="row"><input class="input code-input" data-t="code" placeholder="AB12" maxlength="4" autocapitalize="characters" autocomplete="off">' +
       '<button class="btn btn-ghost" data-t="join">ادخل</button></div>' +
       '<p class="err" data-t="err">' + esc(S.error) + '</p>' +
+      (isStandalone() ? '' : '<button class="btn btn-install" data-t="install">ثبّت اللعبة على الشاشة</button>' +
+        (S.installHint ? '<p class="hint center">' + S.installHint + '</p>' : '')) +
       '<button class="btn btn-solo" data-t="solo">العب لوحدك · تجربة</button>' +
       '</div></div>' +
       '<p class="foot">لعبة لشخصين · من غير تحميل ولا حساب</p></div>';
@@ -2366,7 +2369,17 @@ window.STICKERS = [
     var el = e.target.closest("[data-t]");
     if (!el) return;
     var t = el.getAttribute("data-t");
-    if (t === "sticker") {
+    if (t === "install") {
+      var dp = window.__deferredPrompt;
+      if (dp && dp.prompt) {
+        dp.prompt();
+        dp.userChoice && dp.userChoice.then(function () { window.__deferredPrompt = null; });
+      } else {
+        S.installHint = "من كروم: النقط التلاتة فوق يمين ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». لو اللينك فاتح جوه تليجرام، اختار الأول «فتح في المتصفح».";
+        render();
+      }
+    }
+    else if (t === "sticker") {
       sendSticker(STICKERS[parseInt(el.getAttribute("data-i"), 10)] || "");
       S.inline = true; render();
     }
@@ -2547,6 +2560,15 @@ window.STICKERS = [
     set("players/" + S.role + "/typing", null);
     set("answers/" + roundNo() + "/" + S.role, { text: v, at: Date.now() });
     render();
+  }
+
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    window.__deferredPrompt = e;
+    try { render(); } catch (er) {}
+  });
+  function isStandalone() {
+    try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch (e) { return false; }
   }
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
