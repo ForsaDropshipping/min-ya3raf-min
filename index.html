@@ -1578,6 +1578,54 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   height: 40px; max-height: 96px; padding-top: 9px; padding-bottom: 9px;
 }
 
+/* شرارات الاحتفال: نقط صغيرة جوه الكارت، مش طبقات ملوّنة على الشاشة كلها */
+.q-card { position: relative; }
+.burstbit {
+  position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-radius: 3px;
+  pointer-events: none; z-index: 3; opacity: 0;
+  animation: burstOut .95s cubic-bezier(.2, .8, .3, 1) forwards;
+}
+@keyframes burstOut {
+  0% { transform: translate(-50%, -50%) scale(.5); opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) rotate(var(--r)) scale(.9); opacity: 0; }
+}
+
+/* قائمة الوقفة */
+.mbox.pause { text-align: center; }
+.mbox.pause .pcol { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 6px; }
+.mbox.pause .pcol .btn { width: 100%; }
+.mbox.pause .linkbtn.quiet { margin-top: 2px; }
+
+/* شاشة التقييم على 360: كل حاجة تبان من غير ما تتقص */
+@media (max-height: 700px) {
+  .screen[data-screen="rate"] { gap: 6px; }
+  .screen[data-screen="rate"] .artwrap { max-height: 16vh; }
+  .screen[data-screen="rate"] .ratebox { gap: 6px; }
+  .screen[data-screen="rate"] .ratetitle { font-size: 12.5px; }
+  .screen[data-screen="rate"] .ratebtn { padding: 6px 2px; border-width: 2.5px; border-radius: 12px; box-shadow: 2px 2px 0 #07071A; }
+  .screen[data-screen="rate"] .ratebtn b { font-size: 15px; }
+  .screen[data-screen="rate"] .ratebtn small { font-size: 8.5px; }
+  .screen[data-screen="rate"] .ans { padding: 6px 8px; }
+  .screen[data-screen="rate"] .ans b { font-size: 13px; }
+}
+
+/* الشات فاضي؟ ما ياخدش نص الشاشة */
+.dock .sheetlist .emptychat { padding: 6px 0; }
+.dock:has(.emptychat) .sheetlist { min-height: 46px; }
+
+/* شات فاضي = مساحة أصغر */
+.dock:has(.emptychat) { max-height: 24%; }
+.dock:has(.emptychat) .sheetlist { min-height: 40px; }
+.dock:has(.emptychat) .emptychat { padding: 2px 0; font-size: 11.5px; }
+
+/* الكشف على 360: الأسماء ما تتقصّش */
+@media (max-height: 700px) {
+  .screen[data-screen="reveal"] .half { padding: 5px 10px; gap: 2px; }
+  .screen[data-screen="reveal"] .split { padding-bottom: 2px; }
+  .screen[data-screen="reveal"] .stamp { padding: 4px 8px; font-size: 12px; }
+}
+
 </style>
 </head>
 <body>
@@ -2357,7 +2405,7 @@ window.STICKERS = [
     if (!host) return;
     for (var i = 0; i < 16; i++) {
       var p = document.createElement("i");
-      p.className = "confetti";
+      p.className = "burstbit";
       p.style.background = color || "#E8A33D";
       p.style.setProperty("--x", (Math.random() * 200 - 100).toFixed(0) + "px");
       p.style.setProperty("--y", (-30 - Math.random() * 80).toFixed(0) + "px");
@@ -3742,7 +3790,7 @@ window.STICKERS = [
         (S.solo ? '' : '<button class="solo-mini" data-t="solo">العب لوحدك</button>') +
       '</div></div>' +
       '<button class="btn btn-primary big lever" data-t="startgame">' + icon("play", 22) + ' ابدأ ' +
-        ((GAMES[curGame] || {}).kind === "who" ? "١٢ جملة" : "١٢ سؤال") + '</button>' +
+        ((GAMES[curGame] || {}).kind === "who" ? "١٠ جمل" : "١٠ أسئلة") + '</button>' +
       chatBar() + '</div>';
   }
 
@@ -4174,11 +4222,16 @@ window.STICKERS = [
   }
 
   function confirmExitBox() {
-    return '<div class="modal"><div class="mbox">' +
-      '<b>تطلع من الماتش؟</b>' +
-      '<p>' + (S.solo ? "الجولة هتتقفل." : "صاحبك هيعرف إنك خرجت، ومش هيفضل مستني.") + '</p>' +
-      '<div class="mrow"><button class="btn btn-primary" data-t="exitnow">اخرج</button>' +
-      '<button class="btn btn-ghost" data-t="cancelExit">كمّل</button></div>' +
+    var host = isHost() || S.solo;
+    return '<div class="modal"><div class="mbox pause">' +
+      '<b>وقفة صغيرة</b>' +
+      '<p>' + (S.solo ? "الجولة هتتقفل لو خرجت." : "الغرفة والكود بيفضلوا زي ما هما.") + '</p>' +
+      '<div class="pcol">' +
+        '<button class="btn btn-primary" data-t="cancelExit">كمّل اللعب</button>' +
+        (host ? '<button class="btn btn-ghost" data-t="restartmatch">ابدأ من الأول</button>' : '') +
+        (host ? '<button class="btn btn-ghost" data-t="changegame">غيّر اللعبة</button>' : '') +
+      '</div>' +
+      '<button class="linkbtn quiet" data-t="exitnow">اخرج من الغرفة</button>' +
       '</div></div>';
   }
 
@@ -4215,6 +4268,17 @@ window.STICKERS = [
     }
   }
   function render() {
+    try { renderSafe(); }
+    catch (e) {
+      try { console.error("render failed", e); } catch (er) {}
+      S.renderKey = null;
+      app.innerHTML = '<div class="screen" data-screen="home"><div class="navrow"><span class="navsp"></span></div>' +
+        '<div class="mid center"><div class="card center"><b>حصلت مشكلة في الشاشة</b>' +
+        '<p class="hint">مفيش حاجة ضاعت. دوس تحت ونرجعك من الأول.</p>' +
+        '<button class="btn btn-primary" data-t="hardreset">رجّعني للرئيسية</button></div></div></div>';
+    }
+  }
+  function renderSafe() {
     if (S.panel && (meta() && meta().roundStartedAt) !== (S.panelAt || null)) { S.panel = null; }
     if (S.view === "chat") {
       var key = "chat|" + allMsgs().length + "|" + (S.rec ? "rec" : "") + "|" + (S.playing || "") + "|" + (S.micErr ? 1 : 0);
@@ -4695,9 +4759,21 @@ window.STICKERS = [
     else if (t === "navexit") { S.confirmExit = true; S.renderKey = null; render(); }
     else if (t === "cancelExit") { S.confirmExit = false; S.renderKey = null; render(); }
     else if (t === "exitnow") { S.confirmExit = false; leaveRoom(); }
+    else if (t === "hardreset") { S.confirmExit = false; leaveRoom(); }
+    else if (t === "restartmatch") {
+      if (isHost() || S.solo) {
+        S.confirmExit = false;
+        set("answers", null); set("ratings", null);
+        set("meta/round", 0); set("meta/revealAt", null); set("meta/revealRound", null);
+        set("meta/roundStartedAt", Date.now());
+        S.roundSeen = -1; S.revealRound = -1; S.rateRound = -1; S.submitted = false;
+        S.celebrated = -1; S.sfxRound = -1; S.renderKey = null; render();
+      }
+    }
     else if (t === "editans") { set("answers/" + roundNo() + "/" + S.role, null); S.submitted = false; S.renderKey = null; render(); }
     else if (t === "changegame") {
       if (isHost() || S.solo) {
+        S.confirmExit = false;
         S.panel = null; S.panelAt = null; S.submitted = false; S.revealRound = -1; S.rateRound = -1; S.roundSeen = -1;
         set("answers", null); set("ratings", null);
         set("meta/game", null); set("meta/gameKind", null); set("meta/qids", null);
