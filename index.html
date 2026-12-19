@@ -1295,6 +1295,7 @@ window.STICKERS = [
     });
   }
   /* ---------------- أصوات بسيطة من غير ملفات ---------------- */
+  var BUILD = "v5";
   var AC = null, MUTED = false;
   try { MUTED = localStorage.getItem("mq_mute") === "1"; } catch (e) {}
   function ac() {
@@ -1743,8 +1744,11 @@ window.STICKERS = [
   }
 
   function chatBar() {
-    if (S.solo) return "";
     var n = unread();
+    if (S.solo) {
+      return '<div class="bottombar"><button class="chatpill" data-t="openchat">' +
+        '<span class="cico">✉</span> الشات · تجربة</button></div>';
+    }
     return '<div class="bottombar"><button class="chatpill" data-t="openchat">' +
       '<span class="cico">✉</span> الشات' + (n ? '<b class="badge">' + n + '</b>' : "") + '</button></div>';
   }
@@ -1765,8 +1769,10 @@ window.STICKERS = [
       (isStandalone() ? '' : '<button class="btn btn-install" data-t="install">ثبّت اللعبة على الشاشة</button>' +
         (S.installHint ? '<p class="hint center">' + S.installHint + '</p>' : '')) +
       '<button class="btn btn-solo" data-t="solo">العب لوحدك · تجربة</button>' +
+      '<button class="btn btn-ghost" data-t="soundtest">🔊 جرّب الصوت</button>' +
+      (S.soundMsg ? '<p class="hint center" data-t="soundmsg">' + esc(S.soundMsg) + '</p>' : '') +
       '</div></div>' +
-      '<p class="foot">لعبة لشخصين · من غير تحميل ولا حساب</p></div>';
+      '<p class="foot">لعبة لشخصين · من غير تحميل ولا حساب · نسخة ' + BUILD + '</p></div>';
   }
 
   function screenJoin() {
@@ -1906,7 +1912,7 @@ window.STICKERS = [
         '<div class="card q-card who-card"><div class="whoart">#</div><h2 class="q">' + esc(qq.q) + '</h2></div>' +
         '<div class="role-tag">اكتب رقمين من ١ لـ ١٠٠</div>' + nin("A") + nin("B") +
         '<button class="btn btn-primary" data-t="solonumsubmit">ابعت الأرقام</button></div>' +
-        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين بعتوا" : "اكتب الرقمين وابعت") + '</div></div>';
+        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين بعتوا" : "اكتب الرقمين وابعت") + '</div></div>' + chatBar();
     }
     if (qq.type === "who") {
       function pick(role) {
@@ -1914,13 +1920,13 @@ window.STICKERS = [
           var on = a[role] && a[role].pick === who2;
           return '<button class="chip' + (on ? " on" : "") + '" data-t="solowho" data-role="' + role + '" data-pick="' + who2 + '">' + esc(nameOf(who2)) + '</button>';
         }).join("");
-        return '<div class="solo-input"><label class="lbl">اختيار ' + esc(nameOf(role)) + '</label><div class="chips">' + opts + '</div></div>';
+        return '<div class="solo-input"><label class="lbl">اختيار ' + esc(nameOf(role)) + '</label><div class="chips">' + opts + '</div></div>' + chatBar();
       }
       return '<div class="screen" data-screen="play">' + topbar() +
         '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' + whoCard(qq) +
         '<div class="role-tag">اختار للاتنين</div>' + pick("A") + pick("B") +
         '<button class="btn btn-primary" data-t="solowhosubmit">ابعت الاختيارين</button></div>' +
-        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين اختاروا" : "اختار للاتنين وابعت") + '</div></div>';
+        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين اختاروا" : "اختار للاتنين وابعت") + '</div></div>' + chatBar();
     }
     var g = guesserOf(r), t = other(g);
     var lab = {};
@@ -1942,7 +1948,7 @@ window.STICKERS = [
       '<input class="input" data-t="soloB" value="' + esc(a.B ? a.B.text : "") + '" maxlength="70" autocomplete="off"></div>' +
       '<button class="btn btn-primary" data-t="solosubmit">ابعت الإجابات</button>' +
       '</div>' +
-      '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين جاوبوا" : "اكتب الإجابتين وابعت") + '</div></div>';
+      '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين جاوبوا" : "اكتب الإجابتين وابعت") + '</div></div>' + chatBar();
   }
 
   function whoButtons(a) {
@@ -2160,7 +2166,7 @@ window.STICKERS = [
   function chatSheet() {
     var list = allMsgs(), rec = S.rec;
     return '<div class="sheet" data-t="sheet">' +
-      '<div class="sheethead"><b>الشات</b><span class="tiny">' + (S.status === "online" ? "متصل" : "بيتصل…") + '</span>' +
+      '<div class="sheethead"><b>الشات</b><span class="tiny">' + (S.solo ? "وضع التجربة · رسايلك مش بتتبعت لحد" : (S.status === "online" ? "متصل" : "بيتصل…")) + '</span>' +
       '<button class="sheetclose" data-t="closeinline">✕</button></div>' +
       '<div class="sheetlist" data-t="msglist">' +
       (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة 👋</div>') +
@@ -2223,7 +2229,7 @@ window.STICKERS = [
     var html = p === "home" ? screenHome() : p === "join" ? screenJoin() : p === "lobby" ? screenLobby() :
       p === "games" ? screenGames() : p === "cats" ? screenCats() :
       p === "play" ? screenPlay() : p === "rate" ? screenRate() : p === "reveal" ? screenReveal() : screenResult();
-    if (S.inline && !S.solo && (p === "play" || p === "reveal" || p === "rate")) html += chatSheet();
+    if (S.inline && (p === "play" || p === "reveal" || p === "rate")) html += chatSheet();
     app.innerHTML = html;
     var sl = app.querySelector('[data-t="msglist"]');
     if (sl) sl.scrollTop = sl.scrollHeight;
@@ -2480,6 +2486,15 @@ window.STICKERS = [
     else if (t === "join") joinRoom();
     else if (t === "submit") submitAnswer();
     else if (t === "avatar") pickAvatar();
+    else if (t === "soundtest") {
+      MUTED = false; try { localStorage.setItem("mq_mute", "0"); } catch (e) {}
+      unlockAudio();
+      sfx("good");
+      setTimeout(function () { sfx("good"); }, 500);
+      var aa = ac();
+      S.soundMsg = aa ? ("الصوت شغال · حالة الصوت: " + aa.state) : "المتصفح مش سامح بالصوت خالص";
+      S.renderKey = null; render();
+    }
     else if (t === "openchat") { S.inline = !S.inline; S.chatSeen = Date.now(); S.renderKey = null; render(); }
     else if (t === "closeinline") { S.inline = false; S.renderKey = null; render(); }
     else if (t === "closechat") { S.view = null; render(); }
@@ -2572,7 +2587,19 @@ window.STICKERS = [
   }
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    try { navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
+    try {
+      var hadSW = !!navigator.serviceWorker.controller;
+      var reloadedOnce = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadSW || reloadedOnce) return;
+        reloadedOnce = true;
+        location.reload();
+      });
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
+        try { reg.update(); } catch (e) {}
+        setInterval(function () { try { reg.update(); } catch (e) {} }, 60000);
+      }).catch(function () {});
+    } catch (e) {}
   }
   resumeIfPossible();
   render();

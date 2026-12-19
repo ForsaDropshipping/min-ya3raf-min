@@ -1,17 +1,51 @@
-/* سيرفس وركر: اللعبة تفتح من غير نت بعد أول زيارة */
-const CACHE = "mq-v3";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest"];
+/* سيرفس وركر — نسخة 5
+   الهدف: اللعبة تفتح من غير نت، وأي تحديث جديد يوصل من غير ما الكاش القديم يمسكه */
+const CACHE = "mq-v5";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {}))))
+      .then(() => self.skipWaiting())
+      .catch(() => {})
+  );
 });
+
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(
+    caches.keys()
+      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+      .catch(() => {})
+  );
 });
+
+self.addEventListener("message", (e) => {
+  if (e.data === "skip-waiting") self.skipWaiting();
+});
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
-  const same = new URL(req.url).origin === location.origin;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+
+  /* التنقل بين الصفحات: الشبكة الأول، والكاش بس لو مفيش نت */
+  if (req.mode === "navigate") {
+    e.respondWith(
+      fetch(req, { cache: "no-store" })
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put("./index.html", copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match("./index.html").then((h) => h || caches.match("./")))
+    );
+    return;
+  }
+
+  /* ملفات ثابتة: الكاش الأول عشان السرعة، والتحميل بيتحدّث مع كل نسخة جديدة */
   e.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
@@ -19,9 +53,6 @@ self.addEventListener("fetch", (e) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         return res;
-      }).catch(() => {
-        if (same && req.mode === "navigate") return caches.match("./index.html");
-        return new Response("", { status: 504, statusText: "offline" });
       });
     })
   );
