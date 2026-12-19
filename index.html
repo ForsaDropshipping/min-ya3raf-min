@@ -2391,6 +2391,28 @@ window.STICKERS = [
   "use strict";
 
   function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+  function loadScript(urls, ok, fail) {
+    var i = 0;
+    (function next() {
+      if (i >= urls.length) { fail && fail(); return; }
+      var src = urls[i++], done = false;
+      var el = document.createElement("script");
+      el.src = src;
+      el.onload = function () { if (!done) { done = true; ok && ok(); } };
+      el.onerror = function () { if (!done) { done = true; next(); } };
+      setTimeout(function () { if (!done) { done = true; dlog("script timeout", src); next(); } }, 7000);
+      document.head.appendChild(el);
+    })();
+  }
+  var MQTT_URLS = [
+    "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js",
+    "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"
+  ];
+  window.warmRelay = function (kind) {
+    if (kind && kind !== "mqtt") return;
+    if (window.mqtt) return;
+    loadScript(MQTT_URLS, function () {}, function () {});
+  };
   function dlog() { try { if (location.search.indexOf("dbg") >= 0) console.log.apply(console, ["[sync]"].concat([].slice.call(arguments))); } catch (e) {} }
 
   function applyPath(doc, path, value) {
@@ -2688,23 +2710,7 @@ window.STICKERS = [
 
     function loadLib(cb) {
       if (window.mqtt) return cb(true);
-      var urls = [
-        "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js",
-        "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"
-      ];
-      var i = 0;
-      function tryOne() {
-        if (i >= urls.length) { dlog("mqtt lib failed"); cb(false); return; }
-        var src = urls[i++];
-        var s = document.createElement("script");
-        var done = false;
-        s.src = src;
-        s.onload = function () { if (!done) { done = true; cb(true); } };
-        s.onerror = function () { if (!done) { done = true; dlog("lib error", src); tryOne(); } };
-        setTimeout(function () { if (!done && !window.mqtt) { done = true; dlog("lib timeout", src); tryOne(); } }, 7000);
-        document.head.appendChild(s);
-      }
-      tryOne();
+      loadScript(MQTT_URLS, function () { cb(!!window.mqtt); }, function () { dlog("mqtt lib failed"); cb(false); });
     }
 
     function connect() {
@@ -3189,6 +3195,7 @@ window.STICKERS = [
   }
 
   /* ---------------- المزامنة ---------------- */
+  try { if (window.warmRelay) window.warmRelay(SYNC_KIND); } catch (e) {}
   function startSync(kind) {
     kind = kind || SYNC_KIND;
     if (S.sync) { try { S.sync.close(); } catch (e) {} }
