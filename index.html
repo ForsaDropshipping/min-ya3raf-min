@@ -758,6 +758,102 @@ body::after {
 .cattile .cico svg { width: clamp(34px, 10.5vw, 44px); height: auto; }
 .gamecard .gicon svg { width: clamp(46px, 14vw, 58px); }
 
+/* توزيع رأسي أحسن: الشاشة مليانة ومش مزنوقة تحت */
+.vs svg { width: clamp(46px, 13vw, 60px); height: auto; }
+.screen.home .namein { font-size: clamp(13px, 3.8vw, 16px); }
+.screen.home .brand svg { width: clamp(30px, 8vw, 40px); }
+
+.games { flex: 1 1 auto; justify-content: center; }
+.gamecard { padding: clamp(14px, 2.6vh, 22px); }
+.gamecard .gicon svg { width: clamp(54px, 16vw, 68px); }
+.gamecard .gname { font-size: clamp(19px, 5.4vw, 24px); }
+
+.catgrid { flex: 1 1 auto; grid-template-rows: repeat(3, 1fr); }
+.cattile { min-height: 0; padding: clamp(8px, 1.8vh, 14px) 6px; }
+.cattile .cico svg { width: clamp(38px, 12vw, 50px); }
+.cattile b { font-size: clamp(12px, 3.4vw, 14.5px); }
+.screen[data-screen="cats"] > .mid { justify-content: flex-start; gap: clamp(8px, 1.6vh, 14px); }
+
+/* الكشف: كل نص متوسّط في نصه */
+.half { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 4px; padding: 30px 10px; }
+.half .hval { text-align: center; flex: 0 0 auto; }
+.half .hwho { flex-direction: column; gap: 3px; }
+.stamp { inset-inline: 10%; }
+
+/* النتيجة */
+.scorebits { font-size: clamp(10.5px, 2.9vw, 12px); color: #5B5F87; line-height: 1.6; padding: 0 8px; }
+.winhero.tie .duo { align-items: center; }
+.winhero.tie .duo .av { width: clamp(76px, 24vw, 108px) !important; height: clamp(76px, 24vw, 108px) !important; }
+.winhero.tie .duo .av:first-child { transform: rotate(-6deg); }
+.winhero.tie .duo .av:last-child { transform: rotate(6deg); }
+.winhero .meet { display: grid; place-items: center; filter: drop-shadow(2px 2px 0 #14142B); }
+.wpts.tie { color: var(--violet); font-size: clamp(26px, 8vw, 38px); }
+.tieline { font-size: clamp(11px, 3.2vw, 13px); color: #5B5F87; }
+
+
+
+/* سطر تعريف بشكل ستيكر بدل الفراغ */
+.screen.home { justify-content: flex-start; }
+.screen.home .duel { flex: 1 1 auto; }
+.tagline { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; flex: 0 0 auto; }
+.tagline i {
+  font-style: normal; font-size: clamp(10px, 2.9vw, 12px); font-weight: 800;
+  background: #FFFFFF; border: 2.5px solid var(--line); border-radius: 999px;
+  padding: 3px 10px; box-shadow: 2px 2px 0 #14142B;
+}
+.tagline i:nth-child(1) { transform: rotate(-3deg); background: #FFF3CC; }
+.tagline i:nth-child(2) { transform: rotate(2deg); background: #E3FFF8; }
+.tagline i:nth-child(3) { transform: rotate(-2deg); background: #EFEBFF; }
+
+
+/* الهوم: الشخصيات في نص المساحة، أكبر، من غير خط تحت الأسماء */
+.screen.home { justify-content: flex-start; }
+.screen.home .duel { flex: 1 1 auto; align-content: center; }
+.screen.home .duelP .av { width: clamp(126px, 36vw, 168px) !important; height: clamp(126px, 36vw, 168px) !important; }
+.screen.home .namein { border-bottom-color: transparent; }
+.screen.home .duelP { gap: 10px; }
+
+/* سطر الشرح داخل بانل النتيجة */
+.winhero .scorebits { max-width: 94%; margin-top: 8px; line-height: 1.65; }
+.winhero.tie .scorebits { color: #4B4E76; }
+
+
+/* التعادل: نصين بلون كل لاعب والاتنين بيتقابلوا في النص */
+.winhero.tie { justify-content: flex-start; padding: clamp(10px, 2vh, 18px) 10px; gap: 6px; }
+.tieSplit { display: flex; flex: 1 1 auto; width: 100%; align-items: stretch; gap: clamp(4px, 1.6vw, 10px); min-height: 0; }
+.tside {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; border-radius: 20px; padding: clamp(10px, 2.4vh, 20px) 6px;
+}
+.tside.a { background: rgba(255, 177, 0, .16); border: 2.5px solid var(--a); }
+.tside.b { background: rgba(0, 191, 165, .16); border: 2.5px solid var(--b); }
+.tside .av { width: 86% !important; height: auto !important; aspect-ratio: 1 / 1; max-width: 128px; animation: bob 2.4s ease-in-out infinite; }
+.tside .tstack { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tside .tname { font-size: clamp(11px, 3.2vw, 14px); font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tside.a .tname { color: #8A5A00; }
+.tside.b .tname { color: #00705F; }
+.tside .tpts { font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-size: clamp(30px, 10vw, 52px); line-height: 1; color: var(--a); }
+.tside.b .tpts { color: var(--b); }
+.tmid { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 2px; }
+.tbadge {
+  background: #FFFFFF; border: 3px solid var(--line); border-radius: 999px; padding: 3px 11px;
+  font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-weight: 800;
+  font-size: clamp(13px, 3.8vw, 17px); box-shadow: 3px 3px 0 #14142B; transform: rotate(-3deg); white-space: nowrap;
+}
+.tiepts { font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-size: clamp(17px, 5vw, 23px); color: var(--violet); }
+.winhero.tie .tieline { font-size: clamp(11px, 3.2vw, 13px); color: #4B4E76; }
+@media (max-height: 640px) {
+  .tside .av { width: 58px !important; height: 58px !important; }
+  .tside .tpts { font-size: 24px; }
+}
+
+
+/* التعادل: البانل على قد المحتوى في نص الشاشة، مش صفحة فاضية */
+.rgroup { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: clamp(6px, 1.4vh, 12px); justify-content: center; }
+.winhero.tie { flex: 0 1 auto; }
+.screen.result .dock { margin-top: auto; flex: 0 0 auto; }
+.tieSplit { flex: 0 1 auto; }
+
 </style>
 </head>
 <body>
@@ -1928,19 +2024,7 @@ window.STICKERS = [
         }
         continue;
       }
-      if (qq.type === "number") {
-      function nin(role) {
-        return '<div class="solo-input"><label class="lbl">رقم ' + esc(nameOf(role)) + '</label>' +
-          '<input class="input" type="number" inputmode="numeric" min="1" max="100" data-t="solonum" data-role="' + role + '" value="' + (a[role] && a[role].num != null ? a[role].num : "") + '"></div>';
-      }
-      return '<div class="screen" data-screen="play">' + topbar() +
-        '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' +
-        '<div class="card q-card who-card"><div class="whoart">#</div><h2 class="q">' + esc(qq.q) + '</h2></div>' +
-        '<div class="role-tag">اكتب رقمين من ١ لـ ١٠٠</div>' + nin("A") + nin("B") +
-        '<button class="btn btn-primary" data-t="solonumsubmit">ابعت الأرقام</button></div>' +
-        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين بعتوا" : "اكتب الرقمين وابعت") + '</div></div>';
-    }
-    if (qq.type === "who") {
+      if (qq.type === "who") {
         if (a.A && a.B && a.A.pick && a.B.pick && a.A.pick === a.B.pick) { out.pts.A += 2; out.pts.B += 2; out.know.A += 2; out.know.B += 2; }
         continue;
       }
@@ -2206,7 +2290,7 @@ window.STICKERS = [
   }
   function chatBar() {
     var ph = phase();
-    if (ph !== "play" && ph !== "reveal" && ph !== "rate") return "";
+    if (ph !== "play" && ph !== "reveal" && ph !== "rate" && ph !== "result") return "";
     var n = unread(), list = allMsgs(), last = list.length ? list[list.length - 1] : null;
     var prev = last
       ? (last.kind === "sticker" ? "ستيكر" : last.kind === "voice" ? "رسالة صوتية" : String(last.text || ""))
@@ -2263,6 +2347,7 @@ window.STICKERS = [
   function screenHome() {
     return '<div class="screen home" data-screen="home">' +
       '<div class="brand">' + ART.logo() + '<span>مين يعرف مين</span></div>' +
+      '<div class="tagline"><i>سؤال واحد</i><i>اتنين</i><i>نفس اللحظة</i></div>' +
       '<div class="duel">' +
         '<div class="duelP a">' + ART.avatar({ avatar: window.AVATAR_SRC.bampino }, "A", 92) +
           '<input class="namein" data-t="name" value="بامبينو" maxlength="16" autocomplete="off" aria-label="اسمك"></div>' +
@@ -2589,6 +2674,15 @@ window.STICKERS = [
       '<button class="btn btn-ghost small sharebtn" data-t="sharereveal">' + icon("share", 18) + ' ابعت على واتساب</button>' +
       '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b></div>' + chatBar() + '</div>';
   }
+  function resultSentence(winner, loser, sc) {
+    function line(role) {
+      var k = sc.known[role] || 0, w = sc.know[role] || 0;
+      return nameOf(role) + ' جاوب ' + k + ' صح وعرف ' + w + ' حاجة عن ' + nameOf(other(role));
+    }
+    if (!winner) return 'الاتنين خدوا نفس النقط (' + sc.pts.A + ' لكل واحد). ' + line("A") + '، و' + line("B") + '.';
+    return line(winner) + '. و' + nameOf(loser) + ' جاوب ' + (sc.known[loser] || 0) + ' صح.';
+  }
+
   function screenResult() {
     var sc = score();
     var winner = sc.pts.A === sc.pts.B ? null : (sc.pts.A > sc.pts.B ? "A" : "B");
@@ -2599,20 +2693,32 @@ window.STICKERS = [
         '<div class="crownbig">' + icon("crown", 40) + '</div>' +
         ART.avatar(players()[winner] || {}, winner, 132) +
         '<div class="wname">' + esc(nameOf(winner)) + '</div>' +
-        '<div class="wpts">' + sc.pts[winner] + '</div></div>' +
+        '<div class="wpts">' + sc.pts[winner] + '</div>' +
+        '<div class="scorebits">' + esc(resultSentence(winner, loser, sc)) + '</div></div>' +
         '<div class="loserrow">' + ART.avatar(players()[loser] || {}, loser, 44) +
         '<b>' + esc(nameOf(loser)) + '</b><span>' + sc.pts[loser] + '</span></div>';
     } else {
       hero = '<div class="winhero tie">' +
-        '<div class="duo">' + ART.avatar(players().A || {}, "A", 92) + ART.avatar(players().B || {}, "B", 92) + '</div>' +
-        '<div class="wname">تعادل</div><div class="wpts">' + sc.pts.A + ' — ' + sc.pts.B + '</div></div>';
+        '<div class="tieSplit">' +
+          '<div class="tside a">' + ART.avatar(players().A || {}, "A", 104) +
+            '<div class="tstack"><div class="tname">' + esc(nameOf("A")) + '</div>' +
+            '<div class="tpts">' + sc.pts.A + '</div></div></div>' +
+          '<div class="tmid">' +
+            '<span class="meet">' + icon("who", 30) + '</span>' +
+            '<div class="tbadge">تعادل</div>' +
+            '<div class="tiepts">' + sc.pts.A + ' : ' + sc.pts.B + '</div></div>' +
+          '<div class="tside b">' + ART.avatar(players().B || {}, "B", 104) +
+            '<div class="tstack"><div class="tname">' + esc(nameOf("B")) + '</div>' +
+            '<div class="tpts">' + sc.pts.B + '</div></div></div>' +
+        '</div>' +
+        '<div class="tieline">محدش كسب… ولا حد خسر</div>' +
+        '<div class="scorebits">' + esc(resultSentence(winner, loser, sc)) + '</div></div>';
     }
     return '<div class="screen result" data-screen="result">' +
-      hero +
-      '<div class="scorebits">عامة ' + sc.known.A + ' · ' + sc.known.B + ' &nbsp;|&nbsp; معرفة بعض ' + sc.know.A + ' · ' + sc.know.B + '</div>' +
+      '<div class="rgroup">' + hero +
       '<button class="btn btn-primary big" data-t="again">' + icon("rematch", 22) + ' ماتش تاني</button>' +
       (S.solo ? '' : '<button class="btn btn-ghost small" data-t="shareresult">' + icon("share", 18) + ' ابعت النتيجة</button>') +
-      chatBar() + '</div>';
+      '</div>' + chatBar() + '</div>';
   }
   function bubble(m) {
     var mine = m.by === S.role;
@@ -3160,6 +3266,20 @@ window.STICKERS = [
   resumeIfPossible();
   render();
   window.__S = S;
+  /* تحميل صور السؤال الجاي قبل ما ييجي */
+  function prefetchPhotos() {
+    var m = meta(); if (!m || !m.qids) return;
+    S._pre = S._pre || {};
+    var start = roundNo() + 1;
+    for (var r = start; r < Math.min(start + 2, totalRounds()); r++) {
+      var qq = qAt(r); if (!qq) continue;
+      var src = (window.PHOTO_SRC || {})[qq.id];
+      if (src && !S._pre[src]) { var im = new Image(); im.src = src; S._pre[src] = im; }
+    }
+  }
+  var _render0 = render;
+  render = function () { _render0(); try { if (phase() === "play" || phase() === "reveal") prefetchPhotos(); } catch (e) {} };
+
   window.__render = render;
 })();
 
