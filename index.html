@@ -431,6 +431,122 @@ h1 { font-size: 30px; line-height: 1.3; margin: 0 0 6px; font-weight: 800; lette
 img.sticker { width: 88px; height: 88px; display: block; }
 .btn-install { background: #fff; border: 1.5px dashed var(--gold); color: #8A6A2F; }
 
+/* ============================================================
+   v7 — إعادة تصميم: هيكل الشاشة، شريط اللعب، والشات الجوهري
+   ============================================================ */
+:root {
+  --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
+  --sh-1: 0 1px 2px rgba(90, 70, 40, .05), 0 8px 22px rgba(90, 70, 40, .07);
+  --sh-2: 0 12px 34px rgba(90, 70, 40, .16);
+  --gold-2: #B8651A;
+}
+
+/* الشاشة: عمود ثابت بارتفاع الشاشة، والمحتوى اللي في النص هو اللي بيتحرك */
+.screen {
+  height: 100dvh; min-height: 0; overflow: hidden;
+  gap: 8px; padding: 10px 14px calc(8px + env(safe-area-inset-bottom));
+}
+.screen > .mid {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 10px; padding-bottom: 2px;
+}
+.screen > .hero { flex: 0 0 auto; }
+
+/* ---------- الهوم ---------- */
+.hero { padding: 6px 4px 0; }
+.logo { width: 58px; height: 58px; margin-bottom: 8px; }
+.hero h1 { font-size: 25px; letter-spacing: -.2px; margin: 0 0 4px; }
+.hero .sub { font-size: 13px; line-height: 1.65; color: var(--muted); margin: 0; }
+.card { border-radius: var(--r-lg); box-shadow: var(--sh-1); padding: 14px; gap: 10px; }
+.btn { min-height: 50px; border-radius: var(--r-md); font-size: 16px; }
+.btn-primary { box-shadow: 0 8px 20px rgba(36, 31, 26, .16); }
+.btn-solo { min-height: 44px; font-size: 14px; }
+.foot { padding-top: 2px; }
+.linkbtn {
+  background: none; border: 0; padding: 4px 6px; font: inherit; font-size: 11.5px;
+  color: #B0A498; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+
+/* ---------- شريط الحالة العلوي ---------- */
+.topbar { gap: 8px; padding: 2px 0 0; }
+.pchip { border-radius: 14px; padding: 5px 8px; background: #fff; border: 1.5px solid var(--line); }
+.roundpill { background: var(--ink); color: #fff; border-radius: 999px; padding: 4px 12px; font-size: 12.5px; }
+.progress { height: 4px; border-radius: 999px; gap: 3px; }
+
+/* ---------- كارت السؤال ---------- */
+.q-card { border-radius: var(--r-lg); box-shadow: var(--sh-1); }
+.q-card .q { font-size: 19px; line-height: 1.55; font-weight: 700; padding: 0 4px; }
+.credit { font-size: 9.5px; }
+
+/* ---------- منطقة الإجابة ---------- */
+.input.big { min-height: 50px; border-radius: var(--r-md); font-size: 16px; }
+.sent { border-radius: var(--r-md); }
+.role-tag { font-size: 12px; color: var(--gold-2); font-weight: 700; }
+.hint { font-size: 12.5px; }
+
+/* ---------- الشات: شريط جوهري أسفل الشاشة، مش طبقة فوق المحتوى ---------- */
+.dock {
+  flex: 0 0 auto; background: #fff; border: 1.5px solid var(--line);
+  border-radius: 18px; box-shadow: var(--sh-1); overflow: hidden;
+}
+.dockhead {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  background: transparent; border: 0; padding: 10px 12px; font: inherit; color: var(--ink); cursor: pointer;
+}
+.dockhead .dico { color: var(--gold); font-size: 15px; }
+.dockhead .dprev {
+  flex: 1; text-align: right; font-size: 12.5px; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dockhead .dchev { color: #B9AEA1; font-size: 12px; }
+.dock.open { border-color: var(--line2); box-shadow: var(--sh-2); }
+.dock.open .dockhead { border-bottom: 1.5px solid var(--line); }
+.docknote {
+  font-size: 10.5px; color: var(--muted); text-align: center;
+  padding: 5px 10px 0; background: #FFFDF9;
+}
+.dock .sheetlist { max-height: 30vh; overflow-y: auto; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 7px; }
+.composer { display: flex; align-items: center; gap: 6px; padding: 8px; border-top: 1.5px solid var(--line); }
+.composer .chatin { flex: 1 1 auto; min-width: 0; min-height: 42px; border-radius: 12px; font-size: 14px; }
+.stkbtn {
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line2);
+  background: #fff; font-size: 18px; line-height: 1; cursor: pointer;
+}
+.composer .sendbtn { flex: 0 0 auto; height: 40px; padding: 0 14px; border-radius: 12px; font-size: 13.5px; }
+.composer .micbtn { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px; }
+.dock .stickers { padding: 6px 8px 10px; border-top: 1.5px solid var(--line); }
+.dock .stk { width: 42px; height: 42px; }
+
+/* لما الشات يتفتح: السؤال يتصغّر لكارت مضغوط عشان الإجابات والشات يفضلوا باينين */
+.screen.chat-open .q-card .q-art,
+.screen.chat-open .q-card .q-photo,
+.screen.chat-open .q-card .ph,
+.screen.chat-open .q-card .whoart { display: none; }
+.screen.chat-open .q-card { padding: 10px 12px; }
+.screen.chat-open .q-card .q { font-size: 14.5px; line-height: 1.5; }
+.screen.chat-open .role-tag,
+.screen.chat-open .hint { display: none; }
+.screen.chat-open .timerbar { margin-top: 2px; }
+
+/* ---------- الكشف ---------- */
+.truthbox { border-radius: var(--r-lg); }
+.reveal-grid { gap: 8px; }
+.ans { border-radius: var(--r-md); }
+
+/* ---------- الشات المنفصل القديم بيتشال ---------- */
+.sheet { display: none !important; }
+
+/* شيب الفئة جوه الصورة بدل ما يتقص على الحد */
+.cat-chip {
+  top: 10px; bottom: auto; inset-inline-start: 10px;
+  background: rgba(255, 255, 255, .94); backdrop-filter: blur(4px);
+  box-shadow: 0 2px 8px rgba(60, 45, 25, .12); padding: 3px 10px;
+}
+.screen.chat-open .artwrap { display: none; }
+.q-card .q { margin: 6px 14px 2px; }
+
+.cat-chip { z-index: 2; }
+
 </style>
 </head>
 <body>
@@ -1300,7 +1416,7 @@ window.STICKERS = [
     });
   }
   /* ---------------- أصوات بسيطة من غير ملفات ---------------- */
-  var BUILD = "v6";
+  var BUILD = "v7";
   var AC = null, MUTED = false;
   try { MUTED = localStorage.getItem("mq_mute") === "1"; } catch (e) {}
   function ac() {
@@ -1754,13 +1870,44 @@ window.STICKERS = [
   }
 
   function chatBar() {
-    var n = unread();
-    if (S.solo) {
-      return '<div class="bottombar"><button class="chatpill" data-t="openchat">' +
-        '<span class="cico">✉</span> الشات · تجربة</button></div>';
+    var n = unread(), list = allMsgs(), last = list.length ? list[list.length - 1] : null;
+    var prev = last
+      ? (last.kind === "sticker" ? "ستيكر" : last.kind === "voice" ? "رسالة صوتية" : String(last.text || ""))
+      : (S.solo ? "الشات في وضع التجربة" : "ابعت أول رسالة");
+    var open = !!S.chatOpen;
+    return '<div class="dock' + (open ? " open" : "") + '">' +
+      '<button class="dockhead" data-t="toggledock">' +
+        '<span class="dico">✉</span>' +
+        '<span class="dprev">' + esc(String(prev).slice(0, 64)) + '</span>' +
+        (n && !open ? '<b class="badge">' + n + '</b>' : '') +
+        '<span class="dchev">' + (open ? "▾" : "▴") + '</span>' +
+      '</button>' +
+      (open ? chatThread() : '') +
+      chatComposer() +
+      '</div>';
+  }
+
+  function chatThread() {
+    var list = allMsgs();
+    return '<div class="dockbody">' +
+      '<div class="docknote">' + (S.solo ? "وضع التجربة · رسايلك مش بتتبعت لحد" : (S.status === "online" ? "متصل" : "بيتصل…")) + '</div>' +
+      '<div class="sheetlist" data-t="msglist">' +
+      (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة 👋</div>') +
+      '</div></div>';
+  }
+
+  function chatComposer() {
+    if (S.rec) {
+      return '<div class="recbar"><span class="recdot"></span><b>بسجّل</b><span class="rectime" data-t="rectime">0:00</span>' +
+        '<button class="btn btn-ghost small" data-t="cancelrec">إلغاء</button>' +
+        '<button class="btn btn-primary small" data-t="stoprec">ابعت</button></div>';
     }
-    return '<div class="bottombar"><button class="chatpill" data-t="openchat">' +
-      '<span class="cico">✉</span> الشات' + (n ? '<b class="badge">' + n + '</b>' : "") + '</button></div>';
+    return '<div class="composer">' +
+      '<button class="stkbtn" data-t="togglestk" aria-label="ستيكرز">😊</button>' +
+      '<input class="input chatin" data-t="chatt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="send">' +
+      '<button class="sendbtn" data-t="sendmsg">إرسال</button>' +
+      '<button class="micbtn" data-t="mic" aria-label="رسالة صوتية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E22" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>' +
+      '</div>' + (S.stkBar ? stickerBar() : '');
   }
 
   function screenHome() {
@@ -1776,15 +1923,9 @@ window.STICKERS = [
       '<div class="row"><input class="input code-input" data-t="code" placeholder="AB12" maxlength="4" autocapitalize="characters" autocomplete="off">' +
       '<button class="btn btn-ghost" data-t="join">ادخل</button></div>' +
       '<p class="err" data-t="err">' + esc(S.error) + '</p>' +
-      (isStandalone() ? '' : '<button class="btn btn-install" data-t="install">ثبّت اللعبة على الشاشة</button>' +
-        (S.installHint ? '<p class="hint center">' + S.installHint + '</p>' : '')) +
       '<button class="btn btn-solo" data-t="solo">العب لوحدك · تجربة</button>' +
-      '<button class="btn btn-ghost" data-t="soundtest">🔊 جرّب الصوت</button>' +
-      '<button class="btn btn-ghost small" data-t="forceupdate">حدّث النسخة · ' + BUILD + '</button>' +
-      (S.soundMsg ? '<p class="hint center" data-t="soundmsg">' + esc(S.soundMsg) + '</p>' : '') +
-      (S.forceMsg ? '<p class="hint center">' + esc(S.forceMsg) + '</p>' : '') +
       '</div></div>' +
-      '<p class="foot">لعبة لشخصين · من غير تحميل ولا حساب · نسخة ' + BUILD + '</p></div>';
+      '<p class="foot">لعبة لشخصين · من غير تحميل ولا حساب · <button class="linkbtn" data-t="forceupdate">نسخة ' + BUILD + ' · حدّث</button></p></div>';
   }
 
   function screenJoin() {
@@ -2241,8 +2382,8 @@ window.STICKERS = [
     var html = p === "home" ? screenHome() : p === "join" ? screenJoin() : p === "lobby" ? screenLobby() :
       p === "games" ? screenGames() : p === "cats" ? screenCats() :
       p === "play" ? screenPlay() : p === "rate" ? screenRate() : p === "reveal" ? screenReveal() : screenResult();
-    if (S.inline && (p === "play" || p === "reveal" || p === "rate")) html += chatSheet();
     app.innerHTML = html;
+    if (S.chatOpen) { var scr0 = app.querySelector(".screen"); if (scr0) scr0.classList.add("chat-open"); }
     var sl = app.querySelector('[data-t="msglist"]');
     if (sl) sl.scrollTop = sl.scrollHeight;
     if (p === "play") preloadNext();
@@ -2523,7 +2664,11 @@ window.STICKERS = [
       S.soundMsg = aa ? ("الصوت شغال · حالة الصوت: " + aa.state) : "المتصفح مش سامح بالصوت خالص";
       S.renderKey = null; render();
     }
-    else if (t === "openchat") { S.inline = !S.inline; S.chatSeen = Date.now(); S.renderKey = null; render(); }
+    else if (t === "toggledock" || t === "openchat") {
+      S.chatOpen = !S.chatOpen; S.chatSeen = Date.now(); S.renderKey = null; render();
+      var ml = app.querySelector('[data-t="msglist"]'); if (ml) ml.scrollTop = ml.scrollHeight;
+    }
+    else if (t === "togglestk") { S.stkBar = !S.stkBar; S.renderKey = null; render(); }
     else if (t === "closeinline") { S.inline = false; S.renderKey = null; render(); }
     else if (t === "closechat") { S.view = null; render(); }
     else if (t === "sendmsg") {
