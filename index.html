@@ -1680,6 +1680,34 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   .screen[data-screen="reveal"] .half .hwho .av { width: 36px !important; height: 36px !important; }
 }
 
+/* ===== شاشة اللعب: المساحة بتتقسم، وخانات الإجابة بقت ليها شخصية ===== */
+.screen[data-screen="play"] .mid { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; min-height: 0; }
+.screen[data-screen="play"] .q-card { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+.screen[data-screen="play"] .solo-two { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.ansfield { display: flex; align-items: center; gap: 10px; padding: 8px 12px; min-height: 68px;
+  background: #FFFFFF; border: 2.5px solid var(--line); border-inline-start: 7px solid var(--pc, #FFB020);
+  border-radius: 20px; box-shadow: 0 3px 0 rgba(20,18,37,.10); box-sizing: border-box; }
+.ansfield.pA { --pc: var(--a, #FFB020); }
+.ansfield.pB { --pc: var(--b, #17C3A2); }
+.ansfield .ansav { flex: 0 0 auto; display: flex; }
+.ansfield .ansav .av { width: 34px !important; height: 34px !important; border-width: 2.5px !important; }
+.ansbody { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; gap: 1px; }
+.ansname { font-size: 12px; font-weight: 800; color: var(--pc); line-height: 1.2; }
+.ansin { border: 0 !important; background: transparent !important; box-shadow: none !important; outline: 0;
+  padding: 0 !important; min-height: 26px; height: 26px; font-size: 16px; font-weight: 700; color: #141225;
+  width: 100%; font-family: inherit; }
+.ansfield.pA:focus-within { border-color: #141225; box-shadow: 0 0 0 3px rgba(255,176,32,.45); }
+.ansfield.pB:focus-within { border-color: #141225; box-shadow: 0 0 0 3px rgba(23,195,162,.45); }
+@media (max-height: 700px) {
+  .ansfield { min-height: 58px; }
+  .ansfield .ansav .av { width: 28px !important; height: 28px !important; }
+}
+
+/* المساحة الفاضية تتوزع على الكارت والخانات بدل ما تبقى فراغ */
+.screen[data-screen="play"] .q-card { flex: 2 1 auto; }
+.screen[data-screen="play"] .solo-two { flex: 1 1 auto; justify-content: center; }
+.screen[data-screen="play"] .ansfield { flex: 1 1 auto; max-height: 92px; }
+
 </style>
 </head>
 <body>
@@ -2299,9 +2327,9 @@ window.STICKERS = [
 
   /* ---------- شريط فئة السؤال: ستيكر مرسوم بدل الصور ---------- */
   var BAND = {
-    riddles:  '<path d="M0 60h140" stroke="#141225" stroke-width="2.4"/><circle cx="44" cy="34" r="16" fill="#FFF9EC" stroke="#141225" stroke-width="2.6"/><path d="M36 30q4-6 8 0t8 0" stroke="#E8960C" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M36 40h16" stroke="#141225" stroke-width="2.2" stroke-linecap="round"/><circle cx="96" cy="30" r="9" fill="#FFB020" stroke="#141225" stroke-width="2.4"/>',
+    riddles:  '<path d="M0 60h140" stroke="#141225" stroke-width="2.4"/><circle cx="44" cy="34" r="16" fill="#FFF9EC" stroke="#141225" stroke-width="2.6"/><path d="M36 30q4-6 8 0t8 0" stroke="#E8960C" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M36 40h16" stroke="#141225" stroke-width="2.2" stroke-linecap="round"/>',
     iq:       '<path d="M46 20a14 14 0 0 1 8 25v7h-16v-7a14 14 0 0 1 8-25z" fill="#FFE9B8" stroke="#141225" stroke-width="2.6"/><path d="M38 56h16" stroke="#141225" stroke-width="2.4" stroke-linecap="round"/><path d="M54 26l6-6M40 22l-4-6" stroke="#141225" stroke-width="2.2" stroke-linecap="round"/>',
-    trivia:   '<circle cx="52" cy="38" r="18" fill="#D8F8EC" stroke="#141225" stroke-width="2.6"/><path d="M52 26v24M40 38h24" stroke="#17C3A2" stroke-width="2.6" stroke-linecap="round"/><circle cx="86" cy="24" r="6" fill="#17C3A2" stroke="#141225" stroke-width="2.2"/>',
+    trivia:   '<circle cx="52" cy="38" r="18" fill="#D8F8EC" stroke="#141225" stroke-width="2.6"/><path d="M52 26v24M40 38h24" stroke="#17C3A2" stroke-width="2.6" stroke-linecap="round"/>',
     general:  '<circle cx="52" cy="38" r="19" fill="#DDF1FF" stroke="#141225" stroke-width="2.6"/><path d="M33 38h38M52 19c8 8 8 30 0 38M52 19c-8 8-8 30 0 38" stroke="#1E8FD1" stroke-width="2.2" fill="none"/>',
     arts:     '<rect x="30" y="22" width="44" height="32" rx="6" fill="#FFE3F2" stroke="#141225" stroke-width="2.6"/><path d="M30 46l12-10 8 7 8-6 16 9" fill="none" stroke="#E0459B" stroke-width="2.4"/><circle cx="62" cy="30" r="3.4" fill="#E0459B"/>',
     personal: '<circle cx="46" cy="32" r="11" fill="#FFD9CB" stroke="#141225" stroke-width="2.6"/><path d="M26 58c3-11 10-15 20-15s17 4 20 15" fill="#FFD9CB" stroke="#141225" stroke-width="2.6" stroke-linecap="round"/><path d="M74 24l4 4 8-8" stroke="#12A06A" stroke-width="3" fill="none" stroke-linecap="round"/>'
@@ -3766,12 +3794,21 @@ window.STICKERS = [
     return '<div class="screen" data-screen="play">' + head +
       '<div class="mid">' + artCard(qq) +
       '<div class="solo-two">' +
-      '<input class="input" data-t="soloA" placeholder="' + esc(lab.A) + '" value="' + esc(a.A ? a.A.text : "") + '" maxlength="70" autocomplete="off">' +
-      '<input class="input" data-t="soloB" placeholder="' + esc(lab.B) + '" value="' + esc(a.B ? a.B.text : "") + '" maxlength="70" autocomplete="off">' +
+      ansField("A", lab.A, a.A) + ansField("B", lab.B, a.B) +
       '</div></div>' +
       '<button class="btn btn-primary big" data-t="solosubmit">' + icon("send", 22) + ' ابعت الإجابتين</button>' +
       '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين جاوبوا" : "") + '</div>' + chatBar() + '</div>';
   }
+  function ansField(role, label, ans) {
+    var p = players()[role] || {};
+    return '<label class="ansfield p' + role + '">' +
+      '<span class="ansav">' + ART.avatar(p, role, 34) + '</span>' +
+      '<span class="ansbody">' +
+      '<b class="ansname">' + esc(nameOf(role)) + '</b>' +
+      '<input class="ansin" data-t="solo' + role + '" placeholder="اكتب إجابتك…" value="' + esc(ans ? ans.text : "") + '" maxlength="70" autocomplete="off">' +
+      '</span></label>';
+  }
+
   function whoButtons(a) {
     function btn(role) {
       var on = a && a[S.role] && a[S.role].pick === role;
