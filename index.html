@@ -1211,6 +1211,24 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .bub:has(.sticker) .t { bottom: 2px; background: rgba(255,255,255,.82); border-radius: 6px; padding: 0 3px; }
 .bub .sticker { border-radius: 8px; }
 
+/* الكارت يملا خانته بدل ما يسيب فراغ فوق وتحت */
+.screen[data-screen="play"] .qrow { align-items: stretch; }
+.screen[data-screen="play"] .qhero { justify-content: flex-start; }
+.screen[data-screen="play"] .q-card { justify-content: flex-start; }
+.screen[data-screen="play"] .q-card .q { margin-top: 10px; }
+.screen[data-screen="play"] .q-card .credit { margin-top: auto; }
+
+/* مفيش فراغ: الكارت على قد محتواه، والباقي للشات */
+.screen[data-screen="play"] .qrow { flex: 0 0 auto; align-items: start; }
+.screen[data-screen="play"] .qhero { min-height: 0; }
+.screen[data-screen="play"] .q-card { height: auto; max-height: 100%; }
+.screen[data-screen="play"] .dock { flex: 1 1 auto; max-height: 36%; }
+.screen[data-screen="play"] .q-card .credit { margin-top: 6px; }
+
+.screen[data-screen="play"] .mid { flex: 0 0 auto; }
+.screen[data-screen="play"] .qhero { flex: 0 0 auto; }
+.screen[data-screen="play"] .qrow { grid-template-rows: auto; }
+
 </style>
 </head>
 <body>
