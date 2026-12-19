@@ -1254,6 +1254,80 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen[data-screen="play"] .dock { flex: 1 1 auto; max-height: 40%; }
 .screen[data-screen="play"] > .mid { justify-content: flex-start; }
 
+/* ===== «مين فينا» في وضع التجربة: السؤال ظاهر والكروت صغيرة والاختيار واضح ===== */
+.screen[data-screen="play"] .mid > .who-card {
+  flex: 0 0 auto !important; min-height: 0 !important; height: auto !important;
+  padding: 10px 12px !important; display: block !important;
+}
+.screen[data-screen="play"] .mid > .who-card .q { font-size: 16px !important; margin: 0 !important; line-height: 1.4; }
+.screen[data-screen="play"] .mid > .who-card .whoart { display: none !important; }
+.screen[data-screen="play"] .mid > .solo-input { margin-top: 6px; }
+.screen[data-screen="play"] .mid > .solo-input .lbl { font-size: 9.5px; margin-bottom: 2px; }
+.screen[data-screen="play"] .mid .whorow { gap: 6px; }
+.screen[data-screen="play"] .mid .whobtn {
+  min-height: 44px !important; padding: 4px 6px !important; gap: 2px !important;
+  flex-direction: row !important; justify-content: center !important; border-radius: 12px !important;
+}
+.screen[data-screen="play"] .mid .whobtn b { font-size: 12px !important; }
+.screen[data-screen="play"] .mid .whobtn svg, .screen[data-screen="play"] .mid .whobtn img { width: 24px !important; height: 24px !important; }
+
+/* الاختيار يبان من نظرة: لون اللاعب + تيك */
+.whobtn.on, .screen[data-screen="play"] .mid .whobtn.on {
+  background: #FFD84D !important; border-color: #A9700A !important; color: #14142B !important;
+  box-shadow: inset 0 0 0 2px #fff, 3px 3px 0 #A9700A !important;
+}
+.whobtn.on b { font-weight: 900; }
+.whobtn.on::after {
+  content: "✓"; position: absolute; top: -8px; inset-inline-start: -8px;
+  width: 20px; height: 20px; border-radius: 50%; background: #12A06A; color: #fff;
+  font-size: 12px; display: grid; place-items: center; border: 2px solid #fff;
+}
+.whobtn { position: relative; }
+
+/* نفس الحاجة في ماتش الاتنين */
+.screen[data-screen="play"] .qhero > .who-card { padding: 10px 12px; }
+.screen[data-screen="play"] .qhero > .who-card .q { font-size: 16px; margin: 4px 0 0; }
+.screen[data-screen="play"] .answerbar .whorow { gap: 8px; }
+.screen[data-screen="play"] .answerbar .whobtn { min-height: 52px; flex-direction: row; gap: 6px; border-radius: 14px; }
+.screen[data-screen="play"] .answerbar .whobtn b { font-size: 13px; }
+.screen[data-screen="play"] .answerbar .whobtn svg, .screen[data-screen="play"] .answerbar .whobtn img { width: 30px; height: 30px; }
+
+/* الشات: القائمة في مساحتها والكتابة تحتها — مفيش تراكب */
+.dock { display: flex; flex-direction: column; overflow: hidden; }
+.dock .dockbody { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; overflow: hidden; }
+.dock .sheetlist { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.dock .composer, .dock .stickergrid, .dock .recbar { flex: 0 0 auto; }
+.dock .sheetlist::after { content: ""; display: block; height: 2px; }
+
+/* ===== فئة الاختيارات: ٤ كروت في الشاشة ===== */
+.mcqgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.mcqbtn {
+  position: relative; display: flex; align-items: center; gap: 6px; text-align: start;
+  min-height: 52px; padding: 8px 10px; border: 2.5px solid var(--line); border-radius: 14px;
+  background: #FFFFFF; box-shadow: 2px 2px 0 var(--line); font: inherit; cursor: pointer;
+}
+.mcqbtn .mcqn {
+  flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: #EFEAFB; border: 2px solid var(--line); font-size: 11px; font-weight: 900;
+}
+.mcqbtn b { font-size: 13px; line-height: 1.25; }
+.mcqbtn.on {
+  background: #FFD84D !important; border-color: #A9700A !important;
+  box-shadow: inset 0 0 0 2px #fff, 3px 3px 0 #A9700A !important;
+}
+.mcqbtn.on .mcqn { background: #12A06A; color: #fff; border-color: #0B7A4F; }
+.mcqbtn.on::after {
+  content: "✓"; position: absolute; top: -7px; inset-inline-start: -7px; width: 20px; height: 20px;
+  border-radius: 50%; background: #12A06A; color: #fff; font-size: 12px; display: grid; place-items: center; border: 2px solid #fff;
+}
+.mcqreveal { display: flex; flex-direction: column; gap: 5px; }
+.mrev { display: flex; align-items: center; gap: 6px; padding: 6px 9px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-size: 12.5px; }
+.mrev.right { background: #D8F7E6; border-color: #12A06A; }
+.mrev .oktag { font-size: 9.5px; font-weight: 900; color: #0B7A4F; background: #fff; border-radius: 6px; padding: 1px 5px; }
+.mrev .whotag { font-size: 9.5px; font-weight: 800; color: #5A5F86; margin-inline-start: auto; }
+.screen[data-screen="play"] .mcqbtn { min-height: 46px; }
+.screen[data-screen="play"] .mcqbtn b { font-size: 12.5px; }
+
 </style>
 </head>
 <body>
@@ -1726,6 +1800,27 @@ window.WHO = [
   { id: "w33", t: "مين فينا اللي بيخطط قبل أي حاجة؟" },
   { id: "w34", t: "مين فينا اللي بيتفرج على ماتشات أكتر؟" },
 ];
+
+/* فئة الاختيارات: سؤال + ٤ اختيارات، إجابة واحدة صح */
+window.BANK = (window.BANK || []).concat([
+  { id: "x1", type: "mcq", cat: "mcq", q: "إيه أطول نهر في العالم؟", o: ["النيل", "الأمازون", "المسيسيبي", "اليانجتسي"], a: 0 },
+  { id: "x2", type: "mcq", cat: "mcq", q: "كوكب إيه اللي معروف بالحلقات؟", o: ["المريخ", "زحل", "عطارد", "الزهرة"], a: 1 },
+  { id: "x3", type: "mcq", cat: "mcq", q: "مين كتب «مئة عام من العزلة»؟", o: ["ماركيز", "بورخيس", "نجيب محفوظ", "كافكا"], a: 0 },
+  { id: "x4", type: "mcq", cat: "mcq", q: "أكتر بلد في العالم عدد سكانًا؟", o: ["الصين", "الهند", "أمريكا", "إندونيسيا"], a: 1 },
+  { id: "x5", type: "mcq", cat: "mcq", q: "إيه العضو اللي بيضخ الدم في الجسم؟", o: ["الكبد", "الرئة", "القلب", "الكُلية"], a: 2 },
+  { id: "x6", type: "mcq", cat: "mcq", q: "المصريين القدام سموا النيل إيه؟", o: ["حابي", "النهر الكبير", "أبيدوس", "أوزوريس"], a: 0 },
+  { id: "x7", type: "mcq", cat: "mcq", q: "إيه أسرع حيوان بري؟", o: ["الأسد", "الفهد", "الحصان", "الغزال"], a: 1 },
+  { id: "x8", type: "mcq", cat: "mcq", q: "الكهرباء بتوصل للبيت على كام فولت في مصر؟", o: ["110", "220", "380", "500"], a: 1 },
+  { id: "x9", type: "mcq", cat: "mcq", q: "مين رسم «الصرخة»؟", o: ["بيكاسو", "مونيه", "مونك", "فان جوخ"], a: 2 },
+  { id: "x10", type: "mcq", cat: "mcq", q: "إيه أكبر محيط في العالم؟", o: ["الأطلسي", "الهندي", "الهادي", "المتجمد"], a: 2 },
+  { id: "x11", type: "mcq", cat: "mcq", q: "كورة القدم بتتلعب بكام لاعب في الفريق على الملعب؟", o: ["9", "10", "11", "12"], a: 2 },
+  { id: "x12", type: "mcq", cat: "mcq", q: "إيه أطول برج في العالم؟", o: ["إيفل", "برج خليفة", "شنغهاي", "أبراج الكويت"], a: 1 },
+  { id: "x13", type: "mcq", cat: "mcq", q: "الحاجة اللي بتتحول من سايل لغاز عند التسخين اسمها إيه؟", o: ["تبخر", "تكثف", "تجمد", "انصهار"], a: 0 },
+  { id: "x14", type: "mcq", cat: "mcq", q: "مين أول من طلع الفضاء؟", o: ["نيل أرمسترونج", "يوري جاجارين", "باز ألدرين", "جون جلين"], a: 1 },
+  { id: "x15", type: "mcq", cat: "mcq", q: "أكتر عملة منتشرة في تداول العالم؟", o: ["اليورو", "الدولار", "الين", "الجنيه"], a: 1 },
+  { id: "x16", type: "mcq", cat: "mcq", q: "إيه البلد اللي فيه أكبر صحراء؟", o: ["مصر", "الجزائر", "الصين", "أستراليا"], a: 0 }
+]);
+if (window.CATS) window.CATS.mcq = { name: "اختار من أربعة", color: "#FF9F1C", color2: "#E07B00", art: "think" };
 
 /* stickers.js */
 /* ستيكرز مرسومة (SVG) علشان تظهر زي بعضها على أي موبايل */
@@ -2289,6 +2384,7 @@ window.STICKERS = [
     full:     { name: "اللعبة الكاملة", desc: "١٢ سؤال · ٦٠ ثانية للسؤال", rounds: 12, limitMs: 60000, dot: "#5E4BE0" },
     marathon: { name: "ماراثون",        desc: "١٨ سؤال · ٤٥ ثانية للسؤال", rounds: 18, limitMs: 45000, dot: "#1FA97C" },
     who:      { name: "مين فينا؟",       desc: "١٢ جملة · تختاروا نفس الإجابة وتكسبوا", rounds: 12, limitMs: 25000, dot: "#FF7AC6", kind: "who" },
+    mcq:      { name: "اختار من أربعة",  desc: "١٢ سؤال · أربع اختيارات وواحد صح", rounds: 12, limitMs: 45000, dot: "#FF9F1C", kind: "mcq" },
   };
 
   /* الشاشة بتعرض ألعاب، مش مدد. الطول اختيار جوه إعداد اللعبة نفسها */
@@ -2296,7 +2392,9 @@ window.STICKERS = [
     { id: "quiz", name: "مين يعرف مين", game: "full", dot: "#FFC53D",
       desc: "سؤال واحد بيوصلكم الاتنين في نفس اللحظة، وكل واحد يجاوب لوحده." },
     { id: "who", name: "مين فينا؟", game: "who", dot: "#FF6FB5",
-      desc: "جملة واحدة، تختاروا واحد منكم، وكل اتفاق بينكم بيكسبكم." }
+      desc: "جملة واحدة، تختاروا واحد منكم، وكل اتفاق بينكم بيكسبكم." },
+    { id: "mcq", name: "اختار من أربعة", game: "mcq", dot: "#FF9F1C",
+      desc: "سؤال وأربع اختيارات، كل واحد يختار لوحده، والإجابة الصح بتكسب." }
   ];
   var LENGTHS = { 6: ["قصيرة", "٣٠ ثانية للسؤال", 30000], 12: ["كاملة", "٦٠ ثانية للسؤال", 60000], 18: ["ماراثون", "٤٥ ثانية للسؤال", 45000] };
 
@@ -2479,7 +2577,13 @@ window.STICKERS = [
       seenSave(seenGet().concat(wid));
       return wid;
     }
-    var pool = BANK.filter(function (q) { return q.type !== "who" && (!cats || !cats.length || cats.indexOf(q.cat) >= 0); });
+    var wantType = kind === "mcq" ? "mcq" : null;
+    var pool = BANK.filter(function (q) {
+      if (q.type === "who") return false;
+      if (wantType && q.type !== wantType) return false;
+      if (!wantType && q.type === "mcq" && cats && cats.length && cats.indexOf("mcq") < 0) return false;
+      return !cats || !cats.length || cats.indexOf(q.cat) >= 0;
+    });
     if (!pool.length) pool = BANK.slice();
     var seen = seenGet();
     var unseen = shuffle(pool.filter(function (q) { return seen.indexOf(q.id) < 0; }));
@@ -2540,7 +2644,7 @@ window.STICKERS = [
     for (var r = 0; r < totalRounds(); r++) {
       var qq = qAt(r); if (!qq) continue;
       var a = answersOf(r);
-      if (qq.type === "number") {
+    if (qq.type === "number") {
         var sec0 = secretAt(r), ga = a.A && a.A.num, gb = a.B && a.B.num;
         if (sec0 != null && ga != null && gb != null) {
           var da = Math.abs(ga - sec0), db = Math.abs(gb - sec0);
@@ -2552,6 +2656,12 @@ window.STICKERS = [
       }
       if (qq.type === "who") {
         if (a.A && a.B && a.A.pick && a.B.pick && a.A.pick === a.B.pick) { out.pts.A += 2; out.pts.B += 2; out.know.A += 2; out.know.B += 2; }
+        continue;
+      }
+      if (qq.type === "mcq") {
+        ["A", "B"].forEach(function (role) {
+          if (a[role] && parseInt(a[role].pick, 10) === qq.a) { out.pts[role] += 3; out.known[role] += 3; }
+        });
         continue;
       }
       if (qq.type === "known") {
@@ -2586,7 +2696,7 @@ window.STICKERS = [
     var both = a[S.role] && a[other(S.role)];
     var startedAt = (m && m.roundStartedAt) || S.roundSeenAt;
     var timedOut = Date.now() - startedAt >= limitOf();
-    if (qq.type === "who" || qq.type === "number") return (both || timedOut) ? "reveal" : "play";
+    if (qq.type === "who" || qq.type === "number" || qq.type === "mcq") return (both || timedOut) ? "reveal" : "play";
     if (qq.type === "personal") {
       var g = guesserOf(roundNo()), t = other(g);
       if (both) return ratingsOf(roundNo()) ? "reveal" : "rate";
@@ -2672,6 +2782,10 @@ window.STICKERS = [
     }
     navBack();
   });
+  /* سفاري على الآيفون بيرجّع الصفحة من الكاش: نعيد تسليح زرار الباك */
+  window.addEventListener("pageshow", function (e) { if (e && e.persisted) stay(); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) stay(); });
+  stay();
   function resumeIfPossible() {
     var sess = loadSession();
     if (!sess || sess.solo) return false;
@@ -3117,6 +3231,14 @@ window.STICKERS = [
     return '<div class="whorow">' + btn("A") + btn("B") + '</div>';
   }
 
+  function mcqButtons(qq, a) {
+    var on = a && a[S.role] ? parseInt(a[S.role].pick, 10) : -1;
+    return '<div class="mcqgrid">' + (qq.o || []).map(function (txt, i) {
+      return '<button class="mcqbtn' + (on === i ? " on" : "") + '" data-t="mcqpick" data-i="' + i + '">' +
+        '<span class="mcqn">' + ["أ", "ب", "ج", "د"][i] + '</span><b>' + esc(txt) + '</b></button>';
+    }).join("") + '</div>';
+  }
+
   function screenPlay() {
     if (S.solo) return screenPlaySolo();
     var r = roundNo(), qq = q(), a = answersOf(r);
@@ -3125,9 +3247,13 @@ window.STICKERS = [
       var st = a[role] ? "done" : "think";
       return '<div class="pside ' + st + '" data-p="' + role + '">' + ART.avatar(players()[role] || {}, role, 34) + '</div>';
     }
-    var card = (qq && qq.type === "who") ? whoCard(qq) : artCard(qq);
+    var card = (qq && (qq.type === "who" || qq.type === "mcq")) ? whoCard(qq) : artCard(qq);
     var body;
-    if (qq && qq.type === "who") {
+    if (qq && qq.type === "mcq") {
+      body = a[S.role]
+        ? '<div class="sent"><span class="tick">✓</span><span class="sent-text">' + esc((qq.o || [])[parseInt(a[S.role].pick, 10)] || "") + '</span></div>'
+        : mcqButtons(qq, a);
+    } else if (qq && qq.type === "who") {
       body = a[S.role]
         ? '<div class="sent"><span class="tick">✓</span><span>اخترت ' + esc(nameOf(a[S.role].pick)) + '</span></div>'
         : whoButtons(a);
@@ -3208,6 +3334,27 @@ window.STICKERS = [
         '<div class="verdict"><div class="vline">' + esc(line) + '</div></div>' +
         '<div class="nextline">الجملة الجاية خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b></div>' +
         chatBar() + '</div>';
+    }
+
+    if (qq.type === "mcq") {
+      var oa = a.A ? parseInt(a.A.pick, 10) : -1, ob = a.B ? parseInt(a.B.pick, 10) : -1;
+      var right = (qq.o || [])[qq.a] || "";
+      var okA = oa === qq.a, okB = ob === qq.a;
+      var v = (!a.A && !a.B) ? "محدش اختار، خدوا بالكم من الإجابة" : (okA && okB ? "الاتنين عرفوها" : okA || okB ? "واحد عرفها" : "الاتنين غلط");
+      return '<div class="screen reveal" data-screen="reveal">' + topbar() +
+        '<div class="rq">' + esc(qq.q) + '</div>' +
+        '<div class="mcqreveal">' + (qq.o || []).map(function (txt, i) {
+          var cls = i === qq.a ? "right" : "";
+          var who = [];
+          if (oa === i && a.A) who.push("A");
+          if (ob === i && a.B) who.push("B");
+          return '<div class="mrev ' + cls + '"><b>' + esc(txt) + '</b>' +
+            (i === qq.a ? '<span class="oktag">الإجابة الصح</span>' : '') +
+            (who.length ? '<span class="whotag">' + who.map(function (r) { return esc(nameOf(r)); }).join(" · ") + '</span>' : '') +
+            '</div>';
+        }).join("") + '</div>' +
+        '<div class="verdict"><div class="vline">' + esc(v) + '</div></div>' +
+        '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b></div>' + chatBar() + '</div>';
     }
 
     if (qq.type === "number") {
@@ -3443,7 +3590,8 @@ window.STICKERS = [
     var key = [p, roundNo(), S.submitted ? 1 : 0, meta() && meta().roundStartedAt ? 1 : 0,
       meta() && meta().game, (meta() && (meta().cats || []).join("-")) || "", meta() && meta().rounds,
       ratingsOf(roundNo()) ? 1 : 0, unread(), S.inline ? 1 : 0, (S.rec ? "r" : ""), allMsgs().length,
-      S.status, (meta() && (meta().qids || []).join(",")) || "", S.confirmExit ? 1 : 0, S.needEdit ? 1 : 0].join("|");
+      S.status, (meta() && (meta().qids || []).join(",")) || "", S.confirmExit ? 1 : 0, S.needEdit ? 1 : 0,
+      (function () { var a = answersOf(roundNo()) || {}; return (a.A ? (a.A.pick || a.A.text || a.A.num || "1") : "-") + "/" + (a.B ? (a.B.pick || a.B.text || a.B.num || "1") : "-"); })()].join("|");
     if (key === S.renderKey) { update(); return; }
     S.renderKey = key;
     S.screen = p;
@@ -3750,6 +3898,16 @@ window.STICKERS = [
           render();
         }, 430);
       }
+    }
+    else if (t === "mcqpick") {
+      var idx = parseInt(el.getAttribute("data-i"), 10);
+      if (S._picking) return;
+      S._picking = true;
+      el.classList.add("on");
+      setTimeout(function () {
+        set("answers/" + roundNo() + "/" + S.role, { pick: String(idx), at: Date.now() });
+        S.submitted = true; S._picking = false; S.renderKey = null; render();
+      }, 380);
     }
     else if (t === "solowho") {
       var rr2 = el.getAttribute("data-role"), pp = el.getAttribute("data-pick");
