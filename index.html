@@ -443,6 +443,22 @@ input, textarea { font-size: 16px; }
 
 .cat-chip { padding: 4px 12px; white-space: nowrap; }
 
+/* اختيار الطول جوه إعداد اللعبة */
+.lens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lenbtn {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  background: var(--panel-2); border: 3px solid var(--line); border-radius: 16px;
+  box-shadow: 3px 3px 0 #07071A; color: var(--ink); padding: 9px 4px; cursor: pointer;
+}
+.lenbtn b { font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-size: 15px; }
+.lenbtn small { font-size: 9.5px; color: var(--muted); }
+.lenbtn small.lt { font-size: 8.5px; opacity: .8; }
+.lenbtn.on { border-color: var(--a); box-shadow: 4px 4px 0 var(--a); background: rgba(255, 197, 61, .16); }
+.lenbtn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 #07071A; }
+.gamecard { grid-template-rows: auto auto auto; }
+.gamecard .gdot { grid-row: 1 / span 3; align-self: start; margin-top: 6px; }
+.gamecard .gdesc { font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+
 </style>
 </head>
 <body>
@@ -1254,6 +1270,15 @@ window.STICKERS = [
     who:      { name: "مين فينا؟",       desc: "١٢ جملة · تختاروا نفس الإجابة وتكسبوا", rounds: 12, limitMs: 25000, dot: "#FF7AC6", kind: "who" },
   };
 
+  /* الشاشة بتعرض ألعاب، مش مدد. الطول اختيار جوه إعداد اللعبة نفسها */
+  var FAMILIES = [
+    { id: "quiz", name: "مين يعرف مين", game: "full", dot: "#FFC53D",
+      desc: "سؤال واحد بيوصلكم الاتنين في نفس اللحظة، وكل واحد يجاوب لوحده." },
+    { id: "who", name: "مين فينا؟", game: "who", dot: "#FF6FB5",
+      desc: "جملة واحدة، تختاروا واحد منكم، وكل اتفاق بينكم بيكسبكم." }
+  ];
+  var LENGTHS = { 6: ["قصيرة", "٣٠ ثانية للسؤال", 30000], 12: ["كاملة", "٦٠ ثانية للسؤال", 60000], 18: ["ماراثون", "٤٥ ثانية للسؤال", 45000] };
+
   var urlRoom = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
   var SYNC_KIND = params.get("sync") || (location.protocol === "file:" ? "local" : "peer");
   var WS_URL = params.get("ws") || ((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + "/relay");
@@ -1931,13 +1956,13 @@ window.STICKERS = [
   function screenGames() {
     var m = meta() || {};
     if (!isHost()) return waitingBox("صاحبك بيختار اللعبة", "هيبدأ أول ما يخلص اختيار، ومش هتضيع منه حاجة.");
-    var cur = m.game;
-    var cards = Object.keys(GAMES).map(function (k) {
-      var g = GAMES[k];
-      return '<button class="gamecard' + (cur === k ? " on" : "") + '" data-t="pickgame" data-g="' + k + '">' +
-        '<span class="gdot" style="background:' + g.dot + '"></span>' +
-        '<span class="gname">' + esc(g.name) + '</span>' +
-        '<span class="gdesc">' + esc(g.desc) + '</span></button>';
+    var curGame = (m && m.game) || "full";
+    var cards = FAMILIES.map(function (f) {
+      var on = f.game === curGame;
+      return '<button class="gamecard' + (on ? " on" : "") + '" data-t="pickgame" data-g="' + f.id + '">' +
+        '<span class="gdot" style="background:' + f.dot + '"></span>' +
+        '<span class="gname">' + esc(f.name) + '</span>' +
+        '<span class="gdesc">' + esc(f.desc) + '</span></button>';
     }).join("");
     return '<div class="screen" data-screen="games">' +
       '<div class="hero"><div class="logo">' + ART.logo() + '</div><h1>اختار اللعبة</h1>' +
@@ -1957,7 +1982,9 @@ window.STICKERS = [
       return '<button class="chip' + (on ? " on" : "") + '" data-t="pickcat" data-c="' + c + '" style="--cc:' + CATS[c].color + '">' + esc(CATS[c].name) + '</button>';
     }).join("");
     var rnds = [6, 12, 18].map(function (n) {
-      return '<button class="chip rnd' + ((m.rounds || g.rounds) === n ? " on" : "") + '" data-t="pickround" data-n="' + n + '">' + n + ' أسئلة</button>';
+      var L = LENGTHS[n], on = (m.rounds || g.rounds) === n;
+      return '<button class="lenbtn' + (on ? " on" : "") + '" data-t="pickround" data-n="' + n + '">' +
+        '<b>' + L[0] + '</b><small>' + n + ' أسئلة</small><small class="lt">' + L[1] + '</small></button>';
     }).join("");
     return '<div class="screen" data-screen="cats">' +
       '<div class="hero"><div class="logo">' + ART.logo() + '</div><h1>اختار الأسئلة</h1>' +
@@ -1965,7 +1992,7 @@ window.STICKERS = [
       '<div class="mid"><div class="card">' +
       (isWho ? '<p class="hint center">اللعبة دي مش محتاجة فئات: الاتنين بيختاروا واحد منكم في كل جملة، واللي يتفقوا عليه بيكسبوا.</p>' : '<label class="lbl">الفئات</label><div class="chips">' + chips +
       '<button class="chip rand' + (sel.length ? "" : " on") + '" data-t="pickcat" data-c="">عشوائي</button></div>') +
-      '<label class="lbl">عدد الأسئلة</label><div class="chips">' + rnds + '</div>' +
+      '<label class="lbl">طول الجولة</label><div class="lens">' + rnds + '</div>' +
       '<button class="btn btn-primary" data-t="startgame">يلا نبدأ</button>' +
       '<p class="tiny center">اللعبة: ' + esc(g.name) + ' · ' + esc(g.desc) + '</p>' +
       '</div></div>' + (S.solo ? '' : chatBar()) + '</div>';
@@ -2556,8 +2583,15 @@ window.STICKERS = [
     }
     else if (t === "mute") toggleMute();
     else if (t === "pickgame") {
-      var gk = el.getAttribute("data-g");
-      if (GAMES[gk] && isHost()) { set("meta/game", gk); set("meta/rounds", GAMES[gk].rounds); set("meta/limitMs", GAMES[gk].limitMs); render(); }
+      var gk = el.getAttribute("data-g"), fam = null;
+      FAMILIES.forEach(function (f) { if (f.id === gk) fam = f; });
+      if (fam && isHost()) {
+        var gg = GAMES[fam.game];
+        set("meta/game", fam.game);
+        set("meta/rounds", gg.rounds);
+        set("meta/limitMs", gg.limitMs);
+        render();
+      }
     }
     else if (t === "pickcat") {
       var cc = el.getAttribute("data-c");
@@ -2571,7 +2605,12 @@ window.STICKERS = [
       }
     }
     else if (t === "pickround") {
-      if (isHost()) { set("meta/rounds", parseInt(el.getAttribute("data-n"), 10)); render(); }
+      if (isHost()) {
+        var rn = parseInt(el.getAttribute("data-n"), 10);
+        set("meta/rounds", rn);
+        if (LENGTHS[rn]) set("meta/limitMs", LENGTHS[rn][2]);
+        render();
+      }
     }
     else if (t === "startgame") {
       if (isHost()) {
