@@ -1572,6 +1572,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   background: #FFE1E7; color: #B3122F; border: 2px solid #F3B7C2; }
 .connpill.on { background: #DFFBEE; color: #0B7A57; border-color: #A9E7CE; }
 
+/* الشات: مربع الكتابة بينمو مع السطور، والإنتر بينزل سطر */
+.composer .chatin, .chatin textarea, textarea.input {
+  resize: none; overflow-y: auto; line-height: 1.4; font-family: inherit;
+  height: 40px; max-height: 96px; padding-top: 9px; padding-bottom: 9px;
+}
+
 </style>
 </head>
 <body>
@@ -3542,7 +3548,7 @@ window.STICKERS = [
     }
     return '<div class="composer">' +
       '<button class="sendbtn" data-t="sendmsg">إرسال</button>' +
-      '<input class="input chatin" data-t="chatt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="send">' +
+      '<textarea class="input chatin" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
       '<button class="stkbtn" data-t="togglestk" aria-label="إيموجي">😊</button>' +
       '<button class="micbtn" data-t="mic" aria-label="رسالة صوتية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E22" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>' +
       '</div>' + (S.stkBar ? stickerBar() : '');
@@ -4067,7 +4073,7 @@ window.STICKERS = [
         ? '<div class="recbar"><span class="recdot"></span><b>بسجّل</b><span class="rectime" data-t="rectime">0:00</span>' +
           '<button class="btn btn-ghost small" data-t="cancelrec">إلغاء</button>' +
           '<button class="btn btn-primary small" data-t="stoprec">ابعت</button></div>'
-        : stickerBar() + '<div class="chatin"><input class="input" data-t="chatt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off">' +
+        : stickerBar() + '<div class="chatin"><textarea class="input" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
           '<button class="sendbtn" data-t="sendmsg">إرسال</button>' +
           '<button class="micbtn" data-t="mic" aria-label="رسالة صوتية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E22" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button></div>') +
       '</div>';
@@ -4091,7 +4097,7 @@ window.STICKERS = [
           '<button class="btn btn-ghost small" data-t="cancelrec">إلغاء</button>' +
           '<button class="btn btn-primary small" data-t="stoprec">ابعت</button></div>'
         : '<div class="chatin">' +
-          '<input class="input" data-t="chatt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off">' +
+          '<textarea class="input" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
           '<button class="sendbtn" data-t="sendmsg">إرسال</button>' +
           '<button class="micbtn" data-t="mic" title="رسالة صوتية">🎙</button></div>') +
       (S.micErr ? '<p class="err">' + esc(S.micErr) + '</p>' : "") +
@@ -4133,6 +4139,38 @@ window.STICKERS = [
       '</div></div>';
   }
 
+  /* الشات ما يتأثرش بإعادة الرسم: بناخد مكان المؤشر والسكرول وبنرجّعهم */
+  function captureChatState() {
+    var st = { val: null, s: null, e: null, focus: false, scrolls: [] };
+    var inp = app.querySelector('[data-t="chatt"]');
+    if (inp) {
+      st.val = inp.value;
+      try { st.s = inp.selectionStart; st.e = inp.selectionEnd; } catch (er) {}
+      st.focus = document.activeElement === inp;
+    }
+    var lists = app.querySelectorAll('[data-t="msglist"], .sheetlist');
+    for (var i = 0; i < lists.length; i++) {
+      var el = lists[i];
+      st.scrolls.push({ top: el.scrollTop, bottom: el.scrollHeight - el.scrollTop - el.clientHeight < 28 });
+    }
+    return st;
+  }
+  function restoreChatState(st) {
+    if (!st) return;
+    var inp = app.querySelector('[data-t="chatt"]');
+    if (inp) {
+      if (st.val != null && inp.value !== st.val) inp.value = st.val;
+      if (st.val) S.chatDraft = st.val;
+      try { if (st.s != null) { inp.selectionStart = st.s; inp.selectionEnd = st.e; } } catch (er) {}
+      try { inp.style.height = "auto"; inp.style.height = Math.min(96, Math.max(40, inp.scrollHeight)) + "px"; } catch (er) {}
+      if (st.focus) { try { inp.focus({ preventScroll: true }); } catch (er) {} }
+    }
+    var lists = app.querySelectorAll('[data-t="msglist"], .sheetlist');
+    for (var i = 0; i < lists.length && i < st.scrolls.length; i++) {
+      var sc = st.scrolls[i];
+      lists[i].scrollTop = sc.bottom ? lists[i].scrollHeight : sc.top;
+    }
+  }
   function render() {
     if (S.panel && (meta() && meta().roundStartedAt) !== (S.panelAt || null)) { S.panel = null; }
     if (S.view === "chat") {
@@ -4140,9 +4178,9 @@ window.STICKERS = [
       if (key === S.renderKey) { update(); return; }
       S.renderKey = key;
       S.screen = "chat";
+      var cs = captureChatState();
       app.innerHTML = screenChat();
-      var listEl = app.querySelector('[data-t="msglist"]');
-      if (listEl) listEl.scrollTop = listEl.scrollHeight;
+      restoreChatState(cs);
       return;
     }
     var p = S.panel || phase();
@@ -4161,15 +4199,15 @@ window.STICKERS = [
       p === "play" ? screenPlay() : p === "rate" ? screenRate() : p === "reveal" ? screenReveal() : screenResult();
     if (p === "reveal") html = html.replace('<div class="nextline">', '<button class="btn btn-primary nextbtn" data-t="nextround">التالي</button><div class="nextline">');
     if (S.confirmExit) html += confirmExitBox();
+    var _cs = captureChatState();
     app.innerHTML = html;
+    restoreChatState(_cs);
     if (S.chatOpen) { var scr0 = app.querySelector(".screen"); if (scr0) scr0.classList.add("chat-open"); }
     var _scr = app.querySelector(".screen");
     if (_scr) {
       var _nm = _scr.getAttribute("data-screen") || "";
       if (_nm !== S._lastScr) { S._lastScr = _nm; _scr.classList.add("enter"); setTimeout(function () { try { _scr.classList.remove("enter"); } catch (e) {} }, 420); }
     }
-    var sl = app.querySelector('[data-t="msglist"]');
-    if (sl) sl.scrollTop = sl.scrollHeight;
     if (p === "play") preloadNext();
     if (p === "play" && !("ontouchstart" in window)) {
       var inp = app.querySelector('[data-t="answer"]');
@@ -4621,7 +4659,8 @@ window.STICKERS = [
       var v = inp ? inp.value.trim() : "";
       if (!v) return;
       sendText(v);
-      if (inp) inp.value = "";
+      S.chatDraft = "";
+      if (inp) { inp.value = ""; inp.style.height = "40px"; }
       S.stkBar = false; S.chatOpen = false; S.renderKey = null;
       render();
     }
@@ -4667,15 +4706,16 @@ window.STICKERS = [
     var el = e.target, tt = el && el.getAttribute && el.getAttribute("data-t");
     if (tt === "answer") { e.preventDefault(); submitAnswer(); }
     if (tt === "code") { e.preventDefault(); joinRoom(); }
-    if (tt === "chatt") {
-      e.preventDefault();
-      var v = el.value.trim();
-      if (v) { sendText(v); el.value = ""; render(); }
-    }
+    /* الإنتر في الشات بينزل سطر — الإرسال بالزرار بس */
   });
 
   app.addEventListener("input", function (e) {
     var el = e.target, tt = el && el.getAttribute && el.getAttribute("data-t");
+    if (tt === "chatt") {
+      S.chatDraft = el.value;
+      try { el.style.height = "auto"; el.style.height = Math.min(96, Math.max(40, el.scrollHeight)) + "px"; } catch (er) {}
+      return;
+    }
     if (tt !== "answer") return;
     var now = Date.now();
     if (now - S.lastTyping > 1500) { S.lastTyping = now; set("players/" + S.role + "/typing", now); }
