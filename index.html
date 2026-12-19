@@ -763,7 +763,7 @@ body::after {
 .screen.home .namein { font-size: clamp(13px, 3.8vw, 16px); }
 .screen.home .brand svg { width: clamp(30px, 8vw, 40px); }
 
-.games { flex: 1 1 auto; justify-content: center; }
+.games { flex: 1 1 auto; justify-content: stretch; }
 .gamecard { padding: clamp(14px, 2.6vh, 22px); }
 .gamecard .gicon svg { width: clamp(54px, 16vw, 68px); }
 .gamecard .gname { font-size: clamp(19px, 5.4vw, 24px); }
@@ -853,6 +853,11 @@ body::after {
 .winhero.tie { flex: 0 1 auto; }
 .screen.result .dock { margin-top: auto; flex: 0 0 auto; }
 .tieSplit { flex: 0 1 auto; }
+
+
+/* قائمة الألعاب: الكروت بتاخد الشاشة كلها مش متكدسة في النص */
+.games { justify-content: center; gap: clamp(12px, 2.4vh, 20px); }
+.games .gamecard { flex: 0 0 auto; height: clamp(116px, 22vh, 188px); align-items: center; }
 
 </style>
 </head>
