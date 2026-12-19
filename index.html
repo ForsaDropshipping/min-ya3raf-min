@@ -1852,6 +1852,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 .foot, .stickergrid { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
 
+/* علامة صح/غلط على اسم كل لاعب في الكشف */
+.hmark { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 999px;
+  font-size: 12px; font-weight: 900; border: 2px solid #141225; margin-inline-start: 2px; }
+.hmark.ok { background: #B9F5D0; color: #0B6B3E; }
+.hmark.no { background: #FFD9D6; color: #8C1D18; }
+
 </style>
 </head>
 <body>
@@ -4106,7 +4112,10 @@ window.STICKERS = [
     function half(role, label, val, state) {
       var expr = state === "good" ? "happy" : state === "bad" ? "sad" : state === "empty" ? "think" : "idle";
       return '<div class="half ' + (role === "A" ? "a" : "b") + ' ' + (state || "") + '">' +
-        '<div class="hwho">' + ART.avatar(players()[role] || {}, role, 42, expr) + '<b>' + esc(nameOf(role)) + '</b></div>' +
+        '<div class="hwho">' + ART.avatar(players()[role] || {}, role, 42, expr) +
+          '<b>' + esc(nameOf(role)) + '</b>' +
+          (state === "good" ? '<span class="hmark ok">✓</span>' : state === "bad" ? '<span class="hmark no">✗</span>' : '') +
+        '</div>' +
         '<div class="hlabel">' + esc(label) + '</div>' +
         '<div class="hval">' + esc(val) + '</div>' +
         '</div>';
