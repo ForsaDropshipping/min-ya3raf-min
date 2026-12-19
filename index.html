@@ -1870,6 +1870,8 @@ window.STICKERS = [
   }
 
   function chatBar() {
+    var ph = phase();
+    if (ph !== "play" && ph !== "reveal" && ph !== "rate") return "";
     var n = unread(), list = allMsgs(), last = list.length ? list[list.length - 1] : null;
     var prev = last
       ? (last.kind === "sticker" ? "ستيكر" : last.kind === "voice" ? "رسالة صوتية" : String(last.text || ""))
