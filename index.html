@@ -1537,6 +1537,29 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   .screen[data-screen="play"]:has(.dock.solo) .q-card .cat-chip { display: none; }
 }
 
+/* الكشف على شاشة قصيرة: النصين يبانوا والختم ما يغطيهمش */
+@media (max-height: 700px) {
+  .screen[data-screen="reveal"] { gap: 6px; }
+  .screen[data-screen="reveal"] .split { flex-direction: column; }
+  .screen[data-screen="reveal"] .half { flex: 1 1 auto; flex-direction: row; padding: 8px 12px; gap: 6px; }
+  .screen[data-screen="reveal"] .half .hval { font-size: 15px; text-align: end; flex: 1 1 auto; }
+  .screen[data-screen="reveal"] .half .hwho { font-size: 11px; gap: 4px; white-space: nowrap; flex: 0 0 auto; }
+  .screen[data-screen="reveal"] .half .hwho b { display: inline-block; }
+  .screen[data-screen="reveal"] .half .hwho .av { width: 22px !important; height: 22px !important; }
+  .screen[data-screen="reveal"] .half.a { order: 0; }
+  .screen[data-screen="reveal"] .half.b { order: 2; }
+  .screen[data-screen="reveal"] .stamp {
+    position: static; order: 1; inset-inline: auto; transform: none;
+    margin: 0; border-radius: 0; border: none; box-shadow: none;
+    padding: 5px 8px; font-size: 12.5px; text-align: center;
+    animation: none; flex: 0 0 auto;
+  }
+  .screen[data-screen="reveal"] .stamp.ok { background: #0E9F6E; color: #FFFFFF; }
+  .screen[data-screen="reveal"] .stamp.no { background: #C8102E; color: #FFFFFF; }
+  .screen[data-screen="reveal"] .verdict .vline { font-size: 12.5px; }
+  .screen[data-screen="reveal"] .nextline { font-size: 11px; }
+}
+
 </style>
 </head>
 <body>
