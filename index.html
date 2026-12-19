@@ -90,7 +90,7 @@ body::after {
 }
 .screen > .hero { flex: 0 0 auto; }
 .screen[data-screen="play"] > .mid,
-.screen[data-screen="reveal"] > .mid { justify-content: center; }
+.screen[data-screen="reveal"] > .mid { justify-content: center; flex: 0 0 auto; }
 .mid.center { justify-content: center; align-items: center; }
 
 h1, h2, .q, .roundpill, .pval, .big-num, .score-big, .ratebtn b {
@@ -1436,7 +1436,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .singleinfo .hint { margin: 0; text-align: center; line-height: 1.6; }
 
 /* الرئيسية: من غير صندوق فاضي كبير */
-.screen.home { justify-content: space-between; }
+.screen.home { justify-content: center; gap: clamp(8px, 1.5vh, 14px); }
 .screen.home .duel { flex: 0 0 auto; max-height: none; padding: 16px 8px 12px; }
 /* الفئات: أيقونات أكبر تملأ الكارت */
 .screen[data-screen="cats"] .catgrid { gap: 12px; }
@@ -1881,6 +1881,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .dock:not(.open) .peek { display: none; }
 .dock.open { max-height: 46% !important; }
 .dock.open .dockhead { height: 34px; }
+
+/* الكشف: الزرار ييجي تحت المجموعة على طول */
+.screen[data-screen="reveal"] > .mid { flex: 0 0 auto !important; }
+.screen.play .dock:not(.open), .screen[data-screen="reveal"] .dock:not(.open) { flex: 0 0 auto; }
+.screen.play .dock, .screen[data-screen="reveal"] .dock { margin-top: auto; }
+.screen.play .dock:not(.open) .dprev, .screen[data-screen="reveal"] .dock:not(.open) .dprev { display: block; color: #5B5F87; font-size: 13px; }
 
 </style>
 </head>
@@ -3693,7 +3699,7 @@ window.STICKERS = [
 
   /* ---------------- الجلسة: الرجوع والريفريش مايضيّعوش اللعبة ---------------- */
   function saveSession() {
-    try { sessionStorage.setItem("mq_session", JSON.stringify({ code: S.code, role: S.role, solo: !!S.solo, at: Date.now() })); } catch (e) {}
+    try { sessionStorage.setItem("mq_session", JSON.stringify({ code: S.code, role: S.role, solo: !!S.solo, name: S.role ? nameOf(S.role) : "", at: Date.now() })); } catch (e) {}
   }
   function loadSession() {
     try { return JSON.parse(sessionStorage.getItem("mq_session") || "null"); } catch (e) { return null; }
@@ -3719,7 +3725,10 @@ window.STICKERS = [
     var room = (urlRoom || "").toUpperCase();
     if (!room || sess.code !== room || !sess.role) return false;
     S.role = sess.role; S.code = room;
+    urlRoom = room;
     startSync();
+    /* مفيش اسم محفوظ؟ نفتح شاشة الاسم عشان اللاعب الجديد يكتبه */
+    if (!sess.name) { S.panel = "join"; S.askName = true; }
     return true;
   }
 
@@ -3739,11 +3748,12 @@ window.STICKERS = [
     var codeEl = document.querySelector('[data-t="code"]');
     S.code = (urlRoom || (codeEl && codeEl.value) || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (S.code.length < 4) { S.error = "الكود لازم ٤ حروف"; render(); return; }
-    S.role = "B";
-    try { history.replaceState({}, "", "?room=" + S.code + "&r=B"); } catch (e) {}
+    if (!S.role) S.role = "B";
+    S.panel = null; S.askName = false;
+    try { history.replaceState({}, "", "?room=" + S.code + "&r=" + S.role); } catch (e) {}
     saveSession(); stayInGame();
     startSync();
-    set("players/B", { name: (nameEl && nameEl.value.trim()) || "عنقود عنب", seen: Date.now() });
+    set("players/" + S.role, { name: (nameEl && nameEl.value.trim()) || (S.role === "A" ? "بامبينو" : "عنقود عنب"), seen: Date.now() });
   }
 
   /* ---------------- الشات ---------- */
@@ -3940,7 +3950,7 @@ window.STICKERS = [
     return '<div class="dockbody">' +
       '<div class="docknote">' + (S.solo ? "وضع التجربة · رسايلك مش بتتبعت لحد" : statusText()) + '</div>' +
       '<div class="sheetlist" data-t="msglist">' +
-      (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة</div>') +
+      (list.length ? list.map(bubble).join("") : '<div class="emptychat">لسه مفيش رسايل هنا</div>') +
       '</div></div>';
   }
 
@@ -3984,10 +3994,10 @@ window.STICKERS = [
   function screenJoin() {
     return '<div class="screen" data-screen="join">' + navRow() +
       '<div class="hero"><div class="logo">' + ART.logo() + '</div><h1>مين يعرف مين</h1>' +
-      '<p class="sub">صاحبك فتح غرفة <b class="mono">' + esc(urlRoom) + '</b> ومستنيك.</p></div>' +
+      '<p class="sub">' + (S.askName ? "رجعت للغرفة <b class=\"mono\">" + esc(S.code) + "</b>. اكتب اسمك وادخل." : "صاحبك فتح غرفة <b class=\"mono\">" + esc(urlRoom) + "</b> ومستنيك.") + '</p></div>' +
       '<div class="mid center"><div class="card">' +
       '<label class="lbl">اسمك</label>' +
-      '<input class="input" data-t="name" value="عنقود عنب" maxlength="16" autocomplete="off">' +
+      '<input class="input" data-t="name" value="' + esc(S.role === "A" ? "بامبينو" : "عنقود عنب") + '" maxlength="16" autocomplete="off">' +
       '<button class="btn btn-primary" data-t="join">ادخل الغرفة</button>' +
       '<p class="err" data-t="err">' + esc(S.error) + '</p></div></div></div>';
   }
@@ -4527,7 +4537,7 @@ window.STICKERS = [
       '<div class="sheethead"><b>الشات</b><span class="tiny">' + (S.solo ? "وضع التجربة · رسايلك مش بتتبعت لحد" : statusText()) + '</span>' +
       '<button class="sheetclose" data-t="closeinline">✕</button></div>' +
       '<div class="sheetlist" data-t="msglist">' +
-      (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة</div>') +
+      (list.length ? list.map(bubble).join("") : '<div class="emptychat">لسه مفيش رسايل هنا</div>') +
       '</div>' +
       (rec
         ? '<div class="recbar"><span class="recdot"></span><b>بسجّل</b><span class="rectime" data-t="rectime">0:00</span>' +
@@ -4550,7 +4560,7 @@ window.STICKERS = [
       '<span class="tiny">' + statusText() + '</span>' +
       '</div>' +
       '<div class="msglist" data-t="msglist">' +
-      (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة</div>') +
+      (list.length ? list.map(bubble).join("") : '<div class="emptychat">لسه مفيش رسايل هنا</div>') +
       '</div>' +
       (rec
         ? '<div class="recbar"><span class="recdot"></span><b>بسجّل</b><span class="rectime" data-t="rectime">0:00</span>' +
@@ -4666,7 +4676,7 @@ window.STICKERS = [
     var key = [p, roundNo(), S.submitted ? 1 : 0, meta() && meta().roundStartedAt ? 1 : 0,
       meta() && meta().game, (meta() && (meta().cats || []).join("-")) || "", meta() && meta().rounds,
       ratingsOf(roundNo()) ? 1 : 0, unread(), S.inline ? 1 : 0, (S.rec ? "r" : ""), allMsgs().length,
-      S.status, (S.joinSlow ? "slow" : ""), (meta() && (meta().qids || []).join(",")) || "", S.confirmExit ? 1 : 0, S.needEdit ? 1 : 0,
+      S.status, (S.joinSlow ? "slow" : ""), (S.askName ? "ask" : ""), (meta() && (meta().qids || []).join(",")) || "", S.confirmExit ? 1 : 0, S.needEdit ? 1 : 0,
       (function () { var a = answersOf(roundNo()) || {}; return (a.A ? (a.A.pick || a.A.text || a.A.num || "1") : "-") + "/" + (a.B ? (a.B.pick || a.B.text || a.B.num || "1") : "-"); })()].join("|");
     if (key === S.renderKey) { update(); return; }
     S.renderKey = key;
@@ -4854,7 +4864,11 @@ window.STICKERS = [
     }
     if (p === "rate") {
       var rl = app.querySelector('[data-t="ratel"]');
-      if (rl) rl.textContent = "لو مجاش تقييم خلال " + Math.ceil(Math.max(0, RATE_MS - (Date.now() - S.rateAt)) / 1000) + " ثانية، هيتحسب ٣ نجوم تلقائي";
+      if (rl) {
+        var left = Math.max(0, Math.ceil((RATE_MS - (Date.now() - S.rateAt)) / 1000));
+        var unit = left === 1 ? "ثانية واحدة" : left === 2 ? "ثانيتين" : ar(left) + " ثواني";
+        rl.textContent = "لو مجاش تقييم خلال " + unit + "، هيتحسب ٣ نجوم تلقائي";
+      }
     }
   }
 
