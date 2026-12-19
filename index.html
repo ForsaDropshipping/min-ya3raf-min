@@ -430,6 +430,19 @@ input, textarea { font-size: 16px; }
 .screen[data-screen="reveal"] .q-card .q { font-size: 17px; margin-top: 0; }
 .screen[data-screen="reveal"] .credit { display: none; }
 
+/* كارت السؤال: الصورة في صندوقها والنص تحتها من غير أي تراكب */
+.artwrap { position: relative; flex: 0 0 auto; overflow: hidden; line-height: 0; border-bottom: 3px solid var(--line); margin-bottom: 0; }
+.ph { position: relative; display: block; height: clamp(150px, 26vh, 240px); background: #0C0C22; overflow: hidden; }
+.phart { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; color: #4B4788; line-height: 1; }
+.ph.done .phart { display: none; }
+.ph .q-photo { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; }
+.q-card .q { position: relative; z-index: 2; display: block; flex: 0 0 auto; margin: 14px 16px 0; }
+.q-card .credit { position: relative; z-index: 2; margin-top: 8px; }
+/* الشيب على اليمين والعلامة في النص، فمفيش تراكب */
+.cat-chip { inset-inline-start: auto; inset-inline-end: 12px; top: 12px; }
+
+.cat-chip { padding: 4px 12px; white-space: nowrap; }
+
 </style>
 </head>
 <body>
@@ -2730,6 +2743,7 @@ window.STICKERS = [
   resumeIfPossible();
   render();
   window.__S = S;
+  window.__render = render;
 })();
 
 </script>
