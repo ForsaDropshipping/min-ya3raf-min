@@ -424,6 +424,12 @@ html, body { overflow-x: hidden; max-width: 100%; touch-action: manipulation; -w
 img, svg, video { max-width: 100%; }
 input, textarea { font-size: 16px; }
 
+/* شاشة الكشف: من غير صورة، السؤال مضغوط، والإجابات هي البطل */
+.screen[data-screen="reveal"] .artwrap { display: none; }
+.screen[data-screen="reveal"] .q-card { padding: 12px 14px 14px; }
+.screen[data-screen="reveal"] .q-card .q { font-size: 17px; margin-top: 0; }
+.screen[data-screen="reveal"] .credit { display: none; }
+
 </style>
 </head>
 <body>
