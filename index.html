@@ -732,6 +732,7 @@ window.BANK = [
     return {
       set: function (path, value) {
         applyPath(doc, path, value);
+        save();
         onDoc(clone(doc));
         if (ready) ws.send(JSON.stringify({ t: "set", path: path, value: value }));
         else pending.push({ path: path, value: value });
@@ -742,9 +743,15 @@ window.BANK = [
 
   /* ---------- peer: WebRTC عبر PeerJS (من غير أي حساب) ---------- */
   function PeerSync(room, role, onDoc, onStatus) {
-    var doc = {}, conns = [], pending = [], peer = null;
+    var conns = [], pending = [], peer = null;
     var hostId = "mqgame-" + room.toLowerCase();
     var isHost = role === "A";
+    var LS = "mq_doc_" + room.toUpperCase();
+    var doc = {};
+    /* استرجاع آخر حالة محفوظة: الرجوع/الريفريش مايضيّعوش الجولة */
+    try { var saved = localStorage.getItem(LS); if (saved) doc = JSON.parse(saved) || {}; } catch (e) {}
+    function save() { try { localStorage.setItem(LS, JSON.stringify(doc)); } catch (e) {} }
+    if (Object.keys(doc).length) setTimeout(function () { onDoc(clone(doc)); }, 0);
 
     function broadcast(msg, except) {
       conns.forEach(function (c) { if (c !== except && c.open) { try { c.send(msg); } catch (e) {} } });
@@ -770,21 +777,31 @@ window.BANK = [
         if (m.t === "doc") {
           doc = m.doc || {};
           pending.forEach(function (p) { applyPath(doc, p.path, p.value); });
-          onDoc(clone(doc));
+          save(); onDoc(clone(doc));
           flush();
         } else if (m.t === "set") {
           applyPath(doc, m.path, m.value);
-          onDoc(clone(doc));
+          save(); onDoc(clone(doc));
           if (isHost) broadcast({ t: "patch", path: m.path, value: m.value }, conn);
         } else if (m.t === "patch") {
           applyPath(doc, m.path, m.value);
-          onDoc(clone(doc));
+          save(); onDoc(clone(doc));
         }
       });
-      conn.on("close", function () { onStatus("offline"); });
-      conn.on("error", function () { onStatus("offline"); });
+      conn.on("close", function () { onStatus("offline"); if (!isHost) retry(); });
+      conn.on("error", function () { onStatus("offline"); if (!isHost) retry(); });
     }
 
+    var retryTimer = null, tries = 0;
+    function retry() {
+      if (isHost || retryTimer || tries > 40) return;
+      tries++;
+      retryTimer = setTimeout(function () {
+        retryTimer = null;
+        try { if (peer && peer.open && peer.disconnected) peer.reconnect(); } catch (e) {}
+        try { if (peer && peer.open) wire(peer.connect(hostId, { reliable: true })); } catch (e) {}
+      }, 2500);
+    }
     function start() {
       onStatus("connecting");
       if (isHost) {
@@ -796,8 +813,12 @@ window.BANK = [
         peer.on("open", function () { wire(peer.connect(hostId, { reliable: true })); });
       }
       peer.on("error", function (e) {
-        onStatus(e && e.type === "peer-unavailable" ? "notfound" : "offline");
+        var t = e && e.type;
+        onStatus(t === "peer-unavailable" ? "notfound" : "offline");
+        if (t === "peer-unavailable" || t === "network") retry();
+        if (t === "unavailable-id") { try { peer.destroy(); } catch (er) {} setTimeout(start, 1800); }
       });
+      peer.on("disconnected", function () { try { peer.reconnect(); } catch (e) {} });
     }
 
     if (window.Peer) start();
@@ -812,6 +833,7 @@ window.BANK = [
     return {
       set: function (path, value) {
         applyPath(doc, path, value);
+        save();
         onDoc(clone(doc));
         var anyOpen = conns.some(function (c) { return c.open; });
         if (anyOpen) {
@@ -1063,6 +1085,7 @@ window.BANK = [
 
   function startSolo() {
     S.solo = true;
+    try { localStorage.setItem("mq_session", JSON.stringify({ solo: true, at: Date.now() })); } catch (e) {}
     S.role = "A";
     S.code = "SOLO";
     if (S.sync) { try { S.sync.close(); } catch (e) {} }
@@ -1102,12 +1125,37 @@ window.BANK = [
   }
   function set(path, value) { if (S.sync) S.sync.set(path, value); }
 
+  /* ---------------- الجلسة: الرجوع والريفريش مايضيّعوش اللعبة ---------------- */
+  function saveSession() {
+    try { localStorage.setItem("mq_session", JSON.stringify({ code: S.code, role: S.role, solo: !!S.solo, at: Date.now() })); } catch (e) {}
+  }
+  function loadSession() {
+    try { return JSON.parse(localStorage.getItem("mq_session") || "null"); } catch (e) { return null; }
+  }
+  function stayInGame() {
+    try { history.pushState({ mq: 1 }, "", location.search || "?"); } catch (e) {}
+  }
+  window.addEventListener("popstate", function () {
+    try { history.pushState({ mq: 1 }, "", location.search || "?"); } catch (e) {}
+    render();
+  });
+  function resumeIfPossible() {
+    var sess = loadSession();
+    if (!sess || sess.solo) return false;
+    var room = (urlRoom || "").toUpperCase();
+    if (!room || sess.code !== room || !sess.role) return false;
+    S.role = sess.role; S.code = room;
+    startSync();
+    return true;
+  }
+
   /* ---------------- إنشاء ودخول ---------------- */
   function createRoom() {
     var el = document.querySelector('[data-t="name"]');
     S.role = "A";
     S.code = code4();
     try { history.replaceState({}, "", "?room=" + S.code + "&r=A"); } catch (e) {}
+    saveSession(); stayInGame();
     startSync();
     set("meta", { code: S.code, rounds: GAMES.full.rounds, limitMs: GAMES.full.limitMs, round: 0, qids: null, roundStartedAt: null, created: Date.now(), v: 4 });
     set("players/A", { name: (el && el.value.trim()) || "بامبينو", seen: Date.now() });
@@ -1119,6 +1167,7 @@ window.BANK = [
     if (S.code.length < 4) { S.error = "الكود لازم ٤ حروف"; render(); return; }
     S.role = "B";
     try { history.replaceState({}, "", "?room=" + S.code + "&r=B"); } catch (e) {}
+    saveSession(); stayInGame();
     startSync();
     set("players/B", { name: (nameEl && nameEl.value.trim()) || "عنقود عنب", seen: Date.now() });
   }
@@ -1821,6 +1870,7 @@ window.BANK = [
     render();
   }
 
+  resumeIfPossible();
   render();
   window.__S = S;
 })();
