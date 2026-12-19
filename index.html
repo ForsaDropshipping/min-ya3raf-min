@@ -1473,6 +1473,10 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .mcqbtn:active, .whobtn:active, .mrev:active { transform: scale(.97); }
 .mrev.right { animation: rightPop .4s cubic-bezier(.2,.9,.3,1) both; }
 .stamp.ok, .stamp.no { animation: popIn .42s cubic-bezier(.2,.9,.3,1) both; }
+/* ختم «اختلفتم» كان لونه باهت على أبيض */
+.stamp.no { background: var(--red); color: #FFFFFF; border-color: #FFFFFF; box-shadow: 6px 6px 0 #14142B; }
+.stamp.ok { background: #12A06A; color: #FFFFFF; border-color: #FFFFFF; box-shadow: 6px 6px 0 #14142B; }
+.stamp span { color: #EAEAF6; }
 
 </style>
 </head>
