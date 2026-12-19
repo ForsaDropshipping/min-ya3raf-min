@@ -975,7 +975,7 @@ body::after {
 
 
 /* الشات في التقسيمة: هيدر مخفي، بيكر 10 أعمدة 32px من غير قص */
-.screen.play .dock .dockhead, .screen[data-screen="reveal"] .dock .dockhead { display: none; }
+.screen.play .dock.open .dockhead, .screen[data-screen="reveal"] .dock.open .dockhead { display: none; }
 .screen.play .dock .docknote, .screen[data-screen="reveal"] .dock .docknote { padding: 2px 10px 0; font-size: 9px; }
 .stickergrid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; padding: 7px 8px; max-height: none; overflow: hidden; }
 .stickergrid .stk { min-width: 0; min-height: 0; height: 32px; aspect-ratio: auto; padding: 1px; border-radius: 8px; border-width: 2px; }
@@ -1145,7 +1145,7 @@ body::after {
 /* نفس مساحة الشات في وضع التجربة (الشاشة مش .play) */
 .screen[data-screen="play"] .dock { flex: 0 0 auto; max-height: none; }
 .screen[data-screen="play"] .dock .sheetlist { min-height: 208px; }
-.screen[data-screen="play"] .dock .dockhead { display: none; }
+.screen[data-screen="play"] .dock.open .dockhead { display: none; }
 
 /* الكارت بياخد ارتفاع الخانة بالظبط، والصورة هي اللي بتتنازل مش النص */
 .screen.play .q-card, .screen[data-screen="reveal"] .q-card { height: 100%; max-height: 100%; display: flex; flex-direction: column; }
@@ -1887,6 +1887,10 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen.play .dock:not(.open), .screen[data-screen="reveal"] .dock:not(.open) { flex: 0 0 auto; }
 .screen.play .dock, .screen[data-screen="reveal"] .dock { margin-top: auto; }
 .screen.play .dock:not(.open) .dprev, .screen[data-screen="reveal"] .dock:not(.open) .dprev { display: block; color: #5B5F87; font-size: 13px; }
+
+/* الأفاتار في الرئيسية كامل مش مقصوص */
+.screen.home .duelP .av img { object-fit: contain; }
+.screen.home .duelP { padding-bottom: 4px; }
 
 </style>
 </head>
