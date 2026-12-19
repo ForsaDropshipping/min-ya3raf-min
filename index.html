@@ -1844,6 +1844,14 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .timerline .timerbar { flex: 0 0 64px !important; width: 64px !important; }
 .navrow .mutebtn { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; }
 
+/* كود الغرفة يبان: حبر على ورقة، مش أصفر على أبيض */
+.code-box .mono, .roomcode b, .mono { color: #141225 !important; background: #FFF3CF; border-radius: 12px; padding: 2px 10px; letter-spacing: .16em; }
+/* خانة الاسم ما تطلعش بره البوكس على ٣٦٠ */
+.namein, .ansin, .input, textarea.input { min-width: 0 !important; max-width: 100% !important; box-sizing: border-box !important; }
+/* آخر عنصر في أي شاشة ما يتقصش */
+.screen { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+.foot, .stickergrid { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+
 </style>
 </head>
 <body>
@@ -3788,7 +3796,10 @@ window.STICKERS = [
     var me = players()[S.role] || {};
     return '<div class="screen" data-screen="lobby">' + navRow() +
       '<div class="hero"><div class="logo">' + ART.logo() + '</div><h1>' + (waiting ? "الغرفة جاهزة" : "يلا نبدأ") + '</h1>' +
-      '<p class="sub">' + (waiting ? "ابعت اللينك لصاحبك، واللعبة هتبدأ لوحدها أول ما يدخل." : "صاحبك معاك. استعد…") + '</p></div>' +
+      '<p class="sub">' + (waiting
+        ? (S.role === "A" ? "ابعت اللينك لصاحبك، واللعبة هتبدأ لوحدها أول ما يدخل."
+                          : "مستنيين " + esc(nameOf("A")) + " يبدأ اللعبة. اقعد مرتاح، الشاشة هتتحرك لوحدها.")
+        : "صاحبك معاك. استعد…") + '</p></div>' +
       '<div class="mid center"><div class="card center">' +
       '<button class="avatarpick" data-t="avatar">' + ART.avatar(me, S.role, 76) +
       '<span class="camera">تغيير</span></button>' +
@@ -4189,12 +4200,10 @@ window.STICKERS = [
       nextHint() + chatBar() + '</div>';
   }
   function resultSentence(winner, loser, sc) {
-    function line(role) {
-      var k = Math.round((sc.known[role] || 0) / 3), w = sc.know[role] || 0;
-      return nameOf(role) + ': ' + k + ' إجابة صح و' + w + ' نقطة معرفة';
-    }
-    if (!winner) return 'الاتنين ' + sc.pts.A + ' نقطة. ' + line("A") + ' · ' + line("B");
-    return line(winner) + ' · ' + line(loser) + '. الفرق ' + Math.abs(sc.pts.A - sc.pts.B) + ' نقطة.';
+    function pts(n) { return ar(n) + (n === 1 ? " نقطة" : n === 2 ? " نقطتين" : " نقاط"); }
+    var a = nameOf("A") + " " + pts(sc.pts.A), b = nameOf("B") + " " + pts(sc.pts.B);
+    if (!winner) return a + " · " + b + " — تعادل";
+    return a + " · " + b + " — " + nameOf(winner) + " كسب بفرق " + pts(Math.abs(sc.pts.A - sc.pts.B));
   }
 
   function screenResult() {
@@ -4205,7 +4214,7 @@ window.STICKERS = [
         S.lastSaved = key;
         var w = sc.pts.A === sc.pts.B ? null : (sc.pts.A > sc.pts.B ? "A" : "B");
         localStorage.setItem("mq_last", JSON.stringify({
-          t: nameOf("A") + " " + sc.pts.A + " – " + sc.pts.B + " " + nameOf("B") + (w ? " · " + nameOf(w) + " كسب" : " · تعادل")
+          t: nameOf("A") + " " + ar(sc.pts.A) + " – " + ar(sc.pts.B) + " " + nameOf("B") + (w ? " · " + nameOf(w) + " كسب" : " · تعادل")
         }));
       }
     } catch (e) {}
