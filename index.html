@@ -927,7 +927,7 @@ body::after {
 .msgrow.other .bub { background: #DFFBF4; border-color: #00A88F; border-end-start-radius: 5px; }
 .bub .tx { display: block; font-size: 13.5px; line-height: 1.45; color: #14142B; word-break: break-word; }
 .bub .t { position: absolute; bottom: 2px; inset-inline-start: 9px; font-size: 9px; color: #7A7EA8; }
-.bub .sticker { display: block; width: 88px; height: 88px; object-fit: contain; }
+.bub .sticker { display: block; width: auto; height: clamp(40px, 5.6vh, 56px); object-fit: contain; }
 .bub .bigemoji { display: block; font-size: 30px; line-height: 1.1; }
 
 .stickergrid {
@@ -974,6 +974,63 @@ body::after {
 .stickergrid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; padding: 7px 8px; max-height: none; overflow: hidden; }
 .stickergrid .stk { min-width: 0; min-height: 0; height: 32px; aspect-ratio: auto; padding: 1px; border-radius: 8px; border-width: 2px; }
 .stickergrid .stk img { min-width: 0; min-height: 0; }
+
+
+/* ---------- حالات الاختيار ---------- */
+.grow.on, .cattile.on, .lenpill.on, .whobtn.on {
+  position: relative;
+  background: #FFE9AE !important;
+  border-color: #C98A00 !important;
+  border-style: solid !important;
+  box-shadow: 0 0 0 3px rgba(255, 177, 0, .28), 3px 3px 0 #14142B !important;
+  animation: pickPop .18s ease-out;
+}
+.grow.on::after, .cattile.on::after, .lenpill.on::after, .whobtn.on::after {
+  content: "✓";
+  position: absolute; top: 6px; inset-inline-end: 8px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #1E9E6A; color: #FFFFFF; border: 2px solid #14142B;
+  font-size: 12px; font-weight: 900; line-height: 16px; text-align: center;
+}
+.cattile.on { background: #FFF6D8 !important; }
+.cattile.on::after { top: 8px; inset-inline-end: 8px; }
+.lenpill.on::after { position: static; display: inline-block; margin-inline-start: 5px; width: 15px; height: 15px; font-size: 10px; line-height: 11px; vertical-align: middle; }
+.whobtn.on { background: #FFE9AE !important; }
+.grow:active, .cattile:active, .lenpill:active, .whobtn:active, .btn:active { transform: translateY(2px) scale(.985); }
+@keyframes pickPop { 0% { transform: scale(.94); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+
+/* الشات: قائمة أطول وستيكر أصغر */
+.screen.play .dock .docknote, .screen[data-screen="reveal"] .dock .docknote { display: none; }
+.bub .sticker { width: auto; height: clamp(38px, 5.2vh, 52px); max-width: 100%; object-fit: contain; }
+.bub .bigemoji { font-size: 26px; }
+
+
+/* الإجابة اللي اتبعتت: واضحة إنها اختيار */
+.sent {
+  background: #FFE9AE !important; border: 3px solid #C98A00 !important; border-radius: 16px;
+  padding: 10px 14px; display: flex; align-items: center; gap: 8px; position: relative;
+  box-shadow: 0 0 0 3px rgba(255,177,0,.25), 3px 3px 0 #14142B;
+}
+.sent .tick { color: #1E9E6A; font-weight: 900; font-size: 18px; }
+.sent::after { content: "✓"; position: absolute; top: 6px; inset-inline-end: 8px; width: 20px; height: 20px; border-radius: 50%; background: #1E9E6A; color: #fff; border: 2px solid #14142B; font-size: 12px; font-weight: 900; line-height: 16px; text-align: center; }
+
+
+/* في التقسيمة الدوك بياخد نصيبه بالكامل من غير سقف */
+.screen.play .dock, .screen[data-screen="reveal"] .dock { max-height: none; }
+.bub:has(.sticker) { padding: 4px 6px 4px; }
+.bub:has(.sticker) .t { inset-inline-start: 6px; bottom: 0; }
+
+
+/* إصلاح كارت السؤال في التقسيمة + محاذاة الرسايل لتحت */
+.screen.play .q-card, .screen[data-screen="reveal"] .q-card { height: auto; max-width: 100%; }
+.screen.play .artwrap { flex: 0 0 auto; }
+.screen.play .qhero { overflow: hidden; }
+
+
+/* قائمة الرسايل: 3 صفوف على الأقل + ستيكر بحد أقصى ثلث القائمة */
+.screen.play .dock .sheetlist, .screen[data-screen="reveal"] .dock .sheetlist { min-height: 214px; }
+.screen.play .dock, .screen[data-screen="reveal"] .dock { flex: 0 0 auto; max-height: none; }
+.stickergrid { max-height: 46px; overflow-y: auto; }
 
 </style>
 </head>
@@ -2875,7 +2932,8 @@ window.STICKERS = [
     var who = players()[m.by] || {};
     var prev = (i && arr) ? arr[i - 1] : null;
     var run = !!(prev && prev.by === m.by && m.kind !== "sticker" && prev.kind !== "sticker");
-    var time = new Date(m.at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    var dd = new Date(m.at), hh = dd.getHours(), mm2 = ("0" + dd.getMinutes()).slice(-2);
+    var time = (hh % 12 || 12) + ":" + mm2;
     var inner = m.kind === "sticker"
       ? (/^data:image/.test(String(m.text))
           ? '<img class="sticker" src="' + esc(m.text) + '" alt="">'
@@ -3197,11 +3255,16 @@ window.STICKERS = [
     }
     else if (t === "whopick") {
       var pickR = el.getAttribute("data-r");
-      if (!answersOf(roundNo())[S.role]) {
+      if (!answersOf(roundNo())[S.role] && !S._picking) {
+        S._picking = true;
+        el.classList.add("on");
         if (navigator.vibrate) navigator.vibrate(10);
         sfx("half");
-        set("answers/" + roundNo() + "/" + S.role, { pick: pickR, at: Date.now() });
-        render();
+        setTimeout(function () {
+          S._picking = false;
+          set("answers/" + roundNo() + "/" + S.role, { pick: pickR, at: Date.now() });
+          render();
+        }, 430);
       }
     }
     else if (t === "solowho") {
