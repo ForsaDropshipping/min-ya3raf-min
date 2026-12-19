@@ -8,7 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
+<link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#F2A93B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="مين يعرف مين">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <style>
 :root {
   --bg: #FBF7F1;
   --paper: #FFFFFF;
@@ -395,13 +400,18 @@ h1 { font-size: 30px; line-height: 1.3; margin: 0 0 6px; font-weight: 800; lette
 .exh { background: #FFF3DC; border: 1.5px solid #EBD2A6; color: #8A6A2F; font-size: 11.5px; border-radius: 10px; padding: 6px 10px; margin: 0 0 6px; text-align: center; }
 
 .sharebtn { width: 100%; margin: 10px 0 4px; }
+.who-card .whoart { height: 90px; display: grid; place-items: center; font-size: 54px; font-weight: 900; color: #E7C98F; background: linear-gradient(135deg, #FFF6E7, #F6E7CE); border-radius: 14px; }
+.whorow { display: flex; gap: 10px; margin-top: 10px; }
+.whobtn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; background: #fff; border: 2px solid var(--line2); border-radius: 16px; padding: 12px 8px; font: inherit; color: var(--ink); cursor: pointer; }
+.whobtn.on { border-color: var(--gold); background: var(--gold-soft); }
+.whobtn b { font-size: 13px; }
 
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-window.PHOTO_SRC = {"r1":"https://commons.wikimedia.org/wiki/Special:FilePath/Dunes%2C_D%C3%A9sert_du_Thar.jpg?width=520","r2":"https://commons.wikimedia.org/wiki/Special:FilePath/Rain_drops_on_an_aeroplane's_window_glass_pane.jpg?width=520","r3":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Pompei_-_panoramio_(26).jpg?width=520","r4":"https://commons.wikimedia.org/wiki/Special:FilePath/Trail_between_two_fields_(Slovenia%2C_Selo_pri_Mirni).jpg?width=520","q1":"https://commons.wikimedia.org/wiki/Special:FilePath/Wrapped_fruit_basket.jpg?width=520","q2":"https://commons.wikimedia.org/wiki/Special:FilePath/Male_and_female_chicken_sitting_together.jpg?width=520","q3":"https://commons.wikimedia.org/wiki/Special:FilePath/Casio_calculator_JS-20WK_in_201901_002.jpg?width=520","p5":"https://commons.wikimedia.org/wiki/Special:FilePath/Signpost_by_road_junction_-_geograph.org.uk_-_989239.jpg?width=520","p6":"https://commons.wikimedia.org/wiki/Special:FilePath/2010-07-20_Black_windup_alarm_clock_face.jpg?width=520","p1":"https://commons.wikimedia.org/wiki/Special:FilePath/Lueg_im_SWR1_Studio.jpg?width=520","p2":"https://commons.wikimedia.org/wiki/Special:FilePath/Megaphone_toa.jpg?width=520","p3":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Laughing_boy_at_golden_hour.jpg?width=520","p4":"https://commons.wikimedia.org/wiki/Special:FilePath/Two_young_people_demonstrating_a_lively_conversation.jpg?width=520","f4":"https://commons.wikimedia.org/wiki/Special:FilePath/35mm_Film_Container_or_Metal_Can.png?width=520","f1":"https://commons.wikimedia.org/wiki/Special:FilePath/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg?width=520","f2":"https://commons.wikimedia.org/wiki/Special:FilePath/Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg?width=520","p7":"https://commons.wikimedia.org/wiki/Special:FilePath/Projecteur_cin%C3%A9matographique_35mm.jpg?width=520","p8":"https://commons.wikimedia.org/wiki/Special:FilePath/Vinilos_distintos_tama%C3%B1os.jpg?width=520","f3":"https://commons.wikimedia.org/wiki/Special:FilePath/Horace_Weston's_%22Seek_No_Further_March%22_sheet_music.jpg?width=520","p9":"https://commons.wikimedia.org/wiki/Special:FilePath/Oil_painting_palette.jpg?width=520","k9":"https://commons.wikimedia.org/wiki/Special:FilePath/036_Milky_Way_during_Perseids_seen_from_Oeschinensee_with_water_reflections_Photo_by_Giles_Laurent.jpg?width=520","k10":"https://commons.wikimedia.org/wiki/Special:FilePath/Equipment_and_glassware.jpg?width=520","k11":"https://commons.wikimedia.org/wiki/Special:FilePath/Human-Skeleton.jpg?width=520","k12":"https://commons.wikimedia.org/wiki/Special:FilePath/Grassland_savanna_at_Sabi_Sand.jpg?width=520","k13":"https://commons.wikimedia.org/wiki/Special:FilePath/Red_sand_of_the_Wadi_Rum_desert.jpg?width=520","p12":"https://commons.wikimedia.org/wiki/Special:FilePath/Ukrainian_microscope_(cropped).jpg?width=520","m1":"https://commons.wikimedia.org/wiki/Special:FilePath/Rail_tracks_and_cherry_trees_in_Ashino_Park.jpg?width=520","m2":"https://commons.wikimedia.org/wiki/Special:FilePath/Cairo_Form_Top.JPG?width=520","m3":"https://commons.wikimedia.org/wiki/Special:FilePath/Narendra_Modi_Stadium_view_from_the_gallery.jpg?width=520","m4":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Pirogue_running_on_the_Mekong_at_golden_hour_between_Don_Det_and_Don_Khon_Laos.jpg?width=520","p10":"https://commons.wikimedia.org/wiki/Special:FilePath/The_Great_Globe%2C_Guyot_Hall%2C_Princeton_University.jpg?width=520","m5":"https://commons.wikimedia.org/wiki/Special:FilePath/Japanese_Lantern_Makers.jpg?width=520","p11":"https://commons.wikimedia.org/wiki/Special:FilePath/Kalender_Indonesia.jpg?width=520","m6":"https://commons.wikimedia.org/wiki/Special:FilePath/Bazaar-of-Khan-el-Khalili-Cairo.png?width=520","r5":"https://commons.wikimedia.org/wiki/Special:FilePath/Gray945.png?width=520","r6":"https://commons.wikimedia.org/wiki/Special:FilePath/LA2_Skultuna_kontorsljusstake.jpg?width=520","r7":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Bureau_table_MET_DP108643.jpg?width=520","r8":"https://commons.wikimedia.org/wiki/Special:FilePath/1280px-Warp_in_Progress.jpg?width=520","r9":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Brooklyn_Botanic_Garden_New_York_May_2015_010.jpg?width=520","r10":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-thumbnail.jpg?width=520","q4":"https://commons.wikimedia.org/wiki/Special:FilePath/Siam_lilacpoint.jpg?width=520","q5":"https://commons.wikimedia.org/wiki/Special:FilePath/Sauk_Indian_family_by_Frank_Rinehart_1899.jpg?width=520","q6":"https://commons.wikimedia.org/wiki/Special:FilePath/Abacus_(PSF).png?width=520","q7":"https://commons.wikimedia.org/wiki/Special:FilePath/Types_de_plumes._-_Larousse_pour_tous%2C_-1907-1910-.jpg?width=520","q8":"https://commons.wikimedia.org/wiki/Special:FilePath/Eierdoosmet10eierengevuld2010.jpg?width=520","q9":"https://commons.wikimedia.org/wiki/Special:FilePath/Ognisko_ubt_0126.jpeg?width=520","k1":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Pacific_Ocean_as_viewed_from_GOES-18_on_September_23%2C_2023.jpg?width=520","k2":"https://commons.wikimedia.org/wiki/Special:FilePath/Octopus2.jpg?width=520","k3":"https://commons.wikimedia.org/wiki/Special:FilePath/Human_knees.jpg?width=520","k4":"https://commons.wikimedia.org/wiki/Special:FilePath/Lisc_lipy.jpg?width=520","k5":"https://commons.wikimedia.org/wiki/Special:FilePath/Elephant_skin_(3689577529).jpg?width=520","k6":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Guiding_the_Milky_Way_(potw2222a).jpg?width=520","k7":"https://commons.wikimedia.org/wiki/Special:FilePath/The_Sun_in_white_light.jpg?width=520","k8":"https://commons.wikimedia.org/wiki/Special:FilePath/Aerial_view_of_the_Amazon_Rainforest.jpg?width=520","m7":"https://commons.wikimedia.org/wiki/Special:FilePath/1280px-Flag_of_Australia_(converted).svg.png?width=520","m8":"https://commons.wikimedia.org/wiki/Special:FilePath/The_Great_Globe%2C_Guyot_Hall%2C_Princeton_University.jpg?width=520","m9":"https://commons.wikimedia.org/wiki/Special:FilePath/Construction_site_in_Cologne%2C_Germany_(2017).jpg?width=520","m10":"https://commons.wikimedia.org/wiki/Special:FilePath/London_Skyline_(125508655).jpeg?width=520","m11":"https://commons.wikimedia.org/wiki/Special:FilePath/Jack_London_Lake_by_bartosh.jpg?width=520","m12":"https://commons.wikimedia.org/wiki/Special:FilePath/Brick.jpg?width=520","m13":"https://commons.wikimedia.org/wiki/Special:FilePath/Race_point_(308191326).jpg?width=520","m14":"https://commons.wikimedia.org/wiki/Special:FilePath/07._Camel_Profile%2C_near_Silverton%2C_NSW%2C_07.07.2007.jpg?width=520","f6":"https://commons.wikimedia.org/wiki/Special:FilePath/Shure_mikrofon_55S.jpg?width=520","f7":"https://commons.wikimedia.org/wiki/Special:FilePath/Pi%C3%B1era_Paris_arrival_2010.jpg?width=520","f8":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-%D0%A1%D0%B2%D0%B5%D1%82_%D0%BE%D1%82_%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%BD%D0%B8_-_panoramio.jpg?width=520","f9":"https://commons.wikimedia.org/wiki/Special:FilePath/Libraria_Carturesti_Carusel_-_Interior_ziua.jpg?width=520","f10":"https://commons.wikimedia.org/wiki/Special:FilePath/Ptuj%2C_city_cinema.jpg?width=520","p13":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Berlin_Villa_Borsig_Tegel_asv2019-08_img09.jpg?width=520","p14":"https://commons.wikimedia.org/wiki/Special:FilePath/UDT-Waiting_room.JPG?width=520","p15":"https://commons.wikimedia.org/wiki/Special:FilePath/Sittingroom-edit1.jpg?width=520","p16":"https://commons.wikimedia.org/wiki/Special:FilePath/Suitcase1.jpg?width=520","p17":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Stop%26Shop.jpg?width=520","p18":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Wikipedia_homepage_on_a_large_Android_phone%2C_2015-04-16.jpg?width=520","p19":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Julie_child_kitchen.jpg?width=520","p20":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Savault_Chapel_Under_Milky_Way_BLS.jpg?width=520","f5":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Popcorn_-_Studio_-_2011.jpg?width=520","b1":"https://commons.wikimedia.org/wiki/Special:FilePath/Close_up_-_chimpanzee_teeth.png?width=520","b2":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Association_Football_field_diagram_-en.svg.png?width=520","b3":"https://commons.wikimedia.org/wiki/Special:FilePath/Multicolored_tempera_paints.jpg?width=520","b4":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Meteosat-12-fci-march-equinox-2025-noon.jpg?width=520","b5":"https://commons.wikimedia.org/wiki/Special:FilePath/Containerterminal_Altenwerder_(Hamburg-Altenwerder).Iris_Bolten.4.phb.ajb.jpg?width=520","b6":"https://commons.wikimedia.org/wiki/Special:FilePath/Kleiber_Flug.jpg?width=520","b7":"https://commons.wikimedia.org/wiki/Special:FilePath/1280px-Flag_of_Canada_(Pantone).svg.png?width=520","b8":"https://commons.wikimedia.org/wiki/Special:FilePath/1280px-Flag_of_Turkey.svg.png?width=520","b9":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Equal-Earth-Physical-No-Type_(cropped).jpg?width=520","b10":"https://commons.wikimedia.org/wiki/Special:FilePath/Rub_al_Khali_002.JPG?width=520","b11":"https://commons.wikimedia.org/wiki/Special:FilePath/IMAX_camera_1.jpg?width=520","b12":"https://commons.wikimedia.org/wiki/Special:FilePath/Interior_of_Biblioth%C3%A8que_Mazarine_003.JPG?width=520","b13":"https://commons.wikimedia.org/wiki/Special:FilePath/ACL2009SBH.jpg?width=520","b14":"https://commons.wikimedia.org/wiki/Special:FilePath/EWM_shop_2007.jpg?width=520","b15":"https://commons.wikimedia.org/wiki/Special:FilePath/Homer_E_Newell_NASA.jpg?width=520","b16":"https://commons.wikimedia.org/wiki/Special:FilePath/MootHallSundial.JPG?width=520","b17":"https://commons.wikimedia.org/wiki/Special:FilePath/SanDiegoCityCollegeLearningResource_-_bookshelf.jpg?width=520","b18":"https://commons.wikimedia.org/wiki/Special:FilePath/Atua_Kosua_shrine4.jpg?width=520","b19":"https://commons.wikimedia.org/wiki/Special:FilePath/L-door.png?width=520","b20":"https://commons.wikimedia.org/wiki/Special:FilePath/Hand%2C_fingers_-_back.jpg?width=520","b21":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-West_side_of_Manhattan_from_Hudson_Commons_(95103p).jpg?width=520","c1":"https://commons.wikimedia.org/wiki/Special:FilePath/Venous_and_arterial_blood.jpg?width=520","c2":"https://commons.wikimedia.org/wiki/Special:FilePath/Vesalius-copy.jpg?width=520","c3":"https://commons.wikimedia.org/wiki/Special:FilePath/Congrats_bqt.jpg?width=520","c4":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Iceberg_in_the_Arctic_with_its_underside_exposed.jpg?width=520","c5":"https://commons.wikimedia.org/wiki/Special:FilePath/US_Navy_030124-N-1328C-510_Navy_dentist_treats_patients_aboard_ship.jpg?width=520","c6":"https://commons.wikimedia.org/wiki/Special:FilePath/Honey_comb.jpg?width=520","c7":"https://commons.wikimedia.org/wiki/Special:FilePath/1920px-Flag_of_Italy.svg.png?width=520","c8":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-World_Map_1689.JPG?width=520","c9":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Oahu.jpg?width=520","c10":"https://commons.wikimedia.org/wiki/Special:FilePath/960px-Flag_of_France.svg.png?width=520","c12":"https://commons.wikimedia.org/wiki/Special:FilePath/Madame_de_Pompadour.jpg?width=520","c13":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-National_Chamber_Orchestra_of_Armenia.jpg?width=520","c14":"https://commons.wikimedia.org/wiki/Special:FilePath/Diverse%C2%B7Ma%C3%9Fst%C3%A4be%2C15.365.jpg?width=520","c15":"https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg?width=520","c16":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Various_products_made_from_paper.JPG?width=520","c18":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Hard_rain_on_a_roof.jpg?width=520","c19":"https://commons.wikimedia.org/wiki/Special:FilePath/Solex_99_30_padlock_with_keys_(DSCF2659).jpg?width=520","c20":"https://commons.wikimedia.org/wiki/Special:FilePath/EatonsShoppingBag1997.JPG?width=520","c21":"https://commons.wikimedia.org/wiki/Special:FilePath/Pillows_on_a_hotel_bed.jpg?width=520","c11":"https://commons.wikimedia.org/wiki/Special:FilePath/Premiere_at_Chinese_Theater_(3555047236).jpg?width=520","c17":"https://commons.wikimedia.org/wiki/Special:FilePath/Oliven_V1.jpg?width=520","d1":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-July_night_sky_(35972569256).jpg?width=520","d2":"https://commons.wikimedia.org/wiki/Special:FilePath/A_classic_circular_form_spider's_web.jpg?width=520","d3":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Hemidactylus_platyurus_(Flat-tailed_House_Gecko)_on_white_background%2C_focus_stacking.jpg?width=520","d4":"https://commons.wikimedia.org/wiki/Special:FilePath/Acrocephalus_arundinaceus_nest_(cropped).jpg?width=520","d5":"https://commons.wikimedia.org/wiki/Special:FilePath/100inchHooker.jpg?width=520","d6":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-STS-134_EVA4_view_to_the_Russian_Orbital_Segment.jpg?width=520","d7":"https://commons.wikimedia.org/wiki/Special:FilePath/960px-Flag_of_the_Kingdom_of_Spain.svg.png?width=520","d8":"https://commons.wikimedia.org/wiki/Special:FilePath/Bridge_Alcantara.JPG?width=520","d9":"https://commons.wikimedia.org/wiki/Special:FilePath/960px-Flag_of_Algeria.svg.png?width=520","d10":"https://commons.wikimedia.org/wiki/Special:FilePath/960px-Flag_of_Morocco.svg.png?width=520","d12":"https://commons.wikimedia.org/wiki/Special:FilePath/Codex_Bruchsal_1_68r.jpg?width=520","d13":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Museo_Chileno_de_Arte_Precolombino_-_2020_-_10.jpg?width=520","d14":"https://commons.wikimedia.org/wiki/Special:FilePath/Pencils_hb.jpg?width=520","d15":"https://commons.wikimedia.org/wiki/Special:FilePath/Woman_teaching_geometry.jpg?width=520","d16":"https://commons.wikimedia.org/wiki/Special:FilePath/Libya_4608_Idehan_Ubari_Dunes_Luca_Galuzzi_2007.jpg?width=520","d17":"https://commons.wikimedia.org/wiki/Special:FilePath/FullMoon2010.jpg?width=520","d18":"https://commons.wikimedia.org/wiki/Special:FilePath/Cherry_tree_moving_in_the_wind_1.gif?width=520","d19":"https://commons.wikimedia.org/wiki/Special:FilePath/Mediterranean_Sea_16.61811E_38.99124N.jpg?width=520","d20":"https://commons.wikimedia.org/wiki/Special:FilePath/Latte_and_dark_coffee.jpg?width=520","d21":"https://commons.wikimedia.org/wiki/Special:FilePath/The_Sounds_of_Earth_-_GPN-2000-001976.jpg?width=520","d11":"https://commons.wikimedia.org/wiki/Special:FilePath/ACL2009SBH.jpg?width=520"};
+window.PHOTO_SRC = {"r1":"https://commons.wikimedia.org/wiki/Special:FilePath/Dunes%2C_D%C3%A9sert_du_Thar.jpg?width=520","r2":"https://commons.wikimedia.org/wiki/Special:FilePath/Rain_drops_on_an_aeroplane's_window_glass_pane.jpg?width=520","r3":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Pompei_-_panoramio_(26).jpg?width=520","r4":"https://commons.wikimedia.org/wiki/Special:FilePath/Trail_between_two_fields_(Slovenia%2C_Selo_pri_Mirni).jpg?width=520","q1":"https://commons.wikimedia.org/wiki/Special:FilePath/Wrapped_fruit_basket.jpg?width=520","q2":"https://commons.wikimedia.org/wiki/Special:FilePath/Male_and_female_chicken_sitting_together.jpg?width=520","q3":"https://commons.wikimedia.org/wiki/Special:FilePath/Casio_calculator_JS-20WK_in_201901_002.jpg?width=520","p5":"https://commons.wikimedia.org/wiki/Special:FilePath/Signpost_by_road_junction_-_geograph.org.uk_-_989239.jpg?width=520","p6":"https://commons.wikimedia.org/wiki/Special:FilePath/2010-07-20_Black_windup_alarm_clock_face.jpg?width=520","p1":"https://commons.wikimedia.org/wiki/Special:FilePath/Lueg_im_SWR1_Studio.jpg?width=520","p2":"https://commons.wikimedia.org/wiki/Special:FilePath/Megaphone_toa.jpg?width=520","p3":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Laughing_boy_at_golden_hour.jpg?width=520","p4":"https://commons.wikimedia.org/wiki/Special:FilePath/Two_young_people_demonstrating_a_lively_conversation.jpg?width=520","f4":"https://commons.wikimedia.org/wiki/Special:FilePath/35mm_Film_Container_or_Metal_Can.png?width=520","f1":"https://commons.wikimedia.org/wiki/Special:FilePath/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg?width=520","f2":"https://commons.wikimedia.org/wiki/Special:FilePath/Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg?width=520","p7":"https://commons.wikimedia.org/wiki/Special:FilePath/Projecteur_cin%C3%A9matographique_35mm.jpg?width=520","p8":"https://commons.wikimedia.org/wiki/Special:FilePath/Vinilos_distintos_tama%C3%B1os.jpg?width=520","f3":"https://commons.wikimedia.org/wiki/Special:FilePath/Horace_Weston's_%22Seek_No_Further_March%22_sheet_music.jpg?width=520","p9":"https://commons.wikimedia.org/wiki/Special:FilePath/Oil_painting_palette.jpg?width=520","k9":"https://commons.wikimedia.org/wiki/Special:FilePath/036_Milky_Way_during_Perseids_seen_from_Oeschinensee_with_water_reflections_Photo_by_Giles_Laurent.jpg?width=520","k10":"https://commons.wikimedia.org/wiki/Special:FilePath/Equipment_and_glassware.jpg?width=520","k11":"https://commons.wikimedia.org/wiki/Special:FilePath/Human-Skeleton.jpg?width=520","k12":"https://commons.wikimedia.org/wiki/Special:FilePath/Grassland_savanna_at_Sabi_Sand.jpg?width=520","k13":"https://commons.wikimedia.org/wiki/Special:FilePath/Red_sand_of_the_Wadi_Rum_desert.jpg?width=520","p12":"https://commons.wikimedia.org/wiki/Special:FilePath/Ukrainian_microscope_(cropped).jpg?width=520","m1":"https://commons.wikimedia.org/wiki/Special:FilePath/Rail_tracks_and_cherry_trees_in_Ashino_Park.jpg?width=520","m2":"https://commons.wikimedia.org/wiki/Special:FilePath/Cairo_Form_Top.JPG?width=520","m3":"https://commons.wikimedia.org/wiki/Special:FilePath/Narendra_Modi_Stadium_view_from_the_gallery.jpg?width=520","m4":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Pirogue_running_on_the_Mekong_at_golden_hour_between_Don_Det_and_Don_Khon_Laos.jpg?width=520","p10":"https://commons.wikimedia.org/wiki/Special:FilePath/The_Great_Globe%2C_Guyot_Hall%2C_Princeton_University.jpg?width=520","m5":"https://commons.wikimedia.org/wiki/Special:FilePath/Japanese_Lantern_Makers.jpg?width=520","p11":"https://commons.wikimedia.org/wiki/Special:FilePath/Kalender_Indonesia.jpg?width=520","m6":"https://commons.wikimedia.org/wiki/Special:FilePath/Bazaar-of-Khan-el-Khalili-Cairo.png?width=520","r5":"https://commons.wikimedia.org/wiki/Special:FilePath/Gray945.png?width=520","r6":"https://commons.wikimedia.org/wiki/Special:FilePath/LA2_Skultuna_kontorsljusstake.jpg?width=520","r7":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Bureau_table_MET_DP108643.jpg?width=520","r8":"https://commons.wikimedia.org/wiki/Special:FilePath/1280px-Warp_in_Progress.jpg?width=520","r9":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Brooklyn_Botanic_Garden_New_York_May_2015_010.jpg?width=520","r10":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-thumbnail.jpg?width=520","q4":"https://commons.wikimedia.org/wiki/Special:FilePath/Siam_lilacpoint.jpg?width=520","q5":"https://commons.wikimedia.org/wiki/Special:FilePath/Sauk_Indian_family_by_Frank_Rinehart_1899.jpg?width=520","q6":"https://commons.wikimedia.org/wiki/Special:FilePath/Abacus_(PSF).png?width=520","q7":"https://commons.wikimedia.org/wiki/Special:FilePath/Types_de_plumes._-_Larousse_pour_tous%2C_-1907-1910-.jpg?width=520","q8":"https://commons.wikimedia.org/wiki/Special:FilePath/Eierdoosmet10eierengevuld2010.jpg?width=520","q9":"https://commons.wikimedia.org/wiki/Special:FilePath/Ognisko_ubt_0126.jpeg?width=520","k1":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Pacific_Ocean_as_viewed_from_GOES-18_on_September_23%2C_2023.jpg?width=520","k2":"https://commons.wikimedia.org/wiki/Special:FilePath/Octopus2.jpg?width=520","k3":"https://commons.wikimedia.org/wiki/Special:FilePath/Human_knees.jpg?width=520","k4":"https://commons.wikimedia.org/wiki/Special:FilePath/Lisc_lipy.jpg?width=520","k5":"https://commons.wikimedia.org/wiki/Special:FilePath/Elephant_skin_(3689577529).jpg?width=520","k6":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Guiding_the_Milky_Way_(potw2222a).jpg?width=520","k7":"https://commons.wikimedia.org/wiki/Special:FilePath/The_Sun_in_white_light.jpg?width=520","k8":"https://commons.wikimedia.org/wiki/Special:FilePath/Aerial_view_of_the_Amazon_Rainforest.jpg?width=520","m7":"https://commons.wikimedia.org/wiki/Special:FilePath/1280px-Flag_of_Australia_(converted).svg.png?width=520","m8":"https://commons.wikimedia.org/wiki/Special:FilePath/The_Great_Globe%2C_Guyot_Hall%2C_Princeton_University.jpg?width=520","m9":"https://commons.wikimedia.org/wiki/Special:FilePath/Construction_site_in_Cologne%2C_Germany_(2017).jpg?width=520","m10":"https://commons.wikimedia.org/wiki/Special:FilePath/London_Skyline_(125508655).jpeg?width=520","m11":"https://commons.wikimedia.org/wiki/Special:FilePath/Jack_London_Lake_by_bartosh.jpg?width=520","m12":"https://commons.wikimedia.org/wiki/Special:FilePath/Brick.jpg?width=520","m13":"https://commons.wikimedia.org/wiki/Special:FilePath/Race_point_(308191326).jpg?width=520","m14":"https://commons.wikimedia.org/wiki/Special:FilePath/07._Camel_Profile%2C_near_Silverton%2C_NSW%2C_07.07.2007.jpg?width=520","f6":"https://commons.wikimedia.org/wiki/Special:FilePath/Shure_mikrofon_55S.jpg?width=520","f7":"https://commons.wikimedia.org/wiki/Special:FilePath/Pi%C3%B1era_Paris_arrival_2010.jpg?width=520","f8":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-%D0%A1%D0%B2%D0%B5%D1%82_%D0%BE%D1%82_%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%BD%D0%B8_-_panoramio.jpg?width=520","f9":"https://commons.wikimedia.org/wiki/Special:FilePath/Libraria_Carturesti_Carusel_-_Interior_ziua.jpg?width=520","f10":"https://commons.wikimedia.org/wiki/Special:FilePath/Ptuj%2C_city_cinema.jpg?width=520","p13":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Berlin_Villa_Borsig_Tegel_asv2019-08_img09.jpg?width=520","p14":"https://commons.wikimedia.org/wiki/Special:FilePath/UDT-Waiting_room.JPG?width=520","p15":"https://commons.wikimedia.org/wiki/Special:FilePath/Sittingroom-edit1.jpg?width=520","p16":"https://commons.wikimedia.org/wiki/Special:FilePath/Suitcase1.jpg?width=520","p17":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Stop%26Shop.jpg?width=520","p18":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Wikipedia_homepage_on_a_large_Android_phone%2C_2015-04-16.jpg?width=520","p19":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Julie_child_kitchen.jpg?width=520","p20":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Savault_Chapel_Under_Milky_Way_BLS.jpg?width=520","f5":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Popcorn_-_Studio_-_2011.jpg?width=520","b1":"https://commons.wikimedia.org/wiki/Special:FilePath/Close_up_-_chimpanzee_teeth.png?width=520","b2":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Association_Football_field_diagram_-en.svg.png?width=520","b3":"https://commons.wikimedia.org/wiki/Special:FilePath/Multicolored_tempera_paints.jpg?width=520","b4":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Meteosat-12-fci-march-equinox-2025-noon.jpg?width=520","b5":"https://commons.wikimedia.org/wiki/Special:FilePath/Containerterminal_Altenwerder_(Hamburg-Altenwerder).Iris_Bolten.4.phb.ajb.jpg?width=520","b6":"https://commons.wikimedia.org/wiki/Special:FilePath/Kleiber_Flug.jpg?width=520","b7":"https://commons.wikimedia.org/wiki/Special:FilePath/1280px-Flag_of_Canada_(Pantone).svg.png?width=520","b8":"https://commons.wikimedia.org/wiki/Special:FilePath/1280px-Flag_of_Turkey.svg.png?width=520","b9":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Equal-Earth-Physical-No-Type_(cropped).jpg?width=520","b10":"https://commons.wikimedia.org/wiki/Special:FilePath/Rub_al_Khali_002.JPG?width=520","b11":"https://commons.wikimedia.org/wiki/Special:FilePath/IMAX_camera_1.jpg?width=520","b12":"https://commons.wikimedia.org/wiki/Special:FilePath/Interior_of_Biblioth%C3%A8que_Mazarine_003.JPG?width=520","b13":"https://commons.wikimedia.org/wiki/Special:FilePath/ACL2009SBH.jpg?width=520","b14":"https://commons.wikimedia.org/wiki/Special:FilePath/EWM_shop_2007.jpg?width=520","b15":"https://commons.wikimedia.org/wiki/Special:FilePath/Homer_E_Newell_NASA.jpg?width=520","b16":"https://commons.wikimedia.org/wiki/Special:FilePath/MootHallSundial.JPG?width=520","b17":"https://commons.wikimedia.org/wiki/Special:FilePath/SanDiegoCityCollegeLearningResource_-_bookshelf.jpg?width=520","b18":"https://commons.wikimedia.org/wiki/Special:FilePath/Atua_Kosua_shrine4.jpg?width=520","b19":"https://commons.wikimedia.org/wiki/Special:FilePath/L-door.png?width=520","b20":"https://commons.wikimedia.org/wiki/Special:FilePath/Hand%2C_fingers_-_back.jpg?width=520","b21":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-West_side_of_Manhattan_from_Hudson_Commons_(95103p).jpg?width=520","c1":"https://commons.wikimedia.org/wiki/Special:FilePath/Venous_and_arterial_blood.jpg?width=520","c2":"https://commons.wikimedia.org/wiki/Special:FilePath/Vesalius-copy.jpg?width=520","c3":"https://commons.wikimedia.org/wiki/Special:FilePath/Congrats_bqt.jpg?width=520","c4":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Iceberg_in_the_Arctic_with_its_underside_exposed.jpg?width=520","c5":"https://commons.wikimedia.org/wiki/Special:FilePath/US_Navy_030124-N-1328C-510_Navy_dentist_treats_patients_aboard_ship.jpg?width=520","c6":"https://commons.wikimedia.org/wiki/Special:FilePath/Honey_comb.jpg?width=520","c7":"https://commons.wikimedia.org/wiki/Special:FilePath/1920px-Flag_of_Italy.svg.png?width=520","c8":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-World_Map_1689.JPG?width=520","c9":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Oahu.jpg?width=520","c10":"https://commons.wikimedia.org/wiki/Special:FilePath/960px-Flag_of_France.svg.png?width=520","c12":"https://commons.wikimedia.org/wiki/Special:FilePath/Madame_de_Pompadour.jpg?width=520","c13":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-National_Chamber_Orchestra_of_Armenia.jpg?width=520","c14":"https://commons.wikimedia.org/wiki/Special:FilePath/Diverse%C2%B7Ma%C3%9Fst%C3%A4be%2C15.365.jpg?width=520","c15":"https://commons.wikimedia.org/wiki/Special:FilePath/%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg?width=520","c16":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Various_products_made_from_paper.JPG?width=520","c18":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Hard_rain_on_a_roof.jpg?width=520","c19":"https://commons.wikimedia.org/wiki/Special:FilePath/Solex_99_30_padlock_with_keys_(DSCF2659).jpg?width=520","c20":"https://commons.wikimedia.org/wiki/Special:FilePath/EatonsShoppingBag1997.JPG?width=520","c21":"https://commons.wikimedia.org/wiki/Special:FilePath/Pillows_on_a_hotel_bed.jpg?width=520","c11":"https://commons.wikimedia.org/wiki/Special:FilePath/Premiere_at_Chinese_Theater_(3555047236).jpg?width=520","c17":"https://commons.wikimedia.org/wiki/Special:FilePath/Oliven_V1.jpg?width=520","d1":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-July_night_sky_(35972569256).jpg?width=520","d2":"https://commons.wikimedia.org/wiki/Special:FilePath/A_classic_circular_form_spider's_web.jpg?width=520","d3":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Hemidactylus_platyurus_(Flat-tailed_House_Gecko)_on_white_background%2C_focus_stacking.jpg?width=520","d4":"https://commons.wikimedia.org/wiki/Special:FilePath/Acrocephalus_arundinaceus_nest_(cropped).jpg?width=520","d5":"https://commons.wikimedia.org/wiki/Special:FilePath/100inchHooker.jpg?width=520","d6":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-STS-134_EVA4_view_to_the_Russian_Orbital_Segment.jpg?width=520","d7":"https://commons.wikimedia.org/wiki/Special:FilePath/960px-Flag_of_the_Kingdom_of_Spain.svg.png?width=520","d8":"https://commons.wikimedia.org/wiki/Special:FilePath/Bridge_Alcantara.JPG?width=520","d9":"https://commons.wikimedia.org/wiki/Special:FilePath/960px-Flag_of_Algeria.svg.png?width=520","d10":"https://commons.wikimedia.org/wiki/Special:FilePath/960px-Flag_of_Morocco.svg.png?width=520","d12":"https://commons.wikimedia.org/wiki/Special:FilePath/Codex_Bruchsal_1_68r.jpg?width=520","d13":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Museo_Chileno_de_Arte_Precolombino_-_2020_-_10.jpg?width=520","d14":"https://commons.wikimedia.org/wiki/Special:FilePath/Pencils_hb.jpg?width=520","d15":"https://commons.wikimedia.org/wiki/Special:FilePath/Woman_teaching_geometry.jpg?width=520","d16":"https://commons.wikimedia.org/wiki/Special:FilePath/Libya_4608_Idehan_Ubari_Dunes_Luca_Galuzzi_2007.jpg?width=520","d17":"https://commons.wikimedia.org/wiki/Special:FilePath/FullMoon2010.jpg?width=520","d18":"https://commons.wikimedia.org/wiki/Special:FilePath/Cherry_tree_moving_in_the_wind_1.gif?width=520","d19":"https://commons.wikimedia.org/wiki/Special:FilePath/Mediterranean_Sea_16.61811E_38.99124N.jpg?width=520","d20":"https://commons.wikimedia.org/wiki/Special:FilePath/Latte_and_dark_coffee.jpg?width=520","d21":"https://commons.wikimedia.org/wiki/Special:FilePath/The_Sounds_of_Earth_-_GPN-2000-001976.jpg?width=520","d11":"https://commons.wikimedia.org/wiki/Special:FilePath/ACL2009SBH.jpg?width=520","e1":"https://commons.wikimedia.org/wiki/Special:FilePath/Sabi_sabi_game_drive.jpg?width=520","e2":"https://commons.wikimedia.org/wiki/Special:FilePath/Hospital-de-Bellvitge.jpg?width=520","e3":"https://commons.wikimedia.org/wiki/Special:FilePath/US_Navy_040730-N-1234E-002_PCU_Virginia_(SSN_774)_returns_to_the_General_Dynamics_Electric_Boat_shipyard.jpg?width=520","e5":"https://commons.wikimedia.org/wiki/Special:FilePath/Walter_R._Tschinkel_and_Pogonomyrmex_badius_nest_cast.jpg?width=520","e6":"https://commons.wikimedia.org/wiki/Special:FilePath/1280px-Flag_of_Germany.svg.png?width=520","e7":"https://commons.wikimedia.org/wiki/Special:FilePath/960px-Flag_of_the_People's_Republic_of_China.svg.png?width=520","e8":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-(Pasta)_by_David_Adam_Kess_(pic.2).jpg?width=520","e9":"https://commons.wikimedia.org/wiki/Special:FilePath/1280px-Flag_of_Seychelles.svg.png?width=520","e10":"https://commons.wikimedia.org/wiki/Special:FilePath/Cascada_Dynjandi%2C_Vestfir%C3%B0ir%2C_Islandia%2C_2014-08-14%2C_DD_136-138_HDR.JPG?width=520","e11":"https://commons.wikimedia.org/wiki/Special:FilePath/MEK_II-371.jpg?width=520","e12":"https://commons.wikimedia.org/wiki/Special:FilePath/Radio_towers_on_Sandia_Peak_-_closeup.jpg?width=520","e13":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-Teatro_de_San_Carlos%2C_N%C3%A1poles%2C_Italia%2C_2023-03-25%2C_DD_184-186_HDR.jpg?width=520","e14":"https://commons.wikimedia.org/wiki/Special:FilePath/6sided_dice_(cropped).jpg?width=520","e15":"https://commons.wikimedia.org/wiki/Special:FilePath/3840px-D%C3%BClmen%2C_Wildpark_--_2014_--_3808_color_balanced.jpg?width=520","e17":"https://commons.wikimedia.org/wiki/Special:FilePath/Half-hour_sand_glass_MET_ES268.jpg?width=520","e18":"https://commons.wikimedia.org/wiki/Special:FilePath/Light-bulbs.jpg?width=520","e19":"https://commons.wikimedia.org/wiki/Special:FilePath/Notebooks.jpg?width=520","e20":"https://commons.wikimedia.org/wiki/Special:FilePath/1280px-Sicily_in_Italy.svg.png?width=520","e4":"https://commons.wikimedia.org/wiki/Special:FilePath/Arnold_Schwarzenegger_1974.jpg?width=520","e16":"https://commons.wikimedia.org/wiki/Special:FilePath/Abacus_(PSF).png?width=520"};
 /* credits.js */
 /* credits for question photos (Wikimedia Commons) */
 window.PHOTO_CREDITS = {
@@ -468,6 +478,26 @@ window.PHOTO_CREDITS = {
   "d7": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Flag_of_the_Kingdom_of_Spain.svg.png" },
   "d8": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Bridge_Alcantara.JPG" },
   "d9": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Flag_of_Algeria.svg.png" },
+  "e1": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Sabi_sabi_game_drive.jpg" },
+  "e10": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Cascada_Dynjandi%2C_Vestfir%C3%B0ir%2C_Islandia%2C_2014-08-14%2C_DD_136-138_HDR.JPG" },
+  "e11": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:MEK_II-371.jpg" },
+  "e12": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Radio_towers_on_Sandia_Peak_-_closeup.jpg" },
+  "e13": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Teatro_de_San_Carlos%2C_N%C3%A1poles%2C_Italia%2C_2023-03-25%2C_DD_184-186_HDR.jpg" },
+  "e14": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:6sided_dice_%28cropped%29.jpg" },
+  "e15": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-D%C3%BClmen%2C_Wildpark_--_2014_--_3808_color_balanced.jpg" },
+  "e16": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Abacus_%28PSF%29.png" },
+  "e17": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Half-hour_sand_glass_MET_ES268.jpg" },
+  "e18": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Light-bulbs.jpg" },
+  "e19": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Notebooks.jpg" },
+  "e2": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Hospital-de-Bellvitge.jpg" },
+  "e20": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Sicily_in_Italy.svg.png" },
+  "e3": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:US_Navy_040730-N-1234E-002_PCU_Virginia_%28SSN_774%29_returns_to_the_General_Dynamics_Electric_Boat_shipyard.jpg" },
+  "e4": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Arnold_Schwarzenegger_1974.jpg" },
+  "e5": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Walter_R._Tschinkel_and_Pogonomyrmex_badius_nest_cast.jpg" },
+  "e6": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Flag_of_Germany.svg.png" },
+  "e7": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Flag_of_the_People%27s_Republic_of_China.svg.png" },
+  "e8": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-%28Pasta%29_by_David_Adam_Kess_%28pic.2%29.jpg" },
+  "e9": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Flag_of_Seychelles.svg.png" },
   "f1": { a: "Leonardo da Vinci", l: "Public domain", u: "https://commons.wikimedia.org/wiki/File:Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg" },
   "f10": { a: "Ajznponar", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Ptuj%2C_city_cinema.jpg" },
   "f2": { a: "NYC Wanderer (Kevin Eng)", l: "CC BY-SA 2.0", u: "https://commons.wikimedia.org/wiki/File:Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg" },
@@ -696,7 +726,64 @@ window.BANK = [
   { id: "d18", cat: "riddles", type: "known", q: "إيه اللي في كل مكان ومش بتشوفه ومش بيتشال؟", a: ["الهوا", "الهواء", "air"] },
   { id: "d19", cat: "riddles", type: "known", q: "إيه اللي بيعدّي البحر من غير ما يتبل؟", a: ["الكوبري", "الجسر", "الطايرة", "الطيارة"] },
   { id: "d20", cat: "personal", type: "personal", q: "إيه أحب حاجة في يوم الجمعة؟" },
-  { id: "d21", cat: "personal", type: "personal", q: "إيه الحاجة اللي بتعملّك مزاج حلو؟" },
+  { id: "d21", cat: "personal", type: "personal", q: "إيه الحاجة اللي بتعملّك مزاج حلو؟" },  { id: "e1", cat: "trivia", type: "known", q: "إيه أكبر حيوان بري؟", a: ["الفيل", "فيل", "elephant"] },
+  { id: "e2", cat: "trivia", type: "known", q: "إيه الغاز اللي بيخلي الناس تضحك في عيادة الأسنان؟", a: ["أكسيد النيتروز", "غاز الضحك", "nitrous oxide"] },
+  { id: "e3", cat: "trivia", type: "known", q: "إيه أعمق نقطة في البحر؟", a: ["خندق ماريانا", "ماريانا", "mariana"] },
+  { id: "e4", cat: "trivia", type: "known", q: "إيه أكبر عضلة في جسم الإنسان؟", a: ["الألوية", "عضلة الألوية", "gluteus"] },
+  { id: "e5", cat: "trivia", type: "known", q: "إيه الحشرة اللي بتشيل أضعاف وزنها؟", a: ["النملة", "نمل", "ant"] },
+  { id: "e6", cat: "general", type: "known", q: "إيه عاصمة ألمانيا؟", a: ["برلين", "berlin"] },
+  { id: "e7", cat: "general", type: "known", q: "إيه عاصمة الصين؟", a: ["بكين", "بيجين", "beijing"] },
+  { id: "e8", cat: "general", type: "known", q: "إيه البلد اللي فيه برج بيزا؟", a: ["إيطاليا", "ايطاليا", "italy"] },
+  { id: "e9", cat: "general", type: "known", q: "إيه أصغر دولة في أفريقيا؟", a: ["سيشل", "seychelles"] },
+  { id: "e10", cat: "general", type: "known", q: "إيه أشهر شلال بين أمريكا وكندا؟", a: ["نياجرا", "شلالات نياجرا", "niagara"] },
+  { id: "e11", cat: "arts", type: "known", q: "مين مؤلف رواية «يوتوبيا»؟", a: ["أحمد خالد توفيق", "احمد خالد توفيق"] },
+  { id: "e12", cat: "arts", type: "known", q: "مين اللي غنى «على حسب وداد»؟", a: ["فريد الأطرش", "فريد الاطرش"] },
+  { id: "e13", cat: "arts", type: "known", q: "إيه اسم دار الأوبرا الكبيرة في القاهرة؟", a: ["دار الأوبرا", "الأوبرا المصرية", "اوبرا القاهرة"] },
+  { id: "e14", cat: "iq", type: "known", q: "لو نص العدد ١٢، يبقى العدد كام؟", a: ["24", "٢٤", "اربعمشتش", "أربعة وعشرين"] },
+  { id: "e15", cat: "iq", type: "known", q: "إيه الشهر اللي بعد أكتوبر؟", a: ["نوفمبر", "november"] },
+  { id: "e16", cat: "iq", type: "known", q: "إيه الرقم اللي لو قسمته على ٢ وزوّدت ١ يبقى ٥؟", a: ["8", "٨", "تمانية"] },
+  { id: "e17", cat: "riddles", type: "known", q: "إيه اللي بيطير من غير ما يتحرك؟", a: ["الوقت", "الزمن", "time"] },
+  { id: "e18", cat: "personal", type: "personal", q: "إيه الحاجة اللي بتخليك تقول «كنت عارف»؟" },
+  { id: "e19", cat: "personal", type: "personal", q: "إيه أكتر حاجة نفسك تعملها الشهر الجاي؟" },
+  { id: "e20", cat: "general", type: "known", q: "إيه أكبر جزيرة في البحر المتوسط؟", a: ["صقلية", "صقليه", "sicily"] },
+];
+
+/* لعبة «مين فينا؟»: جُمل بنختار فيها واحد من الاتنين */
+window.WHO = [
+  { id: "w1", t: "مين فينا اللي بينسى المفاتيح؟" },
+  { id: "w2", t: "مين فينا اللي بيصحى بدري؟" },
+  { id: "w3", t: "مين فينا اللي بيحب القهوة أكتر؟" },
+  { id: "w4", t: "مين فينا اللي بيتأخر دايماً؟" },
+  { id: "w5", t: "مين فينا اللي بيخاف من المرتفعات؟" },
+  { id: "w6", t: "مين فينا اللي بيعيط في الأفلام؟" },
+  { id: "w7", t: "مين فينا اللي بيطبخ أحسن؟" },
+  { id: "w8", t: "مين فينا اللي بيتكلم في التليفون أكتر؟" },
+  { id: "w9", t: "مين فينا اللي بيسوق أسرع؟" },
+  { id: "w10", t: "مين فينا اللي بيقرأ قبل ما ينام؟" },
+  { id: "w11", t: "مين فينا اللي بيفضل صاحي لآخر الليل؟" },
+  { id: "w12", t: "مين فينا اللي بينسى أعياد الميلاد؟" },
+  { id: "w13", t: "مين فينا اللي بيشتري حاجات مش محتاجها؟" },
+  { id: "w14", t: "مين فينا اللي بيمشي أسرع؟" },
+  { id: "w15", t: "مين فينا اللي بيرتب أوضته؟" },
+  { id: "w16", t: "مين فينا اللي بيحب السفر أكتر؟" },
+  { id: "w17", t: "مين فينا اللي بيتوتر في الزحمة؟" },
+  { id: "w18", t: "مين فينا اللي بيصرف فلوس أكتر؟" },
+  { id: "w19", t: "مين فينا اللي بيحب الحيوانات أكتر؟" },
+  { id: "w20", t: "مين فينا اللي بيقعد على الموبايل أكتر؟" },
+  { id: "w21", t: "مين فينا اللي بيرد على الرسايل بسرعة؟" },
+  { id: "w22", t: "مين فينا اللي بيحب الأكل الحار؟" },
+  { id: "w23", t: "مين فينا اللي بيضحك على أتفه حاجة؟" },
+  { id: "w24", t: "مين فينا اللي بيفكر كتير قبل ما يقرر؟" },
+  { id: "w25", t: "مين فينا اللي بيحب المطربين القدام؟" },
+  { id: "w26", t: "مين فينا اللي بيروح الجيم؟" },
+  { id: "w27", t: "مين فينا اللي بيعرف يصلّح أي حاجة؟" },
+  { id: "w28", t: "مين فينا اللي بيتكسف في الأول؟" },
+  { id: "w29", t: "مين فينا اللي بيحب المطر؟" },
+  { id: "w30", t: "مين فينا اللي بيحفظ الأسماء بسرعة؟" },
+  { id: "w31", t: "مين فينا اللي بيحب الحلويات أكتر؟" },
+  { id: "w32", t: "مين فينا اللي بينام في المواصلات؟" },
+  { id: "w33", t: "مين فينا اللي بيخطط قبل أي حاجة؟" },
+  { id: "w34", t: "مين فينا اللي بيتفرج على ماتشات أكتر؟" },
 ];
 
 /* art.js */
@@ -989,7 +1076,8 @@ window.BANK = [
 (function () {
   "use strict";
 
-  var BANK = window.BANK || [], CATS = window.CATS || {}, ART = window.ART;
+  var BANK = (window.BANK || []).concat((window.WHO || []).map(function (w) { return { id: w.id, cat: "who", type: "who", q: w.t }; }));
+  var CATS = window.CATS || {}, ART = window.ART;
   var app = document.getElementById("app");
   var params = new URLSearchParams(location.search);
 
@@ -1005,7 +1093,8 @@ window.BANK = [
   var GAMES = {
     quick:    { name: "جولة سريعة",    desc: "٦ أسئلة · ٣٠ ثانية للسؤال",  rounds: 6,  limitMs: 30000, dot: "#FF9F1C" },
     full:     { name: "اللعبة الكاملة", desc: "١٢ سؤال · ٦٠ ثانية للسؤال", rounds: 12, limitMs: 60000, dot: "#5E4BE0" },
-    marathon: { name: "ماراثون",        desc: "١٨ سؤال · ٤٥ ثانية للسؤال", rounds: 18, limitMs: 45000, dot: "#1FA97C" }
+    marathon: { name: "ماراثون",        desc: "١٨ سؤال · ٤٥ ثانية للسؤال", rounds: 18, limitMs: 45000, dot: "#1FA97C" },
+    who:      { name: "مين فينا؟",       desc: "١٢ جملة · تختاروا نفس الإجابة وتكسبوا", rounds: 12, limitMs: 25000, dot: "#FF7AC6", kind: "who" }
   };
 
   var urlRoom = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -1149,8 +1238,13 @@ window.BANK = [
     try { localStorage.setItem("mq_seen_" + pairKey(), JSON.stringify(arr.slice(-1500))); } catch (e) {}
   }
 
-  function pickQuestions(n, cats) {
-    var pool = BANK.filter(function (q) { return !cats || !cats.length || cats.indexOf(q.cat) >= 0; });
+  function pickQuestions(n, cats, kind) {
+    if (kind === "who") {
+      var wid = shuffle((window.WHO || []).map(function (w) { return w.id; })).slice(0, n);
+      S.exhausted = false;
+      return wid;
+    }
+    var pool = BANK.filter(function (q) { return q.type !== "who" && (!cats || !cats.length || cats.indexOf(q.cat) >= 0); });
     if (!pool.length) pool = BANK.slice();
     var seen = seenGet();
     var unseen = shuffle(pool.filter(function (q) { return seen.indexOf(q.id) < 0; }));
@@ -1200,6 +1294,10 @@ window.BANK = [
     for (var r = 0; r < totalRounds(); r++) {
       var qq = qAt(r); if (!qq) continue;
       var a = answersOf(r);
+      if (qq.type === "who") {
+        if (a.A && a.B && a.A.pick && a.B.pick && a.A.pick === a.B.pick) { out.pts.A += 2; out.pts.B += 2; out.know.A += 2; out.know.B += 2; }
+        continue;
+      }
       if (qq.type === "known") {
         ["A", "B"].forEach(function (role) {
           if (a[role] && isCorrect(a[role].text, qq)) { out.pts[role] += 3; out.known[role] += 3; }
@@ -1226,6 +1324,7 @@ window.BANK = [
     if (!qq) return "lobby";
     var both = a[S.role] && a[other(S.role)];
     var timedOut = Date.now() - S.roundSeenAt >= limitOf();
+    if (qq.type === "who") return (both || timedOut) ? "reveal" : "play";
     if (qq.type === "personal") {
       var g = guesserOf(roundNo()), t = other(g);
       if (both) return ratingsOf(roundNo()) ? "reveal" : "rate";
@@ -1529,7 +1628,14 @@ window.BANK = [
     return '<a class="credit" href="' + esc(c.u || "#") + '" target="_blank" rel="noopener">' + esc(label) + '</a>';
   }
 
+  function whoCard(qq, small) {
+    return '<div class="card q-card who-card' + (small ? " mini" : "") + '">' +
+      '<div class="whoart">؟</div>' +
+      '<h2 class="q">' + esc(qq.q) + '</h2></div>';
+  }
+
   function artCard(qq, small) {
+    if (qq.type === "who") return whoCard(qq, small);
     var c = catOf(qq);
     return '<div class="card q-card' + (small ? " mini" : "") + '" style="--c1:' + c.color + '">' +
       '<div class="artwrap">' + ART.photo(qq.id) +
@@ -1568,6 +1674,7 @@ window.BANK = [
     var g = gameOf();
     if (!isHost()) return waitingBox("صاحبك بيختار الأسئلة", "اللعبة: " + g.name + " · " + g.desc);
     var sel = m.cats || [];
+    var isWho = gameOf().kind === "who";
     var chips = Object.keys(CATS).map(function (c) {
       var on = sel.indexOf(c) >= 0;
       return '<button class="chip' + (on ? " on" : "") + '" data-t="pickcat" data-c="' + c + '" style="--cc:' + CATS[c].color + '">' + esc(CATS[c].name) + '</button>';
@@ -1579,8 +1686,8 @@ window.BANK = [
       '<div class="hero"><div class="logo">' + ART.logo() + '</div><h1>اختار الأسئلة</h1>' +
       '<p class="sub">اختار فئة أو أكتر، أو سيبها فاضية وخليها عشوائي على كل الفئات.</p></div>' +
       '<div class="mid"><div class="card">' +
-      '<label class="lbl">الفئات</label><div class="chips">' + chips +
-      '<button class="chip rand' + (sel.length ? "" : " on") + '" data-t="pickcat" data-c="">عشوائي</button></div>' +
+      (isWho ? '<p class="hint center">اللعبة دي مش محتاجة فئات: الاتنين بيختاروا واحد منكم في كل جملة، واللي يتفقوا عليه بيكسبوا.</p>' : '<label class="lbl">الفئات</label><div class="chips">' + chips +
+      '<button class="chip rand' + (sel.length ? "" : " on") + '" data-t="pickcat" data-c="">عشوائي</button></div>') +
       '<label class="lbl">عدد الأسئلة</label><div class="chips">' + rnds + '</div>' +
       '<button class="btn btn-primary" data-t="startgame">يلا نبدأ</button>' +
       '<p class="tiny center">اللعبة: ' + esc(g.name) + ' · ' + esc(g.desc) + '</p>' +
@@ -1589,6 +1696,20 @@ window.BANK = [
 
   function screenPlaySolo() {
     var r = roundNo(), qq = q(), a = answersOf(r);
+    if (qq.type === "who") {
+      function pick(role) {
+        var opts = ["A", "B"].map(function (who2) {
+          var on = a[role] && a[role].pick === who2;
+          return '<button class="chip' + (on ? " on" : "") + '" data-t="solowho" data-role="' + role + '" data-pick="' + who2 + '">' + esc(nameOf(who2)) + '</button>';
+        }).join("");
+        return '<div class="solo-input"><label class="lbl">اختيار ' + esc(nameOf(role)) + '</label><div class="chips">' + opts + '</div></div>';
+      }
+      return '<div class="screen" data-screen="play">' + topbar() +
+        '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' + whoCard(qq) +
+        '<div class="role-tag">اختار للاتنين</div>' + pick("A") + pick("B") +
+        '<button class="btn btn-primary" data-t="solowhosubmit">ابعت الاختيارين</button></div>' +
+        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين اختاروا" : "اختار للاتنين وابعت") + '</div></div>';
+    }
     var g = guesserOf(r), t = other(g);
     var lab = {};
     if (qq.type === "personal") {
@@ -1612,8 +1733,26 @@ window.BANK = [
       '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين جاوبوا" : "اكتب الإجابتين وابعت") + '</div></div>';
   }
 
+  function whoButtons(a) {
+    function btn(role) {
+      var on = a && a[S.role] && a[S.role].pick === role;
+      var p = players()[role] || {};
+      return '<button class="whobtn' + (on ? " on" : "") + '" data-t="whopick" data-r="' + role + '">' +
+        ART.avatar(p, role, 46) + '<b>' + esc(nameOf(role)) + '</b></button>';
+    }
+    return '<div class="whorow">' + btn("A") + btn("B") + '</div>';
+  }
+
   function screenPlay() {
     if (S.solo) return screenPlaySolo();
+    var r0 = roundNo(), qq0 = q(), a0 = answersOf(r0);
+    if (qq0 && qq0.type === "who") {
+      return '<div class="screen" data-screen="play">' + topbar() +
+        '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' + whoCard(qq0) +
+        '<div class="role-tag">مين فينا؟ اختار واحد</div>' +
+        (a0[S.role] ? '<div class="sent"><span class="tick">✓</span><span>اخترت ' + esc(nameOf(a0[S.role].pick)) + '</span></div>' : whoButtons(a0)) +
+        '</div><div class="statusline" data-t="status"></div>' + chatBar() + '</div>';
+    }
     var r = roundNo(), qq = q(), a = answersOf(r);
     var iAmGuesser = guesserOf(r) === S.role;
     var submitted = !!a[S.role];
@@ -1672,6 +1811,18 @@ window.BANK = [
 
   function screenReveal() {
     var r = roundNo(), qq = q(), a = answersOf(r);
+    if (qq.type === "who") {
+      var same = a.A && a.B && a.A.pick === a.B.pick;
+      var line2 = !a.A || !a.B ? "واحد مجاوبش" : same ? "اتفقتم! +2 لكل واحد" : "مش متفقين… صفر للاتنين";
+      return '<div class="screen" data-screen="reveal">' + topbar() +
+        '<div class="mid">' + whoCard(qq, true) +
+        '<div class="reveal-grid">' +
+        '<div class="ans ' + (a.A && a.A.pick === "A" ? "good" : "") + '"><div class="anshead"><span class="tag">' + esc(nameOf("A")) + '</span></div><b>' + esc(a.A ? nameOf(a.A.pick) : "مجاوبش") + '</b></div>' +
+        '<div class="ans ' + (a.B && a.B.pick === "B" ? "good" : "") + '"><div class="anshead"><span class="tag">' + esc(nameOf("B")) + '</span></div><b>' + esc(a.B ? nameOf(a.B.pick) : "مجاوبش") + '</b></div>' +
+        '</div>' +
+        '<div class="verdict"><div class="vline">' + esc(line2) + '</div></div>' +
+        '<div class="nextline">الجملة الجاية خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b> ثانية</div>' + chatBar() + '</div>';
+    }
     if (qq.type === "known") {
       var okA = a.A && isCorrect(a.A.text, qq), okB = a.B && isCorrect(a.B.text, qq);
       var truth = (qq.a && qq.a[0]) || "";
@@ -1923,7 +2074,26 @@ window.BANK = [
     var el = e.target.closest("[data-t]");
     if (!el) return;
     var t = el.getAttribute("data-t");
-    if (t === "sharereveal") {
+    if (t === "whopick") {
+      var pickR = el.getAttribute("data-r");
+      if (!answersOf(roundNo())[S.role]) {
+        if (navigator.vibrate) navigator.vibrate(10);
+        set("answers/" + roundNo() + "/" + S.role, { pick: pickR, at: Date.now() });
+        render();
+      }
+    }
+    else if (t === "solowho") {
+      var rr2 = el.getAttribute("data-role"), pp = el.getAttribute("data-pick");
+      var cur2 = answersOf(roundNo())[rr2] || {};
+      set("answers/" + roundNo() + "/" + rr2, { pick: pp, at: Date.now() });
+      render();
+    }
+    else if (t === "solowhosubmit") {
+      var a3 = answersOf(roundNo());
+      if (!a3.A || !a3.B) return;
+      render();
+    }
+    else if (t === "sharereveal") {
       var qs = q(); if (qs) shareText(revealShareText(qs, answersOf(roundNo())));
     }
     else if (t === "shareresult") {
@@ -1957,7 +2127,7 @@ window.BANK = [
         var rr = mm.rounds || gsel.rounds;
         set("answers", null); set("ratings", null);
         set("meta/rounds", rr);
-        var pickedIds = pickQuestions(rr, mm.cats || []);
+        var pickedIds = pickQuestions(rr, mm.cats || [], (GAMES[mm.game] || {}).kind);
         set("meta/qids", pickedIds);
         set("meta/exhausted", !!S.exhausted);
         set("meta/round", 0);
@@ -2004,7 +2174,7 @@ window.BANK = [
     } else if (t === "again") {
       set("answers", null); set("ratings", null);
       set("meta/round", 0);
-      var againIds = pickQuestions(totalRounds(), (meta() && meta().cats) || []);
+      var againIds = pickQuestions(totalRounds(), (meta() && meta().cats) || [], gameOf().kind);
       set("meta/qids", againIds); set("meta/exhausted", !!S.exhausted); set("meta/roundStartedAt", Date.now());
       S.roundSeen = -1; S.revealRound = -1; S.rateRound = -1; S.submitted = false; S.renderKey = null; S.celebrated = -1;
       render();
@@ -2053,6 +2223,9 @@ window.BANK = [
     render();
   }
 
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    try { navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
+  }
   resumeIfPossible();
   render();
   window.__S = S;
