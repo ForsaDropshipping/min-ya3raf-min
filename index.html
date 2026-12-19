@@ -1357,6 +1357,47 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 
 .screen.play.noart .dock { flex: 0 1 auto; min-height: 210px; max-height: 40%; }
 
+/* ===== شاشة اختيار اللعبة: كروت بأسلوب ستوديو ===== */
+.ggrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+.gcard {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  padding: 12px 12px 10px; min-height: 118px; text-align: start; cursor: pointer;
+  border: 3px solid var(--line); border-radius: 20px;
+  background: linear-gradient(160deg, #fff 0%, color-mix(in srgb, var(--g) 16%, #fff) 100%);
+  box-shadow: 0 5px 0 var(--line), 0 10px 18px rgba(20,20,43,.10);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.gcard:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+.gcard-ico {
+  width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+  background: var(--g); border: 2.5px solid var(--line); box-shadow: 0 3px 0 var(--line); margin-bottom: 2px;
+}
+.gcard-ico svg { width: 26px; height: 26px; }
+.gcard b { font-size: 15px; font-weight: 900; line-height: 1.2; }
+.gcard i { font-size: 10.5px; font-style: normal; color: #5A5F86; line-height: 1.35; }
+.gcard.on { border-color: var(--g); box-shadow: 0 5px 0 var(--g), 0 0 0 3px color-mix(in srgb, var(--g) 35%, #fff); }
+.gcard-check {
+  position: absolute; top: -9px; inset-inline-start: -9px; width: 26px; height: 26px; border-radius: 50%;
+  background: #12A06A; color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 900;
+  border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2);
+}
+.gfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.glast { font-size: 10.5px; color: #6E739B; }
+.solo-mini {
+  border: 2.5px solid var(--line); background: #fff; border-radius: 999px; padding: 5px 12px;
+  font: inherit; font-size: 11px; font-weight: 800; box-shadow: 2px 2px 0 var(--line); cursor: pointer;
+}
+.screen[data-screen="games"] .mid { overflow: hidden; }
+
+.screen[data-screen="games"] .mid { display: flex; flex-direction: column; justify-content: stretch; gap: 0; padding-bottom: 4px; }
+.screen[data-screen="games"] .ggrid { flex: 1 1 auto; align-content: stretch; grid-template-rows: 0.72fr 1fr 1fr; }
+.screen[data-screen="games"] .gcard { min-height: 0; justify-content: center; }
+.screen[data-screen="games"] .gcard.hero { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-content: center; align-items: center; }
+.screen[data-screen="games"] .gcard.hero .gcard-ico { grid-row: 1 / 3; width: 58px; height: 58px; border-radius: 18px; margin: 0; }
+.screen[data-screen="games"] .gcard.hero .gcard-ico svg { width: 32px; height: 32px; }
+.screen[data-screen="games"] .gcard.hero b { grid-column: 2; align-self: end; font-size: 19px; }
+.screen[data-screen="games"] .gcard.hero i { grid-column: 2; align-self: start; font-size: 12px; }
+
 </style>
 </head>
 <body>
@@ -1850,6 +1891,48 @@ window.BANK = (window.BANK || []).concat([
   { id: "x16", type: "mcq", cat: "mcq", q: "إيه البلد اللي فيه أكبر صحراء؟", o: ["مصر", "الجزائر", "الصين", "أستراليا"], a: 0 }
 ]);
 if (window.CATS) window.CATS.mcq = { name: "اختار من أربعة", color: "#FF9F1C", color2: "#E07B00", art: "think" };
+
+/* لعبة «صح ولا غلط»: جملة وقرارين */
+window.BANK = (window.BANK || []).concat([
+  { id: "t1", type: "mcq", cat: "tf", q: "القاهرة أكبر مدينة في أفريقيا من حيث عدد السكان.", o: ["صح", "غلط"], a: 0 },
+  { id: "t2", type: "mcq", cat: "tf", q: "المريخ أقرب كوكب للشمس.", o: ["صح", "غلط"], a: 1 },
+  { id: "t3", type: "mcq", cat: "tf", q: "النعامة أسرع من الحصان.", o: ["صح", "غلط"], a: 0 },
+  { id: "t4", type: "mcq", cat: "tf", q: "الماء بيغلي على ١٠٠ درجة عند سطح البحر.", o: ["صح", "غلط"], a: 0 },
+  { id: "t5", type: "mcq", cat: "tf", q: "اليابان في نصف الكورة الغربي.", o: ["صح", "غلط"], a: 1 },
+  { id: "t6", type: "mcq", cat: "tf", q: "القلب البشري بيضخ حوالي ٥ لتر دم في الدقيقة.", o: ["صح", "غلط"], a: 0 },
+  { id: "t7", type: "mcq", cat: "tf", q: "أطول جدار في العالم موجود في الصين.", o: ["صح", "غلط"], a: 0 },
+  { id: "t8", type: "mcq", cat: "tf", q: "البطريق بيطير لمسافات طويلة.", o: ["صح", "غلط"], a: 1 },
+  { id: "t9", type: "mcq", cat: "tf", q: "الدولار الأمريكي أقدم من اليورو.", o: ["صح", "غلط"], a: 0 },
+  { id: "t10", type: "mcq", cat: "tf", q: "الشمس نجم.", o: ["صح", "غلط"], a: 0 },
+  { id: "t11", type: "mcq", cat: "tf", q: "نهر النيل بيعدي على ١٠ دول.", o: ["صح", "غلط"], a: 0 },
+  { id: "t12", type: "mcq", cat: "tf", q: "أول كأس عالم لكورة القدم كانت في البرازيل.", o: ["صح", "غلط"], a: 1 },
+  { id: "t13", type: "mcq", cat: "tf", q: "الصحرا الكبرى موجودة في أفريقيا.", o: ["صح", "غلط"], a: 0 },
+  { id: "t14", type: "mcq", cat: "tf", q: "الجزر فيه فيتامين أ.", o: ["صح", "غلط"], a: 0 },
+  { id: "t15", type: "mcq", cat: "tf", q: "الإنترنت اخترعوه قبل التليفون.", o: ["صح", "غلط"], a: 1 },
+  { id: "t16", type: "mcq", cat: "tf", q: "المصريين القدام أول من عملوا التقويم الشمسي.", o: ["صح", "غلط"], a: 0 }
+]);
+if (window.CATS) window.CATS.tf = { name: "صح ولا غلط", color: "#FF6FB5", color2: "#D62E8C", art: "think" };
+
+/* لعبة «الأقرب يكسب»: رقم مخفي واللي يقرب منه ياخد النقط */
+window.BANK = (window.BANK || []).concat([
+  { id: "n1", type: "number", cat: "num", q: "كام دقيقة في اليوم الكامل؟", a: 1440 },
+  { id: "n2", type: "number", cat: "num", q: "كام عظمة في جسم الإنسان البالغ؟", a: 206 },
+  { id: "n3", type: "number", cat: "num", q: "كام محافظة في مصر؟", a: 27 },
+  { id: "n4", type: "number", cat: "num", q: "كام يوم في السنة الكبيسة؟", a: 366 },
+  { id: "n5", type: "number", cat: "num", q: "ارتفاع برج خليفة بكام متر؟", a: 828 },
+  { id: "n6", type: "number", cat: "num", q: "كام لاعب في فريق الكورة على الملعب؟", a: 11 },
+  { id: "n7", type: "number", cat: "num", q: "كام سنة عاش الرسول ﷺ؟", a: 63 },
+  { id: "n8", type: "number", cat: "num", q: "طول نهر النيل بكام كيلومتر تقريبًا؟", a: 6650 },
+  { id: "n9", type: "number", cat: "num", q: "كام ثانية في الساعة؟", a: 3600 },
+  { id: "n10", type: "number", cat: "num", q: "عدد سكان مصر بالمليون تقريبًا؟", a: 105 },
+  { id: "n11", type: "number", cat: "num", q: "كام ضرس في فم الإنسان البالغ؟", a: 32 },
+  { id: "n12", type: "number", cat: "num", q: "أعلى قمة في العالم بكام متر؟", a: 8849 },
+  { id: "n13", type: "number", cat: "num", q: "كام يوم في فصل الصيف؟", a: 92 },
+  { id: "n14", type: "number", cat: "num", q: "كام كيلو في الطن؟", a: 1000 },
+  { id: "n15", type: "number", cat: "num", q: "كام ساعة في الأسبوع؟", a: 168 },
+  { id: "n16", type: "number", cat: "num", q: "كام ولاية في أمريكا؟", a: 50 }
+]);
+if (window.CATS) window.CATS.num = { name: "الأقرب يكسب", color: "#4CD7A5", color2: "#1FA97C", art: "science" };
 
 /* stickers.js */
 /* ستيكرز مرسومة (SVG) علشان تظهر زي بعضها على أي موبايل */
@@ -2414,6 +2497,8 @@ window.STICKERS = [
     marathon: { name: "ماراثون",        desc: "١٨ سؤال · ٤٥ ثانية للسؤال", rounds: 18, limitMs: 45000, dot: "#1FA97C" },
     who:      { name: "مين فينا؟",       desc: "١٢ جملة · تختاروا نفس الإجابة وتكسبوا", rounds: 12, limitMs: 25000, dot: "#FF7AC6", kind: "who" },
     mcq:      { name: "اختار من أربعة",  desc: "١٢ سؤال · أربع اختيارات وواحد صح", rounds: 12, limitMs: 45000, dot: "#FF9F1C", kind: "mcq" },
+    tf:       { name: "صح ولا غلط",      desc: "١٢ جملة · صح ولا غلط بسرعة", rounds: 12, limitMs: 20000, dot: "#FF6FB5", kind: "mcq" },
+    num:      { name: "الأقرب يكسب",     desc: "١٢ رقم · خمّن وقرب", rounds: 12, limitMs: 30000, dot: "#4CD7A5", kind: "number" },
   };
 
   /* الشاشة بتعرض ألعاب، مش مدد. الطول اختيار جوه إعداد اللعبة نفسها */
@@ -2423,7 +2508,11 @@ window.STICKERS = [
     { id: "who", name: "مين فينا؟", game: "who", dot: "#FF6FB5",
       desc: "جملة واحدة، تختاروا واحد منكم، وكل اتفاق بينكم بيكسبكم." },
     { id: "mcq", name: "اختار من أربعة", game: "mcq", dot: "#FF9F1C",
-      desc: "سؤال وأربع اختيارات، كل واحد يختار لوحده، والإجابة الصح بتكسب." }
+      desc: "سؤال وأربع اختيارات، كل واحد يختار لوحده، والإجابة الصح بتكسب." },
+    { id: "tf", name: "صح ولا غلط", game: "tf", dot: "#FF6FB5",
+      desc: "جملة وقرارين، صح ولا غلط، والسرعة بتحسم." },
+    { id: "num", name: "الأقرب يكسب", game: "num", dot: "#4CD7A5",
+      desc: "رقم مخفي، كل واحد يخمّن، والأقرب ياخد النقط." }
   ];
   var LENGTHS = { 6: ["قصيرة", "٣٠ ثانية للسؤال", 30000], 12: ["كاملة", "٦٠ ثانية للسؤال", 60000], 18: ["ماراثون", "٤٥ ثانية للسؤال", 45000] };
 
@@ -2606,10 +2695,12 @@ window.STICKERS = [
       seenSave(seenGet().concat(wid));
       return wid;
     }
-    var wantType = kind === "mcq" ? "mcq" : null;
+    var wantType = kind === "mcq" ? "mcq" : (kind === "number" ? "number" : null);
+    var wantCat = kind === "mcq" ? ((meta() && meta().game === "tf") ? "tf" : "mcq") : null;
     var pool = BANK.filter(function (q) {
       if (q.type === "who") return false;
       if (wantType && q.type !== wantType) return false;
+      if (wantCat && q.cat !== wantCat) return false;
       if (!wantType && q.type === "mcq" && cats && cats.length && cats.indexOf("mcq") < 0) return false;
       return !cats || !cats.length || cats.indexOf(q.cat) >= 0;
     });
@@ -2646,7 +2737,10 @@ window.STICKERS = [
   function secretAt(r) { var m = meta(); return m && m.secrets ? m.secrets[r] : null; }
   function qAt(r) {
     var m = meta(); if (!m) return null;
-    if (gameKind() === "number") return (r < totalRounds()) ? NUMBER_Q : null;
+    if (gameKind() === "number") {
+      var nq = m.qids ? BYID[m.qids[r]] : null;
+      return (r < totalRounds()) ? (nq || NUMBER_Q) : null;
+    }
     return m.qids ? BYID[m.qids[r]] : null;
   }
   function q() { return qAt(roundNo()); }
@@ -3132,7 +3226,7 @@ window.STICKERS = [
   }
 
   function artCard(qq, small) {
-    if (qq.type === "who") return whoCard(qq, small);
+    if (qq.type === "who" || qq.type === "number" || qq.type === "mcq") return whoCard(qq, small);
     var c = catOf(qq);
     return '<div class="card q-card' + (small ? " mini" : "") + '" style="--c1:' + c.color + '">' +
       '<div class="artwrap">' + ART.photo(qq.id) +
@@ -3152,37 +3246,31 @@ window.STICKERS = [
     var m = meta() || {};
     if (!isHost()) return waitingBox("صاحبك بيختار", "هيبدأ على طول.");
     var curGame = (m && m.game) || "full";
+    var icons = { quiz: "quiz", who: "who", mcq: "iq", tf: "kawd", num: "number" };
     var cards = FAMILIES.map(function (f) {
       var on = f.game === curGame;
-      return '<button class="grow' + (on ? " on" : "") + '" data-t="pickgame" data-g="' + f.id + '">' +
-        '<span class="gicon">' + icon(f.id === "who" ? "who" : "quiz", 40) + '</span>' +
-        '<span class="gtxt"><b>' + esc(f.name) + '</b><i>' + esc(f.desc) + '</i></span>' +
-        (on ? '<span class="gcheck">✓</span>' : '') + '</button>';
+      var hero = (f.id === "quiz" || f.game === "full");
+      return '<button class="gcard' + (hero ? " hero" : "") + (on ? " on" : "") + '" data-t="pickgame" data-g="' + f.id + '" style="--g:' + f.dot + '">' +
+        '<span class="gcard-ico">' + icon(icons[f.id] || "quiz", 30) + '</span>' +
+        '<b>' + esc(f.name) + '</b>' +
+        '<i>' + esc(f.desc) + '</i>' +
+        (on ? '<span class="gcard-check">✓</span>' : '') +
+        '</button>';
     }).join("");
     var last = null;
     try { last = JSON.parse(localStorage.getItem("mq_last") || "null"); } catch (e) { last = null; }
-    var lastRow = last
-      ? '<div class="grow ghost"><span class="gicon">' + icon("trophy", 34) + '</span>' +
-        '<span class="gtxt"><b>آخر ماتش</b><i>' + esc(last.t) + '</i></span></div>'
-      : '';
-    var soloRow = S.solo ? '' :
-      '<button class="grow solo" data-t="solo"><span class="gicon">' + icon("who", 34) + '</span>' +
-      '<span class="gtxt"><b>العب لوحدك</b><i>جرّب اللعبة من غير ما تستنى حد.</i></span></button>';
     return '<div class="screen" data-screen="games">' + navRow() +
       '<h1 class="screentitle">اختار لعبة</h1>' +
-      '<div class="mid"><div class="games">' + cards + soloRow + lastRow + '</div>' +
-      '<div class="gsteps">' +
-        '<div><b>1</b><span>سؤال واحد بيوصل الاتنين في نفس اللحظة</span></div>' +
-        '<div><b>2</b><span>كل واحد يجاوب لوحده، والإجابة مستخبية</span></div>' +
-        '<div><b>3</b><span>في الآخر تعرفوا مين يعرف مين أكتر</span></div>' +
-      '</div>' +
-      (S.solo ? '' :
-        '<a class="invitecard" target="_blank" rel="noopener" href="https://wa.me/?text=' +
-        encodeURIComponent("يلا نلعب «مين يعرف مين»\nافتح اللينك ده على موبايلك:\n" + location.origin + location.pathname + "?room=" + S.code) + '">' +
-        '<span class="gicon">' + icon("share", 24) + '</span>' +
-        '<span class="gtxt"><b>ابعت اللينك لصاحبك</b><i>هيدخل نفس الغرفة على طول.</i></span></a>') +
-      (S.solo ? '<p class="foot">وضع التجربة</p>' : '') + '</div>';
+      '<div class="mid"><div class="ggrid">' + cards + '</div>' +
+      '<div class="gfoot">' +
+        (last ? '<span class="glast">آخر ماتش · ' + esc(last.t) + '</span>' : '<span class="glast">أول ماتش؟ ابدأ بأي لعبة</span>') +
+        (S.solo ? '' : '<button class="solo-mini" data-t="solo">العب لوحدك</button>') +
+      '</div></div>' +
+      '<button class="btn btn-primary big lever" data-t="startgame">' + icon("play", 22) + ' ابدأ ' +
+        ((GAMES[curGame] || {}).kind === "who" ? "١٢ جملة" : "١٢ سؤال") + '</button>' +
+      chatBar() + '</div>';
   }
+
   function screenCats() {
     var m = meta() || {};
     var g = gameOf();
@@ -3289,7 +3377,7 @@ window.STICKERS = [
     } else if (qq && qq.type === "number") {
       body = a[S.role]
         ? '<div class="sent"><span class="tick">✓</span><span>رقمك ' + a[S.role].num + '</span></div>'
-        : '<input class="input big" type="number" inputmode="numeric" min="1" max="100" data-t="numin" placeholder="رقم من ١ لـ ١٠٠">' +
+        : '<input class="input big" type="number" inputmode="numeric" min="0" max="1000000" data-t="numin" placeholder="اكتب رقمك…">' +
           '<button class="btn btn-primary big" data-t="numsubmit">' + icon("send", 22) + ' ابعت</button>';
     } else {
       var askwho = (qq && qq.type === "personal")
@@ -3899,7 +3987,7 @@ window.STICKERS = [
     else if (t === "numsubmit") {
       var nv = app.querySelector('[data-t="numin"]');
       var nnum = nv ? parseInt(nv.value, 10) : NaN;
-      if (!(nnum >= 1 && nnum <= 100)) { if (nv) { nv.classList.add("shake"); setTimeout(function(){ nv.classList.remove("shake"); }, 420); } return; }
+      if (!(nnum >= 0 && nnum <= 1000000)) { if (nv) { nv.classList.add("shake"); setTimeout(function(){ nv.classList.remove("shake"); }, 420); } return; }
       if (navigator.vibrate) navigator.vibrate(10);
       sfx("half");
       set("answers/" + roundNo() + "/" + S.role, { num: nnum, at: Date.now() });
@@ -4003,7 +4091,11 @@ window.STICKERS = [
         var pickedIds = pickQuestions(rr, mm.cats || [], gk2);
         set("meta/gameKind", gk2);
         if (gk2 === "number") {
-          var sec = []; for (var si = 0; si < rr; si++) sec.push(1 + Math.floor(Math.random() * 100));
+          var sec = pickedIds.map(function (id) {
+            var bq = null;
+            BANK.forEach(function (x) { if (x.id === id) bq = x; });
+            return bq && typeof bq.a === "number" ? bq.a : 50;
+          });
           set("meta/secrets", sec);
         }
         set("meta/qids", pickedIds);
