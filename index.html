@@ -4017,6 +4017,7 @@ window.STICKERS = [
     return '<div class="screen result" data-screen="result">' + navRow() +
       '<div class="rgroup"><div class="rtitle">' + icon("trophy", 20) + ' النتيجة النهائية</div>' + hero +
       '<button class="btn btn-primary big" data-t="again">' + icon("rematch", 22) + ' ماتش تاني</button>' +
+      ((isHost() || S.solo) ? '<button class="btn btn-ghost small" data-t="changegame">' + icon("quiz", 18) + ' غيّر اللعبة</button>' : '') +
       '<button class="btn btn-ghost small" data-t="shareresult">' + icon("share", 18) + ' ابعت النتيجة على واتساب</button>' +
       '</div>' + chatBar() + '</div>';
   }
@@ -4604,6 +4605,16 @@ window.STICKERS = [
     else if (t === "cancelExit") { S.confirmExit = false; S.renderKey = null; render(); }
     else if (t === "exitnow") { S.confirmExit = false; leaveRoom(); }
     else if (t === "editans") { set("answers/" + roundNo() + "/" + S.role, null); S.submitted = false; S.renderKey = null; render(); }
+    else if (t === "changegame") {
+      if (isHost() || S.solo) {
+        S.panel = null; S.panelAt = null; S.submitted = false; S.revealRound = -1; S.rateRound = -1; S.roundSeen = -1;
+        set("answers", null); set("ratings", null);
+        set("meta/game", null); set("meta/gameKind", null); set("meta/qids", null);
+        set("meta/round", 0); set("meta/revealAt", null); set("meta/roundStartedAt", null);
+        set("meta/cats", []);
+        S.renderKey = null; render();
+      }
+    }
     else if (t === "nextround") { if (isHost() || S.solo) { set("meta/round", roundNo() + 1); set("meta/roundStartedAt", Date.now()); set("meta/revealAt", null); S.revealRound = -1; S.rateRound = -1; S.submitted = false; S.renderKey = null; render(); } }
     else if (t === "sendmsg") {
       var inp = app.querySelector('[data-t="chatt"]');
