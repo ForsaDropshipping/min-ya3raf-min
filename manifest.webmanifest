@@ -1,6 +1,7 @@
 {
  "name": "مين يعرف مين — لعبة لشخصين",
  "short_name": "مين يعرف مين",
+ "id": "/min-ya3raf-min/",
  "description": "لعبة أسئلة لشخصين في نفس الوقت، بشات ورسايل صوتية، من غير تحميل ولا حساب.",
  "lang": "ar",
  "dir": "rtl",
@@ -16,10 +17,22 @@
  ],
  "icons": [
   {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
    "src": "icon-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
   },
   {
    "src": "icon-512.png",
