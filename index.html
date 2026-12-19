@@ -277,8 +277,11 @@ h1 { font-size: 30px; line-height: 1.3; margin: 0 0 6px; font-weight: 800; lette
 .crown { display: inline-flex; vertical-align: -3px; }
 
 /* ---------- chat bar / chat screen ---------- */
-.bottombar { display: flex; justify-content: center; padding-top: 2px; }
+.bottombar { position: fixed; inset-inline: 0; bottom: calc(10px + env(safe-area-inset-bottom)); display: flex; justify-content: center; z-index: 60; pointer-events: none; }
+.bottombar .chatpill {
+  min-height: 44px; font-size: 14px; pointer-events: auto; box-shadow: 0 10px 24px rgba(120, 95, 60, .18); }
 .chatpill {
+  min-height: 44px; font-size: 14px;
   display: inline-flex; align-items: center; gap: 6px;
   background: #fff; border: 1.5px solid var(--line2); color: var(--ink);
   border-radius: 999px; padding: 7px 16px; font: inherit; font-size: 13px; font-weight: 700;
@@ -405,6 +408,9 @@ h1 { font-size: 30px; line-height: 1.3; margin: 0 0 6px; font-weight: 800; lette
 .whobtn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; background: #fff; border: 2px solid var(--line2); border-radius: 16px; padding: 12px 8px; font: inherit; color: var(--ink); cursor: pointer; }
 .whobtn.on { border-color: var(--gold); background: var(--gold-soft); }
 .whobtn b { font-size: 13px; }
+.truthbox { background: #EAF8F1; border: 2px solid #9BDCC0; border-radius: 16px; padding: 12px 14px; margin: 10px 0 6px; text-align: center; }
+.truthbox .tlab { display: block; font-size: 12px; color: #2C8C69; margin-bottom: 4px; }
+.truthbox b { font-size: 20px; color: #14624A; }
 
 </style>
 </head>
@@ -1161,8 +1167,22 @@ window.WHO = [
     if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
     return AC;
   }
+  /* الموبايل بيمنع الصوت لحد أول لمسة: بنفتح الصوت على أول لمسة في أي مكان */
+  function unlockAudio() {
+    var a = ac(); if (!a) return;
+    try {
+      if (a.state === "suspended") a.resume();
+      var b = a.createBuffer(1, 1, 22050), src = a.createBufferSource();
+      src.buffer = b; src.connect(a.destination); src.start(0);
+    } catch (e) {}
+    window.__audioState = a.state;
+  }
+  document.addEventListener("pointerdown", unlockAudio, { once: false, passive: true });
+  document.addEventListener("touchstart", unlockAudio, { once: false, passive: true });
+  document.addEventListener("click", unlockAudio, { once: false, passive: true });
   function tone(freq, dur, type, gain, delay) {
     var a = ac(); if (!a || MUTED) return;
+    if (a.state === "suspended") { try { a.resume(); } catch (e) {} }
     try {
       if (a.state === "suspended") a.resume();
       var o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + (delay || 0);
@@ -1836,7 +1856,7 @@ window.WHO = [
         '<span class="pts ' + (okB ? "plus" : "zero") + '" dir="ltr">' + (okB ? "+3" : "0") + '</span></div>' +
         '<b>' + esc(a.B ? a.B.text : "مجاوبش") + '</b></div>' +
         '</div>' +
-        '<div class="answerline">الإجابة الصح: <b>' + esc(truth) + '</b></div>' +
+        '<div class="truthbox"><span class="tlab">الإجابة الصح</span><b>' + esc(truth) + '</b></div>' +
         '<div class="verdict" data-t="celebrate"><div class="vline">' +
         (!okA && !okB ? pickLine(LINES.noneRight) : (okA && okB ? pickLine(LINES.bothRight) : pickLine(LINES.oneRight))) + '</div></div>' +
         '</div>' +
@@ -1852,6 +1872,7 @@ window.WHO = [
       '<div class="ans truth"><span class="tag">الحقيقة · ' + esc(nameOf(t)) + '</span><b>' + esc(a[t] ? a[t].text : "مجاوبش") + '</b></div>' +
       '<div class="ans guess"><span class="tag">تخمين · ' + esc(nameOf(g)) + '</span><b>' + esc(a[g] ? a[g].text : "مجاوبش") + '</b></div>' +
       '</div>' +
+      '<div class="truthbox"><span class="tlab">إجابة ' + esc(nameOf(t)) + ' الحقيقية</span><b>' + esc(a[t] ? a[t].text : "مجاوبش") + '</b></div>' +
       '<div class="verdict" data-t="celebrate">' + (mark ? stars(mark, catOf(qq).color) : "") +
       '<div class="vline">' + esc(line) + '</div>' +
       '<div class="vsub">' + esc(mark >= 4 ? pickLine(LINES.highRate) : mark >= 3 ? pickLine(LINES.midRate) : pickLine(LINES.lowRate)) + '</div>' +
@@ -1954,8 +1975,25 @@ window.WHO = [
       var inp = app.querySelector('[data-t="answer"]');
       if (inp) inp.focus();
     }
+    if (p === "reveal") revealSfx();
     celebrate(p);
     update();
+  }
+
+  function revealSfx() {
+    if (S.sfxRound === roundNo()) return;
+    S.sfxRound = roundNo();
+    var qq0 = q(), a0 = answersOf(roundNo());
+    if (qq0 && qq0.type === "known") {
+      var n0 = (a0.A && isCorrect(a0.A.text, qq0) ? 1 : 0) + (a0.B && isCorrect(a0.B.text, qq0) ? 1 : 0);
+      sfx(n0 === 2 ? "good" : n0 === 1 ? "half" : "bad");
+    } else if (qq0 && qq0.type === "who") {
+      var same0 = a0.A && a0.B && a0.A.pick === a0.B.pick;
+      sfx(same0 ? "good" : "bad");
+    } else {
+      var rt0 = ratingsOf(roundNo());
+      sfx(rt0 && rt0.mark >= 4 ? "good" : rt0 && rt0.mark <= 2 ? "bad" : "rate");
+    }
   }
 
   function celebrate(p) {
@@ -2078,6 +2116,7 @@ window.WHO = [
       var pickR = el.getAttribute("data-r");
       if (!answersOf(roundNo())[S.role]) {
         if (navigator.vibrate) navigator.vibrate(10);
+        sfx("half");
         set("answers/" + roundNo() + "/" + S.role, { pick: pickR, at: Date.now() });
         render();
       }
@@ -2217,6 +2256,7 @@ window.WHO = [
     var v = inp.value.trim();
     if (!v) { inp.classList.add("shake"); setTimeout(function () { inp.classList.remove("shake"); }, 420); return; }
     if (navigator.vibrate) navigator.vibrate(12);
+    sfx("half");
     S.submitted = true;
     set("players/" + S.role + "/typing", null);
     set("answers/" + roundNo() + "/" + S.role, { text: v, at: Date.now() });
