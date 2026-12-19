@@ -1361,7 +1361,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 </head>
 <body>
 <div id="app"></div>
-<script src="photos.js"></script>
+<script src="photos.js" async onload="window.__photosReady=1;window.dispatchEvent(new Event('photosready'))"></script>
   <script>
 /* credits.js */
 /* credits for question photos (Wikimedia Commons) */
@@ -4178,6 +4178,7 @@ window.STICKERS = [
   }
   resumeIfPossible();
   render();
+  window.addEventListener("photosready", function () { S.renderKey = null; try { render(); } catch (e) {} });
   window.__S = S;
   /* تحميل صور السؤال الجاي قبل ما ييجي */
   function prefetchPhotos() {
