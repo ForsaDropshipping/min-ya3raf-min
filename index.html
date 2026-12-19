@@ -1512,11 +1512,15 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 @media (max-height: 700px) {
   .screen[data-screen="play"]:has(.dock.solo) .q-card {
     display: grid;
-    grid-template-columns: 1fr 64px;
-    grid-template-areas: "q art" "credit art";
+    grid-template-columns: 1fr;
+    grid-template-areas: "band" "q";
     align-items: start;
     padding-bottom: 8px;
   }
+  .screen[data-screen="play"]:has(.dock.solo) .qbandwrap {
+    grid-area: band; height: 56px; margin: 8px 8px 0; border-radius: 14px;
+  }
+  .screen[data-screen="play"]:has(.dock.solo) .qbandwrap svg { height: 40px; }
   .screen[data-screen="play"]:has(.dock.solo) .q-card .artwrap {
     grid-area: art;
     width: 64px; height: 64px; min-height: 0; max-height: none;
@@ -1645,257 +1649,19 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .dock:has(.emptychat) .sheetlist { min-height: 0; flex: 0 0 auto; }
 .dock:has(.emptychat) .emptychat { padding: 10px 0; }
 
+/* ===== شريط الفئة المرسوم بدل صورة السؤال ===== */
+.qbandwrap { position: relative; width: 100%; align-self: stretch; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  height: 88px; border-radius: 20px; background: #FFF9EC; border: 2px solid var(--line); overflow: hidden; margin-bottom: 10px; }
+.qbandwrap svg { height: 64px; width: auto; max-width: 100%; }
+.qbandwrap .cat-chip { position: static; transform: rotate(-2deg); }
+.q-card.mini .qbandwrap { height: 64px; }
+.q-card.mini .qbandwrap svg { height: 46px; }
+
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-/* photos-loader.js */
-/* تحميل صور الأسئلة على أجزاء: الجزء اللي فيه السؤال الحالي بس هو اللي بينزل الأول */
-(function () {
-  "use strict";
-  window.PHOTO_SRC = window.PHOTO_SRC || {};
-  var N = 6;
-  window.PHOTO_CHUNKS = N;
-  window._phLoaded = {};
-  window.photoChunkOf = function (id) {
-    var x = 0;
-    for (var i = 0; i < id.length; i++) x = (x * 31 + id.charCodeAt(i)) >>> 0;
-    return x % N;
-  };
-  window.needPhoto = function (id) {
-    if (!id || window.__PH_INLINE) return;
-    var c = window.photoChunkOf(id);
-    if (window._phLoaded[c]) return;
-    window._phLoaded[c] = 1;
-    var s = document.createElement("script");
-    s.src = "photos-" + c + ".js";
-    s.async = true;
-    document.head.appendChild(s);
-  };
-  function fill() {
-    var ims = document.querySelectorAll("img.q-photo[data-id]");
-    for (var i = 0; i < ims.length; i++) {
-      var im = ims[i], src = window.PHOTO_SRC[im.getAttribute("data-id")];
-      if (src && im.getAttribute("src") !== src) im.setAttribute("src", src);
-    }
-  }
-  window.__fillPhotos = fill;
-  window.addEventListener("photo-chunk", function () { try { fill(); } catch (e) {} });
-})();
-
-/* credits.js */
-/* credits for question photos (Wikimedia Commons) */
-window.PHOTO_CREDITS = {
-  "b1": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Close_up_-_chimpanzee_teeth.png" },
-  "b10": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Rub_al_Khali_002.JPG" },
-  "b11": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:IMAX_camera_1.jpg" },
-  "b12": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Interior_of_Biblioth%C3%A8que_Mazarine_003.JPG" },
-  "b13": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:ACL2009SBH.jpg" },
-  "b14": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:EWM_shop_2007.jpg" },
-  "b15": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Homer_E_Newell_NASA.jpg" },
-  "b16": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:MootHallSundial.JPG" },
-  "b17": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:SanDiegoCityCollegeLearningResource_-_bookshelf.jpg" },
-  "b18": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Atua_Kosua_shrine4.jpg" },
-  "b19": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:L-door.png" },
-  "b2": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Association_Football_field_diagram_-en.svg.png" },
-  "b20": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Hand%2C_fingers_-_back.jpg" },
-  "b21": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-West_side_of_Manhattan_from_Hudson_Commons_%2895103p%29.jpg" },
-  "b3": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Multicolored_tempera_paints.jpg" },
-  "b4": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Meteosat-12-fci-march-equinox-2025-noon.jpg" },
-  "b5": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Containerterminal_Altenwerder_%28Hamburg-Altenwerder%29.Iris_Bolten.4.phb.ajb.jpg" },
-  "b6": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Kleiber_Flug.jpg" },
-  "b7": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Flag_of_Canada_%28Pantone%29.svg.png" },
-  "b8": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Flag_of_Turkey.svg.png" },
-  "b9": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Equal-Earth-Physical-No-Type_%28cropped%29.jpg" },
-  "c1": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Venous_and_arterial_blood.jpg" },
-  "c10": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Flag_of_France.svg.png" },
-  "c11": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Premiere_at_Chinese_Theater_%283555047236%29.jpg" },
-  "c12": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Madame_de_Pompadour.jpg" },
-  "c13": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-National_Chamber_Orchestra_of_Armenia.jpg" },
-  "c14": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Diverse%C2%B7Ma%C3%9Fst%C3%A4be%2C15.365.jpg" },
-  "c15": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%BE%D0%B5%D0%B7%D0%B4_%D0%BD%D0%B0_%D1%84%D0%BE%D0%BD%D0%B5_%D0%B3%D0%BE%D1%80%D1%8B_%D0%A8%D0%B0%D1%82%D1%80%D0%B8%D1%89%D0%B5._%D0%92%D0%BE%D1%80%D0%BE%D0%BD%D0%B5%D0%B6%D1%81%D0%BA%D0%B0%D1%8F_%D0%BE%D0%B1%D0%BB%D0%B0%D1%81%D1%82%D1%8C.jpg" },
-  "c16": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Various_products_made_from_paper.JPG" },
-  "c17": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Oliven_V1.jpg" },
-  "c18": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Hard_rain_on_a_roof.jpg" },
-  "c19": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Solex_99_30_padlock_with_keys_%28DSCF2659%29.jpg" },
-  "c2": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Vesalius-copy.jpg" },
-  "c20": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:EatonsShoppingBag1997.JPG" },
-  "c21": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Pillows_on_a_hotel_bed.jpg" },
-  "c3": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Congrats_bqt.jpg" },
-  "c4": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Iceberg_in_the_Arctic_with_its_underside_exposed.jpg" },
-  "c5": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:US_Navy_030124-N-1328C-510_Navy_dentist_treats_patients_aboard_ship.jpg" },
-  "c6": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Honey_comb.jpg" },
-  "c7": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1920px-Flag_of_Italy.svg.png" },
-  "c8": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-World_Map_1689.JPG" },
-  "c9": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Oahu.jpg" },
-  "d1": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-July_night_sky_%2835972569256%29.jpg" },
-  "d10": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Flag_of_Morocco.svg.png" },
-  "d11": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:ACL2009SBH.jpg" },
-  "d12": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Codex_Bruchsal_1_68r.jpg" },
-  "d13": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Museo_Chileno_de_Arte_Precolombino_-_2020_-_10.jpg" },
-  "d14": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Pencils_hb.jpg" },
-  "d15": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Woman_teaching_geometry.jpg" },
-  "d16": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Libya_4608_Idehan_Ubari_Dunes_Luca_Galuzzi_2007.jpg" },
-  "d17": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:FullMoon2010.jpg" },
-  "d18": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Cherry_tree_moving_in_the_wind_1.gif" },
-  "d19": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Mediterranean_Sea_16.61811E_38.99124N.jpg" },
-  "d2": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:A_classic_circular_form_spider%27s_web.jpg" },
-  "d20": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Latte_and_dark_coffee.jpg" },
-  "d21": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:The_Sounds_of_Earth_-_GPN-2000-001976.jpg" },
-  "d3": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Hemidactylus_platyurus_%28Flat-tailed_House_Gecko%29_on_white_background%2C_focus_stacking.jpg" },
-  "d4": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Acrocephalus_arundinaceus_nest_%28cropped%29.jpg" },
-  "d5": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:100inchHooker.jpg" },
-  "d6": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-STS-134_EVA4_view_to_the_Russian_Orbital_Segment.jpg" },
-  "d7": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Flag_of_the_Kingdom_of_Spain.svg.png" },
-  "d8": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Bridge_Alcantara.JPG" },
-  "d9": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Flag_of_Algeria.svg.png" },
-  "e1": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Sabi_sabi_game_drive.jpg" },
-  "e10": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Cascada_Dynjandi%2C_Vestfir%C3%B0ir%2C_Islandia%2C_2014-08-14%2C_DD_136-138_HDR.JPG" },
-  "e11": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:MEK_II-371.jpg" },
-  "e12": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Radio_towers_on_Sandia_Peak_-_closeup.jpg" },
-  "e13": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Teatro_de_San_Carlos%2C_N%C3%A1poles%2C_Italia%2C_2023-03-25%2C_DD_184-186_HDR.jpg" },
-  "e14": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:6sided_dice_%28cropped%29.jpg" },
-  "e15": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-D%C3%BClmen%2C_Wildpark_--_2014_--_3808_color_balanced.jpg" },
-  "e16": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Abacus_%28PSF%29.png" },
-  "e17": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Half-hour_sand_glass_MET_ES268.jpg" },
-  "e18": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Light-bulbs.jpg" },
-  "e19": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Notebooks.jpg" },
-  "e2": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Hospital-de-Bellvitge.jpg" },
-  "e20": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Sicily_in_Italy.svg.png" },
-  "e3": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:US_Navy_040730-N-1234E-002_PCU_Virginia_%28SSN_774%29_returns_to_the_General_Dynamics_Electric_Boat_shipyard.jpg" },
-  "e4": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Arnold_Schwarzenegger_1974.jpg" },
-  "e5": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Walter_R._Tschinkel_and_Pogonomyrmex_badius_nest_cast.jpg" },
-  "e6": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Flag_of_Germany.svg.png" },
-  "e7": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Flag_of_the_People%27s_Republic_of_China.svg.png" },
-  "e8": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-%28Pasta%29_by_David_Adam_Kess_%28pic.2%29.jpg" },
-  "e9": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Flag_of_Seychelles.svg.png" },
-  "f1": { a: "Leonardo da Vinci", l: "Public domain", u: "https://commons.wikimedia.org/wiki/File:Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg" },
-  "f10": { a: "Ajznponar", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Ptuj%2C_city_cinema.jpg" },
-  "f11": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:GuitareClassique5.png" },
-  "f12": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Popcorn_-_Studio_-_2011.jpg" },
-  "f13": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-NumberSetinR2.svg.png" },
-  "f14": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Tomato_je.jpg" },
-  "f15": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Calendar_%28part_of_a_set%29_MET_DP-13486-011.jpg" },
-  "f16": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Horizons.svg.png" },
-  "f17": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Filet_de_b%C5%93uf.jpg" },
-  "f18": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Telefon_BW_2012-02-18_13-44-32.JPG" },
-  "f19": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Little_kid_smiling..jpg" },
-  "f2": { a: "NYC Wanderer (Kevin Eng)", l: "CC BY-SA 2.0", u: "https://commons.wikimedia.org/wiki/File:Gutenberg_Bible%2C_Lenox_Copy%2C_New_York_Public_Library%2C_2009._Pic_01.jpg" },
-  "f20": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-2009-05-16_Main_office_lobby_at_Hampton_Forest_Apartments.jpg" },
-  "f3": { a: "unknown photographer 1883\n\nscan of document by Smithsonian", l: "Public domain", u: "https://commons.wikimedia.org/wiki/File:Horace_Weston%27s_%22Seek_No_Further_March%22_sheet_music.jpg" },
-  "f4": { a: "mannyisdead on Deviantart", l: "CC BY 3.0", u: "https://commons.wikimedia.org/wiki/File:35mm_Film_Container_or_Metal_Can.png" },
-  "f5": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Popcorn_-_Studio_-_2011.jpg" },
-  "f6": { a: "Holger.Ellgaard", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:Shure_mikrofon_55S.jpg" },
-  "f7": { a: "Gobierno de Chile", l: "CC BY 2.0", u: "https://commons.wikimedia.org/wiki/File:Pi%C3%B1era_Paris_arrival_2010.jpg" },
-  "f8": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-%D0%A1%D0%B2%D0%B5%D1%82_%D0%BE%D1%82_%D0%B4%D0%B5%D1%80%D0%B5%D0%B2%D0%BD%D0%B8_-_panoramio.jpg" },
-  "f9": { a: "Mihai Petre", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Libraria_Carturesti_Carusel_-_Interior_ziua.jpg" },
-  "h1": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Human_right_ear_%28cropped%29.jpg" },
-  "h10": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Flag_of_Mexico.svg.png" },
-  "h11": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Flag_of_Colombia.svg.png" },
-  "h12": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg" },
-  "h13": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Crowd_in_street.jpg" },
-  "h14": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:lossy-page1-3840px-L%C3%A5da_-_Livrustkammaren_-_107142.tif.jpg" },
-  "h15": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Elizabeth_Tower_2014-09-21_205MP.jpg" },
-  "h16": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Dominospiel.JPG" },
-  "h17": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Tak_-_Ystad-2022.jpg" },
-  "h18": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Human_faces.jpg" },
-  "h19": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Barbieri_-_ViaSophia25668.jpg" },
-  "h2": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:DNA_Structure%2BKey%2BLabelled.pn_NoBB.png" },
-  "h20": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Atua_Kosua_shrine4.jpg" },
-  "h3": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Savault_Chapel_Under_Milky_Way_BLS.jpg" },
-  "h4": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Mediterranean_Sea_16.61811E_38.99124N.jpg" },
-  "h5": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Libya_4608_Idehan_Ubari_Dunes_Luca_Galuzzi_2007.jpg" },
-  "h6": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Flag_of_Argentina.svg.png" },
-  "h7": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Flag_of_Kenya.svg.png" },
-  "h8": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Asia_%28orthographic_projection%29_without_New_Guinea.svg.png" },
-  "h9": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Front_view_of_Statue_of_Liberty_%28cropped%29.jpg" },
-  "i1": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Elephant_skin_%283689577529%29.jpg" },
-  "i10": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Mount_Sinai_from_the_southwest.jpg" },
-  "i11": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Interior_of_Biblioth%C3%A8que_Mazarine_003.JPG" },
-  "i12": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:120px-Egypt_film_clapperboard.svg.png" },
-  "i13": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Radio_towers_on_Sandia_Peak_-_closeup.jpg" },
-  "i14": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Fruit_Platter-_Seasonal_Fruits.jpg" },
-  "i15": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Junges_Gras.jpg" },
-  "i16": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:The_Sun_in_white_light.jpg" },
-  "i17": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Best_friends_%281934%29%2C_by_Romualdo_Locatelli.jpg" },
-  "i18": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Notebooks.jpg" },
-  "i2": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:%D8%B2%D8%A8%D8%A7%D9%86_tongue.jpg" },
-  "i3": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Europe_orthographic_Caucasus_Urals_boundary_%28with_borders%29.svg.png" },
-  "i4": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Top_of_Atmosphere.jpg" },
-  "i5": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-July_night_sky_%2835972569256%29.jpg" },
-  "i6": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Flag_of_Nigeria.svg.png" },
-  "i7": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-Flag_of_Greece.svg.png" },
-  "i8": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Flag_of_Jordan.svg.png" },
-  "i9": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:960px-South_America_%28orthographic_projection%29.svg.png" },
-  "k1": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Pacific_Ocean_as_viewed_from_GOES-18_on_September_23%2C_2023.jpg" },
-  "k10": { a: "Belikov Maxim", l: "CC BY 4.0", u: "https://commons.wikimedia.org/wiki/File:Equipment_and_glassware.jpg" },
-  "k11": { a: "Sklmsta", l: "CC0", u: "https://commons.wikimedia.org/wiki/File:Human-Skeleton.jpg" },
-  "k12": { a: "Cosal", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Grassland_savanna_at_Sabi_Sand.jpg" },
-  "k13": { a: "John Romano D'Orazio", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Red_sand_of_the_Wadi_Rum_desert.jpg" },
-  "k2": { a: "albert kok", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:Octopus2.jpg" },
-  "k3": { a: "Genusfotografen (Tomas Gunnarsson) / Wikimedia Sverige", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Human_knees.jpg" },
-  "k4": { a: "Krzysztof P. Jasiutowicz", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:Lisc_lipy.jpg" },
-  "k5": { a: "Greg Willis from Denver, CO, usa", l: "CC BY-SA 2.0", u: "https://commons.wikimedia.org/wiki/File:Elephant_skin_%283689577529%29.jpg" },
-  "k6": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Guiding_the_Milky_Way_%28potw2222a%29.jpg" },
-  "k7": { a: "Matúš Motlo", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:The_Sun_in_white_light.jpg" },
-  "k8": { a: "lubasi", l: "CC BY-SA 2.0", u: "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Amazon_Rainforest.jpg" },
-  "k9": { a: "Giles Laurent", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:036_Milky_Way_during_Perseids_seen_from_Oeschinensee_with_water_reflections_Photo_by_Giles_Laurent.jpg" },
-  "m1": { a: "掬茶", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Rail_tracks_and_cherry_trees_in_Ashino_Park.jpg" },
-  "m10": { a: "Ilya Grigorik", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:London_Skyline_%28125508655%29.jpeg" },
-  "m11": { a: "Bartosh Dmytro, Ukraine, Kiev. http://fotostudio.com.ua", l: "CC BY 3.0", u: "https://commons.wikimedia.org/wiki/File:Jack_London_Lake_by_bartosh.jpg" },
-  "m12": { a: "Andrewlister", l: "Public domain", u: "https://commons.wikimedia.org/wiki/File:Brick.jpg" },
-  "m13": { a: "Art01852", l: "CC BY 2.0", u: "https://commons.wikimedia.org/wiki/File:Race_point_%28308191326%29.jpg" },
-  "m14": { a: "Jjron", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:07._Camel_Profile%2C_near_Silverton%2C_NSW%2C_07.07.2007.jpg" },
-  "m2": { a: "Ahmed Photographer", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Cairo_Form_Top.JPG" },
-  "m3": { a: "A Cricket Premi", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Narendra_Modi_Stadium_view_from_the_gallery.jpg" },
-  "m4": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Pirogue_running_on_the_Mekong_at_golden_hour_between_Don_Det_and_Don_Khon_Laos.jpg" },
-  "m5": { a: "T. Enami", l: "Public domain", u: "https://commons.wikimedia.org/wiki/File:Japanese_Lantern_Makers.jpg" },
-  "m6": { a: "Sosimoth", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:Bazaar-of-Khan-el-Khalili-Cairo.png" },
-  "m7": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Flag_of_Australia_%28converted%29.svg.png" },
-  "m8": { a: "David Keddie", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:The_Great_Globe%2C_Guyot_Hall%2C_Princeton_University.jpg" },
-  "m9": { a: "Whiteghost.ink", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Construction_site_in_Cologne%2C_Germany_%282017%29.jpg" },
-  "p1": { a: "Michael Lueg", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:Lueg_im_SWR1_Studio.jpg" },
-  "p10": { a: "David Keddie", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:The_Great_Globe%2C_Guyot_Hall%2C_Princeton_University.jpg" },
-  "p11": { a: "Rantemario", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Kalender_Indonesia.jpg" },
-  "p12": { a: "Ann 2000", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Ukrainian_microscope_%28cropped%29.jpg" },
-  "p13": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Berlin_Villa_Borsig_Tegel_asv2019-08_img09.jpg" },
-  "p14": { a: "User:Mattes", l: "Public domain", u: "https://commons.wikimedia.org/wiki/File:UDT-Waiting_room.JPG" },
-  "p15": { a: "The original uploader was Mruk20 at English Wikipedia.. Image rotated, cropped, and enhanced by DWaterson", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:Sittingroom-edit1.jpg" },
-  "p16": { a: "JEXP", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:Suitcase1.jpg" },
-  "p17": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Stop%26Shop.jpg" },
-  "p18": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Wikipedia_homepage_on_a_large_Android_phone%2C_2015-04-16.jpg" },
-  "p19": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Julie_child_kitchen.jpg" },
-  "p2": { a: "SBudiMasdar", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Megaphone_toa.jpg" },
-  "p20": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Savault_Chapel_Under_Milky_Way_BLS.jpg" },
-  "p3": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Laughing_boy_at_golden_hour.jpg" },
-  "p4": { a: "Ananian", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:Two_young_people_demonstrating_a_lively_conversation.jpg" },
-  "p5": { a: "Evelyn Simak", l: "CC BY-SA 2.0", u: "https://commons.wikimedia.org/wiki/File:Signpost_by_road_junction_-_geograph.org.uk_-_989239.jpg" },
-  "p6": { a: "Sun Ladder", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:2010-07-20_Black_windup_alarm_clock_face.jpg" },
-  "p7": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:Projecteur_cin%C3%A9matographique_35mm.jpg" },
-  "p8": { a: "Banfield", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:Vinilos_distintos_tama%C3%B1os.jpg" },
-  "p9": { a: "Mlaoxve", l: "Public domain", u: "https://commons.wikimedia.org/wiki/File:Oil_painting_palette.jpg" },
-  "q1": { a: "Matthew Hoelscher from Doral, Florida, USA.", l: "CC BY-SA 2.0", u: "https://commons.wikimedia.org/wiki/File:Wrapped_fruit_basket.jpg" },
-  "q2": { a: "Andrei Niemimäki from Turku, Finland", l: "CC BY-SA 2.0", u: "https://commons.wikimedia.org/wiki/File:Male_and_female_chicken_sitting_together.jpg" },
-  "q3": { a: "Mc681", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Casio_calculator_JS-20WK_in_201901_002.jpg" },
-  "q4": { a: "Karin Langner-Bahmann, upload von Martin Bahmann", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:Siam_lilacpoint.jpg" },
-  "q5": { a: "Frank Rinehart", l: "Public domain", u: "https://commons.wikimedia.org/wiki/File:Sauk_Indian_family_by_Frank_Rinehart_1899.jpg" },
-  "q6": { a: "Pearson Scott Foresman", l: "Public domain", u: "https://commons.wikimedia.org/wiki/File:Abacus_%28PSF%29.png" },
-  "q7": { a: "Adolphe Millot (1857-1921) (ill.); Gothance 14:26, 3 December 2007 (UTC) (scanné par)", l: "Public domain", u: "https://commons.wikimedia.org/wiki/File:Types_de_plumes._-_Larousse_pour_tous%2C_-1907-1910-.jpg" },
-  "q8": { a: "Ischa1", l: "Public domain", u: "https://commons.wikimedia.org/wiki/File:Eierdoosmet10eierengevuld2010.jpg" },
-  "q9": { a: "© 2005 by Tomasz Sienicki [user: tsca, mail: tomasz.sienicki at gmail.com]", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:Ognisko_ubt_0126.jpeg" },
-  "r1": { a: "Clément Bardot", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Dunes%2C_D%C3%A9sert_du_Thar.jpg" },
-  "r10": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-thumbnail.jpg" },
-  "r2": { a: "Chinmayee Mishra", l: "CC BY-SA 4.0", u: "https://commons.wikimedia.org/wiki/File:Rain_drops_on_an_aeroplane%27s_window_glass_pane.jpg" },
-  "r3": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Pompei_-_panoramio_%2826%29.jpg" },
-  "r4": { a: "Wikimedia Commons", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:Trail_between_two_fields_%28Slovenia%2C_Selo_pri_Mirni%29.jpg" },
-  "r5": { a: "Henry Vandyke Carter", l: "Public domain", u: "https://commons.wikimedia.org/wiki/File:Gray945.png" },
-  "r6": { a: "LA2", l: "CC BY-SA 3.0", u: "https://commons.wikimedia.org/wiki/File:LA2_Skultuna_kontorsljusstake.jpg" },
-  "r7": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Bureau_table_MET_DP108643.jpg" },
-  "r8": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:1280px-Warp_in_Progress.jpg" },
-  "r9": { a: "Wikimedia Commons", l: "Wikimedia Commons", u: "https://commons.wikimedia.org/wiki/File:3840px-Brooklyn_Botanic_Garden_New_York_May_2015_010.jpg" },
-};
-
 /* data.js */
 /* بنك الأسئلة: ست فئات، ونوعين من الأسئلة */
 window.CATS = {
@@ -2405,9 +2171,10 @@ window.STICKERS = [
   }
 
   /* ---------- الأفاتار: إطار واحد للاتنين ---------- */
-  function avatar(player, role, size) {
+  function avatar(player, role, size, expr) {
     var s = size || 34;
-    var src = (player && player.avatar) || (role === "A" ? window.AVATAR_SRC.bampino : window.AVATAR_SRC.anab);
+    var src = (player && player.avatar) || "";
+    if (!src) return playerArt(role, expr, s);
     if (src) {
       return '<span class="av" style="width:' + s + 'px;height:' + s + 'px">' +
         '<img src="' + src + '" alt="" draggable="false"></span>';
@@ -2435,7 +2202,55 @@ window.STICKERS = [
     }
   }
 
-  window.ART = { photo: photo, avatar: avatar, burst: burst, logo: logo, trophy: trophy, crown: crown };
+  /* ---------- اللاعبين: شخصيتين مرسومتين، لون لكل واحد ---------- */
+  var PCOL = { A: { fill: "#FFB020", shade: "#E8960C", ink: "#141225" },
+               B: { fill: "#17C3A2", shade: "#0E9B80", ink: "#141225" } };
+
+  function face(role, expr) {
+    var c = PCOL[role] || PCOL.A;
+    var eyes, mouth;
+    if (expr === "think") {
+      eyes = '<circle cx="27" cy="34" r="2.6" fill="' + c.ink + '"/><circle cx="45" cy="34" r="2.6" fill="' + c.ink + '"/>' +
+             '<path d="M33 30q3-2 6 0" stroke="' + c.ink + '" stroke-width="2" fill="none" stroke-linecap="round"/>';
+      mouth = '<path d="M32 46q4 1 8 0" stroke="' + c.ink + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+    } else if (expr === "happy") {
+      eyes = '<path d="M23 35q4-5 8 0M41 35q4-5 8 0" stroke="' + c.ink + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+      mouth = '<path d="M29 43q7 7 14 0" stroke="' + c.ink + '" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+    } else if (expr === "sad") {
+      eyes = '<circle cx="27" cy="35" r="2.6" fill="' + c.ink + '"/><circle cx="45" cy="35" r="2.6" fill="' + c.ink + '"/>' +
+             '<path d="M22 29l7 3M50 29l-7 3" stroke="' + c.ink + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+      mouth = '<path d="M30 47q6-5 12 0" stroke="' + c.ink + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    } else {
+      eyes = '<circle cx="27" cy="34" r="2.8" fill="' + c.ink + '"/><circle cx="45" cy="34" r="2.8" fill="' + c.ink + '"/>';
+      mouth = '<path d="M30 44q6 4 12 0" stroke="' + c.ink + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+    }
+    return '<circle cx="36" cy="36" r="22" fill="' + c.fill + '" stroke="' + c.ink + '" stroke-width="2.6"/>' +
+      '<path d="M14 36a22 22 0 0 1 44 0z" fill="' + c.shade + '" opacity=".22"/>' +
+      '<path d="M18 26q6-10 18-10t18 10" stroke="' + c.ink + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+      eyes + mouth;
+  }
+
+  function playerArt(role, expr, size) {
+    var s = size || 40;
+    return '<span class="av drawn" style="width:' + s + 'px;height:' + s + 'px">' +
+      '<svg viewBox="0 0 72 72" width="' + s + '" height="' + s + '" aria-hidden="true">' + face(role, expr) + '</svg></span>';
+  }
+
+  /* ---------- شريط فئة السؤال: ستيكر مرسوم بدل الصور ---------- */
+  var BAND = {
+    riddles:  '<path d="M0 60h140" stroke="#141225" stroke-width="2.4"/><circle cx="44" cy="34" r="16" fill="#FFF9EC" stroke="#141225" stroke-width="2.6"/><path d="M36 30q4-6 8 0t8 0" stroke="#E8960C" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M36 40h16" stroke="#141225" stroke-width="2.2" stroke-linecap="round"/><circle cx="96" cy="30" r="9" fill="#FFB020" stroke="#141225" stroke-width="2.4"/>',
+    iq:       '<path d="M46 20a14 14 0 0 1 8 25v7h-16v-7a14 14 0 0 1 8-25z" fill="#FFE9B8" stroke="#141225" stroke-width="2.6"/><path d="M38 56h16" stroke="#141225" stroke-width="2.4" stroke-linecap="round"/><path d="M54 26l6-6M40 22l-4-6" stroke="#141225" stroke-width="2.2" stroke-linecap="round"/>',
+    trivia:   '<circle cx="52" cy="38" r="18" fill="#D8F8EC" stroke="#141225" stroke-width="2.6"/><path d="M52 26v24M40 38h24" stroke="#17C3A2" stroke-width="2.6" stroke-linecap="round"/><circle cx="86" cy="24" r="6" fill="#17C3A2" stroke="#141225" stroke-width="2.2"/>',
+    general:  '<circle cx="52" cy="38" r="19" fill="#DDF1FF" stroke="#141225" stroke-width="2.6"/><path d="M33 38h38M52 19c8 8 8 30 0 38M52 19c-8 8-8 30 0 38" stroke="#1E8FD1" stroke-width="2.2" fill="none"/>',
+    arts:     '<rect x="30" y="22" width="44" height="32" rx="6" fill="#FFE3F2" stroke="#141225" stroke-width="2.6"/><path d="M30 46l12-10 8 7 8-6 16 9" fill="none" stroke="#E0459B" stroke-width="2.4"/><circle cx="62" cy="30" r="3.4" fill="#E0459B"/>',
+    personal: '<circle cx="46" cy="32" r="11" fill="#FFD9CB" stroke="#141225" stroke-width="2.6"/><path d="M26 58c3-11 10-15 20-15s17 4 20 15" fill="#FFD9CB" stroke="#141225" stroke-width="2.6" stroke-linecap="round"/><path d="M74 24l4 4 8-8" stroke="#12A06A" stroke-width="3" fill="none" stroke-linecap="round"/>'
+  };
+  function band(cat) {
+    return '<div class="qband"><svg viewBox="0 0 140 64" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      (BAND[cat] || BAND.riddles) + '</svg></div>';
+  }
+
+  window.ART = { photo: photo, avatar: avatar, player: playerArt, band: band, burst: burst, logo: logo, trophy: trophy, crown: crown };
 })();
 
 /* icons.js */
@@ -3669,10 +3484,10 @@ window.STICKERS = [
       '<div class="tagline"><i>سؤال واحد</i><i>اتنين</i><i>نفس اللحظة</i></div>' +
       '<p class="howto">اعمل غرفة ← ابعت اللينك لصاحبك ← اختاروا لعبة</p>' +
       '<div class="duel">' +
-        '<div class="duelP a">' + ART.avatar({ avatar: window.AVATAR_SRC.bampino }, "A", 92) +
+        '<div class="duelP a">' + ART.avatar({}, "A", 92) +
           '<input class="namein" data-t="name" value="بامبينو" maxlength="16" autocomplete="off" aria-label="اسمك"></div>' +
         '<div class="vs">' + icon("quiz", 44) + '</div>' +
-        '<div class="duelP b">' + ART.avatar({ avatar: window.AVATAR_SRC.anab }, "B", 92) +
+        '<div class="duelP b">' + ART.avatar({}, "B", 92) +
           '<span class="namein static">عنقود عنب</span></div>' +
       '</div>' +
       '<button class="btn btn-primary big" data-t="create">' + icon("create", 26) + ' اعمل غرفة</button>' +
@@ -3759,9 +3574,9 @@ window.STICKERS = [
     if (qq.type === "who" || qq.type === "number" || qq.type === "mcq") return whoCard(qq, small);
     var c = catOf(qq);
     return '<div class="card q-card' + (small ? " mini" : "") + '" style="--c1:' + c.color + '">' +
-      '<div class="artwrap">' + ART.photo(qq.id) +
+      '<div class="qbandwrap">' + ART.band(qq.cat) +
       '<span class="cat-chip">' + esc(c.name) + '</span></div>' +
-      '<h2 class="q">' + esc(qq.q) + '</h2>' + creditFor(qq.id) + '</div>';
+      '<h2 class="q">' + esc(qq.q) + '</h2></div>';
   }
 
 
