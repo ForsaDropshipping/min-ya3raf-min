@@ -1132,6 +1132,10 @@ body::after {
 .solo-input .lbl { display: block; font-size: 10px; font-weight: 800; color: #6E739B; margin-bottom: 3px; }
 .screen[data-screen="play"] .mid .artwrap { max-height: 30vh; }
 
+/* مساحة محفوظة للصورة قبل ما تتحمّل (منع قفز الكارت) */
+.artwrap { aspect-ratio: 3 / 2; background: #EFE9F7; }
+.artwrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
 </style>
 </head>
 <body>
