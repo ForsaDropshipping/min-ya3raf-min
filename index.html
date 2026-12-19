@@ -300,6 +300,7 @@ h1 { font-size: 30px; line-height: 1.3; margin: 0 0 6px; font-weight: 800; lette
 .msgrow.mine { justify-content: flex-start; }
 .msgrow:not(.mine) { justify-content: flex-end; }
 .msg { display: flex; align-items: flex-end; gap: 7px; max-width: 88%; flex: 0 0 auto; }
+.msgrow:not(.mine) .msg { flex-direction: row-reverse; }
 .bub {
   background: #fff; border: 1.5px solid var(--line); border-radius: 16px 16px 16px 5px;
   padding: 8px 11px 5px; display: flex; flex-direction: column; gap: 3px;
