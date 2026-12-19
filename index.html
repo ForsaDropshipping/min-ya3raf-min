@@ -2916,7 +2916,7 @@ window.STICKERS = [
   var ROUNDS = clampInt(params.get("rounds"), 1, 30, 10);
   var LIMIT_MS = clampInt(params.get("limit"), 10, 180, 60) * 1000;
   var REVEAL_MS = clampInt(params.get("reveal"), 2, 40, 4) * 1000;
-  var RATE_MS = clampInt(params.get("rate"), 5, 60, 22) * 1000;
+  var RATE_MS = clampInt(params.get("rate"), 5, 60, 15) * 1000;
   var MAX_VOICE_MS = 30000;
 
   /* الألعاب المتاحة: كل واحدة بعدد أسئلة ووقت مختلف */
@@ -3909,7 +3909,8 @@ window.STICKERS = [
               ["بعيد", "شبه", "معقول", "قريب", "بالظبط"][n - 1] + '</small></button>';
           }).join("") + '</div></div>'
         : '<div class="card center waitbox"><span class="dots big"><i></i><i></i><i></i></span>' +
-          '<p class="hint">' + esc(nameOf(t)) + ' بيقيّم إجابتك…</p><p class="tiny" data-t="ratel"></p></div>') +
+          '<p class="hint">' + esc(nameOf(t)) + ' بيقيّم إجابتك…</p><p class="tiny" data-t="ratel"></p>' +
+          '<button class="btn btn-ghost small" data-t="skiprate">كمّل من غير تقييم</button></div>') +
       '</div>' + chatBar() + '</div>';
   }
 
@@ -4441,8 +4442,18 @@ window.STICKERS = [
     var p = phase();
     if (p === "rate") {
       var r = roundNo(), qq = q();
-      if (qq && qq.type === "personal" && (S.solo || S.role === other(guesserOf(r))) && !ratingsOf(r)) {
+      /* لو التقييم ما جاش، أي جهاز بيكمّل الشوط — مش بس اللي بيقيّم */
+      if (qq && qq.type === "personal" && !ratingsOf(r)) {
         if (Date.now() - S.rateAt >= RATE_MS) set("ratings/" + r, { by: other(guesserOf(r)), mark: 0, at: Date.now(), skipped: true });
+      }
+    }
+    /* لو التقييم اللي بعتّه ضاع، بنبعته تاني كام مرة */
+    if (S.myRate && !S.solo) {
+      var mr = S.myRate, nowR = ratingsOf(mr.r);
+      if (nowR && nowR.mark === mr.mark) { S.myRate = null; }
+      else if (Date.now() - mr.at > 2500 && mr.tries < 4) {
+        mr.tries++; mr.at = Date.now();
+        set("ratings/" + mr.r, { by: other(guesserOf(mr.r)), mark: mr.mark, at: Date.now() });
       }
     }
     if (p === "reveal") {
@@ -4713,11 +4724,18 @@ window.STICKERS = [
       var m = (S.doc.msgs || {})[el.getAttribute("data-id")];
       if (m) playVoice(m);
     }
+    else if (t === "skiprate") {
+      var rr0 = roundNo();
+      set("ratings/" + rr0, { by: other(guesserOf(rr0)), mark: 0, at: Date.now(), skipped: true });
+      S.renderKey = null; render();
+    }
     else if (t === "rate") {
       var r = roundNo();
       if ((S.solo || S.role === other(guesserOf(r))) && !ratingsOf(r)) {
         if (navigator.vibrate) navigator.vibrate(10);
-        set("ratings/" + r, { by: other(guesserOf(r)), mark: parseInt(el.getAttribute("data-n"), 10), at: Date.now() });
+        var mk = parseInt(el.getAttribute("data-n"), 10);
+        set("ratings/" + r, { by: other(guesserOf(r)), mark: mk, at: Date.now() });
+        S.myRate = { r: r, mark: mk, tries: 0, at: Date.now() };
       }
     } else if (t === "copy") {
       var link = roomLink(S.code);
