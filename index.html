@@ -1708,6 +1708,35 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen[data-screen="play"] .solo-two { flex: 1 1 auto; justify-content: center; }
 .screen[data-screen="play"] .ansfield { flex: 1 1 auto; max-height: 92px; }
 
+/* نفس شكل الشريط على العرضين + الكارت ياخد الفراغ الباقي فوق الزرار */
+.qband { min-height: 84px; }
+.qband-name { font-size: 18px; }
+.qband-art { height: 56px; }
+.q-card.mini .qband { min-height: 84px; }
+.q-card.mini .qband-name { font-size: 18px; }
+.q-card.mini .qband-art { height: 56px; }
+.screen[data-screen="play"] .q-card { flex: 1 1 auto !important; }
+.screen[data-screen="play"] .mid { justify-content: flex-start; }
+@media (max-height: 700px) {
+  .screen[data-screen="play"]:has(.dock.solo) .qband { min-height: 84px; padding: 8px 14px; }
+  .screen[data-screen="play"]:has(.dock.solo) .qband-name { font-size: 18px; }
+  .screen[data-screen="play"]:has(.dock.solo) .qband-art { height: 56px; }
+}
+
+/* الكارت بطوله الطبيعي، والفراغ الباقي يروح للخانات نفسها */
+.screen[data-screen="play"] .q-card { flex: 0 1 auto !important; }
+.screen[data-screen="play"] .solo-two { flex: 1 1 auto !important; justify-content: center; }
+.screen[data-screen="play"] .ansfield { flex: 1 1 auto; max-height: 104px; }
+
+/* القواعد دي للنوع النصي بس، عشان أنواع الاختيارات ما تتأثرش */
+.screen[data-screen="play"]:not(:has(.solo-two)) .q-card { flex: 0 0 auto !important; }
+
+/* أنواع الاختيارات: الكارت على قد المحتوى، مش ممدود ولا مقصوص */
+.screen[data-screen="play"]:not(:has(.solo-two)) .q-card {
+  flex: none !important; height: auto !important; max-height: none !important; min-height: 92px;
+  justify-content: center;
+}
+
 </style>
 </head>
 <body>
@@ -2327,12 +2356,41 @@ window.STICKERS = [
 
   /* ---------- شريط فئة السؤال: ستيكر مرسوم بدل الصور ---------- */
   var BAND = {
-    riddles:  '<path d="M0 60h140" stroke="#141225" stroke-width="2.4"/><circle cx="44" cy="34" r="16" fill="#FFF9EC" stroke="#141225" stroke-width="2.6"/><path d="M36 30q4-6 8 0t8 0" stroke="#E8960C" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M36 40h16" stroke="#141225" stroke-width="2.2" stroke-linecap="round"/>',
-    iq:       '<path d="M46 20a14 14 0 0 1 8 25v7h-16v-7a14 14 0 0 1 8-25z" fill="#FFE9B8" stroke="#141225" stroke-width="2.6"/><path d="M38 56h16" stroke="#141225" stroke-width="2.4" stroke-linecap="round"/><path d="M54 26l6-6M40 22l-4-6" stroke="#141225" stroke-width="2.2" stroke-linecap="round"/>',
-    trivia:   '<circle cx="52" cy="38" r="18" fill="#D8F8EC" stroke="#141225" stroke-width="2.6"/><path d="M52 26v24M40 38h24" stroke="#17C3A2" stroke-width="2.6" stroke-linecap="round"/>',
-    general:  '<circle cx="52" cy="38" r="19" fill="#DDF1FF" stroke="#141225" stroke-width="2.6"/><path d="M33 38h38M52 19c8 8 8 30 0 38M52 19c-8 8-8 30 0 38" stroke="#1E8FD1" stroke-width="2.2" fill="none"/>',
-    arts:     '<rect x="30" y="22" width="44" height="32" rx="6" fill="#FFE3F2" stroke="#141225" stroke-width="2.6"/><path d="M30 46l12-10 8 7 8-6 16 9" fill="none" stroke="#E0459B" stroke-width="2.4"/><circle cx="62" cy="30" r="3.4" fill="#E0459B"/>',
-    personal: '<circle cx="46" cy="32" r="11" fill="#FFD9CB" stroke="#141225" stroke-width="2.6"/><path d="M26 58c3-11 10-15 20-15s17 4 20 15" fill="#FFD9CB" stroke="#141225" stroke-width="2.6" stroke-linecap="round"/><path d="M74 24l4 4 8-8" stroke="#12A06A" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    riddles: '<g stroke="#141225" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' +
+      '<path d="M14 10h44a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H30l-10 9v-9h-6a8 8 0 0 1-8-8V18a8 8 0 0 1 8-8z" fill="#FFF6E0"/>' +
+      '<path d="M31 20c0-4 3-6 6-6s6 2 6 6c0 5-6 5-6 9" fill="none" stroke-width="3"/>' +
+      '<circle cx="37" cy="36" r="2" fill="#141225" stroke="none"/>' +
+      '<path d="M74 24a9 9 0 1 1 4 8v4h-4z" fill="#FFD98A"/><path d="M76 40v6" stroke-width="3"/>' +
+      '</g>',
+    iq: '<g stroke="#141225" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' +
+      '<path d="M40 14a16 16 0 0 1 16 16c0 7-4 10-6 14H46c-2-4-6-7-6-14A16 16 0 0 1 40 14z" fill="#FFE9A8"/>' +
+      '<path d="M47 44v6h8v-6" fill="#FFF6E0"/><path d="M48 52h6" stroke-width="3"/>' +
+      '<path d="M22 30h-8M96 30h-8M32 12l-5-6M72 12l5-6" stroke-width="2.4"/>' +
+      '<path d="M26 46l-6 4M78 46l6 4" stroke-width="2.4"/>' +
+      '</g>',
+    trivia: '<g stroke="#141225" stroke-width="2.6" fill="none">' +
+      '<ellipse cx="56" cy="34" rx="30" ry="12" fill="#D8F8EC"/>' +
+      '<ellipse cx="56" cy="34" rx="30" ry="12" transform="rotate(60 56 34)" fill="none"/>' +
+      '<ellipse cx="56" cy="34" rx="30" ry="12" transform="rotate(-60 56 34)" fill="none"/>' +
+      '<circle cx="56" cy="34" r="6" fill="#17C3A2"/>' +
+      '</g>',
+    general: '<g stroke="#141225" stroke-width="2.6">' +
+      '<circle cx="56" cy="34" r="24" fill="#DDF1FF"/>' +
+      '<path d="M56 10c9 9 9 39 0 48M56 10c-9 9-9 39 0 48M32 34h48" fill="none" stroke-width="2.2"/>' +
+      '<path d="M40 22c6 3 10 1 12 5s-4 6-2 10 8 2 8 8" fill="none" stroke="#1E8FD1" stroke-width="2.4"/>' +
+      '</g>',
+    arts: '<g stroke="#141225" stroke-width="2.6" stroke-linejoin="round">' +
+      '<rect x="24" y="22" width="58" height="34" rx="6" fill="#FFE3F2"/>' +
+      '<path d="M24 32h58" stroke-width="2.4"/>' +
+      '<path d="M30 22l6-10 10 4-6 10zM50 22l6-10 10 4-6 10zM70 22l6-10 8 3-6 10z" fill="#E0459B"/>' +
+      '<path d="M36 42h34" stroke-width="2.4"/>' +
+      '</g>',
+    personal: '<g stroke="#141225" stroke-width="2.6" stroke-linejoin="round">' +
+      '<circle cx="46" cy="26" r="12" fill="#FFD9CB"/>' +
+      '<path d="M26 56c3-12 10-16 20-16s17 4 20 16z" fill="#FFD9CB"/>' +
+      '<path d="M76 14h22a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-6l-8 7v-7h-8a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z" fill="#FFFFFF"/>' +
+      '<path d="M84 22c0-3 2-4 4-4s4 1 4 4c0 3-4 3-4 5" fill="none" stroke-width="2.6"/><circle cx="88" cy="31" r="1.6" fill="#141225" stroke="none"/>' +
+      '</g>'
   };
   function esc2(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function band(cat) {
