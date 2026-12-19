@@ -1737,6 +1737,34 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   justify-content: center;
 }
 
+/* ===== شبكة اختيارات واحدة بأحرف، وحدود بلون اللاعب ===== */
+.pgroup { display: flex; flex-direction: column; gap: 6px; }
+.pghead { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+.pgroup.pA .pghead b { color: var(--a, #FFB020); }
+.pgroup.pB .pghead b { color: var(--b, #17C3A2); }
+.pghead .av { width: 24px !important; height: 24px !important; border-width: 2px !important; }
+.optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.optgrid.two { grid-template-columns: 1fr 1fr; }
+.optbtn { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 6px 10px;
+  background: #FFFFFF; border: 2.5px solid var(--line); border-radius: 16px; box-shadow: none;
+  font: inherit; font-size: 15px; font-weight: 700; color: #141225; text-align: start; cursor: pointer; }
+.optl { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center;
+  background: var(--paper, #F7F4EF); border: 2px solid var(--line); font-size: 13px; font-weight: 900; }
+.optt { flex: 1 1 auto; min-width: 0; }
+.optbtn.pA.on { background: var(--a, #FFB020); border-color: #141225; }
+.optbtn.pB.on { background: var(--b, #17C3A2); border-color: #141225; }
+.optbtn.on .optl { background: #FFFFFF; border-color: #141225; }
+.optgrid.two .optbtn { min-height: 56px; font-size: 16px; }
+@media (max-height: 700px) {
+  .optbtn { min-height: 46px; font-size: 14px; }
+  .optl { width: 22px; height: 22px; font-size: 12px; }
+}
+
+/* أحرف الاختيارات على خلفية فاتحة، والمجموعات بتتوزع على الشاشة */
+.optl { background: #F4F0E6 !important; color: #141225 !important; }
+.optbtn.on .optl { background: #FFFFFF !important; }
+.screen[data-screen="play"]:not(:has(.solo-two)) .mid { justify-content: space-between; }
+
 </style>
 </head>
 <body>
@@ -3721,6 +3749,13 @@ window.STICKERS = [
     });
   }
 
+  function qCardBand(qq) {
+    var c = catOf(qq);
+    return '<div class="card q-card" style="--c1:' + c.color + '">' +
+      '<div class="qbandwrap">' + ART.band(qq.cat) + '</div>' +
+      '<h2 class="q">' + esc(qq.q) + '</h2></div>';
+  }
+
   function artCard(qq, small) {
     if (qq.type === "who" || qq.type === "number" || qq.type === "mcq") return whoCard(qq, small);
     var c = catOf(qq);
@@ -3819,16 +3854,22 @@ window.STICKERS = [
         '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين بعتوا" : "") + '</div>' + chatBar() + '</div>';
     }
     if (qq.type === "mcq") {
+      var LET = ["أ", "ب", "ج", "د"];
       function mpick(role) {
         var cur = a[role];
+        var two = (qq.o || []).length === 2;
         var opts = (qq.o || []).map(function (txt, i) {
           var on = cur && String(cur.pick) === String(i);
-          return '<button class="mcqbtn' + (on ? " on" : "") + '" data-t="solomcq" data-role="' + role + '" data-i="' + i + '">' + esc(txt) + '</button>';
+          return '<button class="optbtn p' + role + (on ? " on" : "") + '" data-t="solomcq" data-role="' + role + '" data-i="' + i + '">' +
+            '<span class="optl">' + (two ? (i === 0 ? "✓" : "✕") : LET[i]) + '</span>' +
+            '<span class="optt">' + esc(txt) + '</span></button>';
         }).join("");
-        return '<div class="solo-input"><label class="lbl">' + esc(nameOf(role)) + '</label><div class="mcqopts">' + opts + '</div></div>';
+        return '<div class="pgroup p' + role + '">' +
+          '<div class="pghead">' + ART.avatar(players()[role] || {}, role, 24) + '<b>' + esc(nameOf(role)) + '</b></div>' +
+          '<div class="optgrid' + (two ? " two" : "") + '">' + opts + '</div></div>';
       }
       return '<div class="screen" data-screen="play">' + head +
-        '<div class="mid">' + whoCard(qq) + mpick("A") + mpick("B") + '</div>' +
+        '<div class="mid">' + qCardBand(qq) + mpick("A") + mpick("B") + '</div>' +
         '<button class="btn btn-primary big" data-t="solomcqsubmit">' + icon("send", 22) + ' ابعت الاختيارين</button>' +
         '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين اختاروا" : "") + '</div>' + chatBar() + '</div>';
     }
@@ -3842,7 +3883,7 @@ window.STICKERS = [
         return '<div class="solo-input"><label class="lbl">' + esc(nameOf(role)) + '</label><div class="whorow">' + opts + '</div></div>';
       }
       return '<div class="screen" data-screen="play">' + head +
-        '<div class="mid">' + whoCard(qq) + pick("A") + pick("B") + '</div>' +
+        '<div class="mid">' + qCardBand(qq) + pick("A") + pick("B") + '</div>' +
         '<button class="btn btn-primary big" data-t="solowhosubmit">' + icon("send", 22) + ' ابعت</button>' +
         '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين اختاروا" : "") + '</div>' + chatBar() + '</div>';
     }
