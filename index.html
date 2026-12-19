@@ -1771,6 +1771,34 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .docknote, .sheetlist .ts, .nextline b, .statusline b { font-size: 12px !important; }
 .screen[data-screen="reveal"] .nextline, .screen[data-screen="play"] .statusline { font-size: 12px !important; }
 
+/* ===== الهيدر وحبة التايمر ===== */
+.timerline { display: flex !important; align-items: center; gap: 10px; height: 44px; padding: 0 14px;
+  background: #FFFFFF; border: 2.5px solid var(--line); border-radius: 999px; box-sizing: border-box;
+  box-shadow: 0 3px 0 rgba(20,18,37,.08); }
+.timerline .secs { flex: 0 0 auto; min-width: 36px; text-align: center; font-size: 18px !important; font-weight: 900;
+  color: #141225; line-height: 1; }
+.timerline .secs.low { color: #8C1D18; }
+.timerline .timerbar { flex: 1 1 auto; height: 6px !important; border-radius: 999px; background: #EDE9E0; overflow: hidden; }
+.timerline .timerbar i { display: block; height: 100%; background: var(--a, #FFB020); border-radius: 999px; }
+.timerline .timerbar i.low { background: #E2653C; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pchip { background: #FFFFFF !important; border: 2.5px solid var(--line) !important; border-radius: 999px !important;
+  padding: 3px 8px 3px 4px !important; box-shadow: 0 3px 0 rgba(20,18,37,.08) !important; }
+.pchip .pval { font-size: 18px !important; font-weight: 900; }
+.pchip[data-p="A"] { border-color: var(--a, #FFB020) !important; }
+.pchip[data-p="B"] { border-color: var(--b, #17C3A2) !important; }
+.roundpill { background: #FFFFFF !important; border: 2.5px solid var(--line) !important; border-radius: 999px !important;
+  box-shadow: 0 3px 0 rgba(20,18,37,.08) !important; font-size: 13px !important; }
+.roundpill b { font-size: 15px !important; }
+.navbtn { border-radius: 999px !important; }
+
+/* الرقم جوه الحبة، مش شارة سودة على الآخر */
+.timerline .secs { background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  color: #141225 !important; width: auto !important; height: auto !important; box-shadow: none !important;
+  padding: 0 !important; display: inline-block !important; }
+.timerline .secs.low { color: #8C1D18 !important; }
+
 </style>
 </head>
 <body>
