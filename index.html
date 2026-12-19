@@ -2680,7 +2680,7 @@ window.STICKERS = [
 
   function clampInt(v, lo, hi, d) { var n = parseInt(v, 10); return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; }
 
-  var ROUNDS = clampInt(params.get("rounds"), 1, 30, 12);
+  var ROUNDS = clampInt(params.get("rounds"), 1, 30, 10);
   var LIMIT_MS = clampInt(params.get("limit"), 10, 180, 60) * 1000;
   var REVEAL_MS = clampInt(params.get("reveal"), 2, 40, 4) * 1000;
   var RATE_MS = clampInt(params.get("rate"), 5, 60, 22) * 1000;
@@ -2688,13 +2688,13 @@ window.STICKERS = [
 
   /* الألعاب المتاحة: كل واحدة بعدد أسئلة ووقت مختلف */
   var GAMES = {
-    quick:    { name: "جولة سريعة",    desc: "٦ أسئلة · ٣٠ ثانية للسؤال",  rounds: 6,  limitMs: 30000, dot: "#FF9F1C" },
-    full:     { name: "اللعبة الكاملة", desc: "١٢ سؤال · ٦٠ ثانية للسؤال", rounds: 12, limitMs: 60000, dot: "#5E4BE0" },
-    marathon: { name: "ماراثون",        desc: "١٨ سؤال · ٤٥ ثانية للسؤال", rounds: 18, limitMs: 45000, dot: "#1FA97C" },
-    who:      { name: "مين فينا؟",       desc: "١٢ جملة · تختاروا نفس الإجابة وتكسبوا", rounds: 12, limitMs: 25000, dot: "#FF7AC6", kind: "who" },
-    mcq:      { name: "اختار من أربعة",  desc: "١٢ سؤال · أربع اختيارات وواحد صح", rounds: 12, limitMs: 45000, dot: "#FF9F1C", kind: "mcq" },
-    tf:       { name: "صح ولا غلط",      desc: "١٢ جملة · صح ولا غلط بسرعة", rounds: 12, limitMs: 20000, dot: "#FF6FB5", kind: "mcq" },
-    num:      { name: "الأقرب يكسب",     desc: "١٢ رقم · خمّن وقرب", rounds: 12, limitMs: 30000, dot: "#4CD7A5", kind: "number" },
+    quick:    { name: "جولة سريعة",    desc: "١٠ أسئلة · ٣٠ ثانية للسؤال", rounds: 10, limitMs: 30000, dot: "#FF9F1C" },
+    full:     { name: "اللعبة الكاملة", desc: "١٠ أسئلة · ٦٠ ثانية للسؤال", rounds: 10, limitMs: 60000, dot: "#5E4BE0" },
+    marathon: { name: "ماراثون",        desc: "١٠ أسئلة · ٤٥ ثانية للسؤال", rounds: 10, limitMs: 45000, dot: "#1FA97C" },
+    who:      { name: "مين فينا؟",       desc: "١٠ جمل · تختاروا نفس الإجابة وتكسبوا", rounds: 10, limitMs: 25000, dot: "#FF7AC6", kind: "who" },
+    mcq:      { name: "اختار من أربعة",  desc: "١٠ أسئلة · أربع اختيارات وواحد صح", rounds: 10, limitMs: 45000, dot: "#FF9F1C", kind: "mcq" },
+    tf:       { name: "صح ولا غلط",      desc: "١٠ جمل · صح ولا غلط بسرعة", rounds: 10, limitMs: 20000, dot: "#FF6FB5", kind: "mcq" },
+    num:      { name: "الأقرب يكسب",     desc: "١٠ أرقام · خمّن وقرب", rounds: 10, limitMs: 30000, dot: "#4CD7A5", kind: "number" },
   };
 
   /* الشاشة بتعرض ألعاب، مش مدد. الطول اختيار جوه إعداد اللعبة نفسها */
@@ -3481,18 +3481,13 @@ window.STICKERS = [
         '<span class="cico">' + icon(c, 38) + '</span>' +
         '<b>' + esc(CATS[c].name) + '</b></button>';
     }).join("");
-    var rounds = [6, 12, 18].map(function (n) {
-      var L = LENGTHS[n], on = (m.rounds || g.rounds) === n;
-      return '<button class="lenpill' + (on ? " on" : "") + '" data-t="pickround" data-n="' + n + '">' + L[0] + ' · ' + n + '</button>';
-    }).join("");
-    var n0 = m.rounds || g.rounds;
+    var n0 = 10;
     return '<div class="screen" data-screen="cats">' + navRow() +
       '<h1 class="screentitle">' + (isWho ? 'مين فينا؟' : 'اختار الفئة') + '</h1>' +
       '<div class="mid">' +
       (isWho ? '<div class="card center"><p class="hint">مش محتاجة فئات: الاتنين بيختاروا واحد منكم في كل جملة.</p></div>' :
         isSingle ? '<div class="card center singleinfo"><div class="sic">' + icon(kind === "number" ? "number" : kind === "tf" ? "kawd" : "iq", 46) + '</div><b>' + esc(gameOf().name) + '</b><p class="hint">' + esc(gameOf().desc) + '</p></div>' :
         '<div class="catgrid">' + tiles + '</div>') +
-      '<div class="lenrow">' + rounds + '</div>' +
       '</div>' +
       '<button class="btn btn-primary big lever" data-t="startgame">' + icon("play", 22) + ' ابدأ ' + n0 + ' ' + ((GAMES[(meta() || {}).game] || {}).kind === "who" ? "جملة" : "سؤال") + '</button>' +
       '</div>';
