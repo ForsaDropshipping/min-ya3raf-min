@@ -1444,6 +1444,14 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 /* شيل الشريط الفاضي بين الصورة والسؤال */
 .artwrap .ph { display: block; line-height: 0; }
 .artwrap img.q-photo { display: block; width: 100%; height: auto; }
+/* كشف الاختيار من أربعة: الاختيارات تملأ الشاشة مفيش فراغ في النص */
+.mcqmid { justify-content: flex-start; gap: 8px; }
+.mcqmid .mcqreveal { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.mcqmid .mcqreveal .mrev { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; }
+.mcqmid .verdict { flex: 0 0 auto; }
+/* اختيار من أربعة في وضع التجربة */
+.mcqopts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mcqopts .mcqbtn { min-height: 40px; font-size: 13px; }
 
 </style>
 </head>
@@ -3397,6 +3405,20 @@ window.STICKERS = [
         '<button class="btn btn-primary big" data-t="solonumsubmit">' + icon("send", 22) + ' ابعت</button>' +
         '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين بعتوا" : "") + '</div>' + chatBar() + '</div>';
     }
+    if (qq.type === "mcq") {
+      function mpick(role) {
+        var cur = a[role];
+        var opts = (qq.o || []).map(function (txt, i) {
+          var on = cur && String(cur.pick) === String(i);
+          return '<button class="mcqbtn' + (on ? " on" : "") + '" data-t="solomcq" data-role="' + role + '" data-i="' + i + '">' + esc(txt) + '</button>';
+        }).join("");
+        return '<div class="solo-input"><label class="lbl">' + esc(nameOf(role)) + '</label><div class="mcqopts">' + opts + '</div></div>';
+      }
+      return '<div class="screen" data-screen="play">' + head +
+        '<div class="mid">' + whoCard(qq) + mpick("A") + mpick("B") + '</div>' +
+        '<button class="btn btn-primary big" data-t="solomcqsubmit">' + icon("send", 22) + ' ابعت الاختيارين</button>' +
+        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين اختاروا" : "") + '</div>' + chatBar() + '</div>';
+    }
     if (qq.type === "who") {
       function pick(role) {
         var opts = ["A", "B"].map(function (who2) {
@@ -3558,12 +3580,12 @@ window.STICKERS = [
         }).join("") + '</div>' +
         '<div class="verdict"><div class="vline">' + esc(v) + '</div></div>' +
         '</div>' +
-        '<button class="btn btn-primary nextbtn" data-t="nextround">التالي</button>' +
         '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b></div>' + chatBar() + '</div>';
     }
 
     if (qq.type === "number") {
-      var sec = secretAt(r), na = a.A && a.A.num, nb = a.B && a.B.num;
+      var sec = secretAt(r); if (sec == null && qq.a != null) sec = qq.a;
+      var na = a.A && a.A.num, nb = a.B && a.B.num;
       var da = na != null && sec != null ? Math.abs(na - sec) : null, db = nb != null && sec != null ? Math.abs(nb - sec) : null;
       var who2 = (da == null || db == null) ? null : da === db ? "tie" : da < db ? "A" : "B";
       var vline = who2 === "tie" ? "قريبين زي بعض! +2 لكل واحد" : who2 === "A" ? nameOf("A") + " كان أقرب" : who2 === "B" ? nameOf("B") + " كان أقرب" : "محدش جاوب";
@@ -4119,6 +4141,12 @@ window.STICKERS = [
         S.submitted = true; S._picking = false; S.renderKey = null; render();
       }, 380);
     }
+    else if (t === "solomcq") {
+      var rr3 = el.getAttribute("data-role"), ii = el.getAttribute("data-i");
+      set("answers/" + roundNo() + "/" + rr3, { pick: ii, at: Date.now() });
+      render();
+    }
+    else if (t === "solomcqsubmit") { render(); }
     else if (t === "solowho") {
       var rr2 = el.getAttribute("data-role"), pp = el.getAttribute("data-pick");
       var cur2 = answersOf(roundNo())[rr2] || {};
