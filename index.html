@@ -1327,10 +1327,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   border-radius: 50%; background: #12A06A; color: #fff; font-size: 12px; display: grid; place-items: center; border: 2px solid #fff;
 }
 .mcqreveal { display: flex; flex-direction: column; gap: 5px; }
-.mrev { display: flex; align-items: center; gap: 6px; padding: 6px 9px; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-size: 12.5px; }
-.mrev.right { background: #D8F7E6; border-color: #12A06A; }
-.mrev .oktag { font-size: 9.5px; font-weight: 900; color: #0B7A4F; background: #fff; border-radius: 6px; padding: 1px 5px; }
-.mrev .whotag { font-size: 9.5px; font-weight: 800; color: #5A5F86; margin-inline-start: auto; }
+.mrev { display: flex; align-items: center; gap: 8px; padding: 14px 14px; border: 2px solid #DAD7EA; border-radius: 16px;
+  background: #F3F2FA; color: #6E6A93; font-size: 15px; font-weight: 700; flex: 0 0 auto; }
+.mrev b { font-weight: 800; }
+.mrev.right { background: #CFF5DF; border-color: #0E9C64; color: #0B4F33; }
+.mrev .oktag { font-size: 11px; font-weight: 900; color: #0B7A4F; background: #fff; border-radius: 999px; padding: 2px 8px; }
+.mrev .whotag { font-size: 11px; font-weight: 800; color: #4B4870; background: rgba(255,255,255,.75); border-radius: 999px; padding: 2px 8px; }
 .screen[data-screen="play"] .mcqbtn { min-height: 46px; }
 .screen[data-screen="play"] .mcqbtn b { font-size: 12.5px; }
 
@@ -1340,10 +1342,10 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen[data-screen="play"] .qhero > .who-card .q { margin: 0 !important; font-size: 17px; }
 
 /* شاشة كشف الاختيارات تملا الشاشة */
-.screen[data-screen="reveal"] .mid.mcqmid { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; justify-content: flex-start; }
-.screen[data-screen="reveal"] .mcqmid .rq { font-size: 15px; line-height: 1.35; margin: 0; }
-.screen[data-screen="reveal"] .mcqreveal { flex: 1 1 auto; min-height: 0; justify-content: flex-start; }
-.screen[data-screen="reveal"] .mcqmid .verdict { margin-top: auto; }
+.screen[data-screen="reveal"] .mid.mcqmid { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+.screen[data-screen="reveal"] .mcqmid .rq { font-size: 17px; line-height: 1.35; margin: 0; padding: 12px 14px; }
+.screen[data-screen="reveal"] .mcqreveal { flex: 0 0 auto; min-height: 0; justify-content: flex-start; gap: 10px; }
+.screen[data-screen="reveal"] .mcqmid .verdict { margin-top: 4px; }
 .screen[data-screen="reveal"] .mcqmid .mrev { padding: 7px 10px; }
 
 /* سؤال من غير صورة: الكارت على قد النص والباقي للشات */
@@ -1451,9 +1453,9 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .artwrap .ph { display: block; line-height: 0; }
 .artwrap img.q-photo { display: block; width: 100%; height: auto; }
 /* كشف الاختيار من أربعة: الاختيارات تملأ الشاشة مفيش فراغ في النص */
-.mcqmid { justify-content: flex-start; gap: 8px; }
-.mcqmid .mcqreveal { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
-.mcqmid .mcqreveal .mrev { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; }
+.mcqmid { justify-content: center; gap: 8px; }
+.mcqmid .mcqreveal { flex: 0 0 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; justify-content: flex-start; }
+.mcqmid .mcqreveal .mrev { flex: 0 0 auto; }
 .mcqmid .verdict { flex: 0 0 auto; }
 /* اختيار من أربعة في وضع التجربة */
 .mcqopts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -1467,7 +1469,8 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   box-shadow: 0 8px 0 var(--line), 0 18px 34px rgba(20,20,43,.12);
   padding: 16px 12px 14px; margin: 4px 0 10px;
 }
-.screen.result .winhero { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.screen.result .winhero { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 16px 12px 16px; gap: 8px; }
+.screen.result .winhero .scorebits { margin-top: 6px; padding-bottom: 0; }
 .screen.result .tieSplit { width: 100%; }
 .rtitle { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 900; color: #6A5ACD; letter-spacing: .2px; }
 .screen.result .winhero.tie { background: transparent; border: 0; box-shadow: none; padding: 0; }
@@ -4315,7 +4318,7 @@ window.STICKERS = [
 
   function pchips(pairs) {
     var out = pairs.filter(function (x) { return x[1] > 0; }).map(function (x) {
-      return '<span class="pchip ' + (x[0] === "A" ? "a" : "b") + '">' + esc(nameOf(x[0])) + ' <b dir="ltr">+' + x[1] + '</b></span>';
+      return '<span class="pchip ' + (x[0] === "A" ? "a" : "b") + '">' + esc(nameOf(x[0])) + ' <b>+' + ar(x[1]) + '</b></span>';
     }).join("");
     return out ? '<div class="ptchips">' + out + '</div>' : "";
   }
