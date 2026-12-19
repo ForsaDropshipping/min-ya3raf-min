@@ -3394,7 +3394,12 @@ window.STICKERS = [
   function navRow() {
     var ph0 = S.panel || phase();
     var inRoom = !!(S.role && (S.code || S.solo));
-    if (!inRoom || ph0 === "home" || ph0 === "join") return '<div class="navrow"><span class="navsp"></span></div>';
+    if (ph0 === "join") {
+      return '<div class="navrow">' +
+        '<button class="navbtn" data-t="navback">' + icon("back", 16) + '<span>رجوع</span></button>' +
+        '<span class="navsp"></span></div>';
+    }
+    if (!inRoom || ph0 === "home") return '<div class="navrow"><span class="navsp"></span></div>';
     var running = !!(meta() && meta().roundStartedAt) && (ph0 === "play" || ph0 === "rate" || ph0 === "reveal" || ph0 === "result");
     if (running) {
       return '<div class="navrow"><span class="navsp"></span>' + connPill() +
@@ -3506,7 +3511,7 @@ window.STICKERS = [
       '</div>';
   }
   function screenJoin() {
-    return '<div class="screen" data-screen="join">' +
+    return '<div class="screen" data-screen="join">' + navRow() +
       '<div class="hero"><div class="logo">' + ART.logo() + '</div><h1>مين يعرف مين</h1>' +
       '<p class="sub">صاحبك فتح غرفة <b class="mono">' + esc(urlRoom) + '</b> ومستنيك.</p></div>' +
       '<div class="mid center"><div class="card">' +
@@ -3519,7 +3524,7 @@ window.STICKERS = [
   function screenLobby() {
     var m = meta();
     if (S.role === "B" && !m) {
-      return '<div class="screen" data-screen="lobby"><div class="hero"><div class="logo pulse">' + ART.logo() + '</div>' +
+      return '<div class="screen" data-screen="lobby">' + navRow() + '<div class="hero"><div class="logo pulse">' + ART.logo() + '</div>' +
         '<h1>بندخل الغرفة…</h1><p class="sub">لو وقفت هنا، اتأكد إن الكود صح وإن صاحبك لسه فاتح الغرفة: <b class="mono">' + esc(S.code) + '</b></p></div></div>';
     }
     var link = roomLink(S.code);
@@ -4055,7 +4060,7 @@ window.STICKERS = [
     }
     if (p === "pickwait") { leaveRoom(); return; }
     if (p === "lobby") { leaveRoom(); return; }
-    if (p === "join") { S.error = null; try { history.replaceState({}, "", location.pathname); } catch (e) {} S.renderKey = null; render(); return; }
+    if (p === "join") { S.error = null; urlRoom = ""; try { history.replaceState({}, "", location.pathname); } catch (e) {} S.renderKey = null; render(); return; }
   }
 
   function confirmExitBox() {
