@@ -459,6 +459,305 @@ input, textarea { font-size: 16px; }
 .gamecard .gdot { grid-row: 1 / span 3; align-self: start; margin-top: 6px; }
 .gamecard .gdesc { font-size: 11.5px; line-height: 1.55; color: var(--muted); }
 
+/* ==========================================================================
+   v9 — هيكل الشاشات: كل شاشة ليها شكلها، ومفيش سكرول جوه اللعبة
+   ========================================================================== */
+
+/* أساس: كل حاجة بتتقاس على الشاشة نفسها */
+.screen {
+  height: 100dvh; min-height: 0; overflow: hidden;
+  padding: calc(8px + env(safe-area-inset-top)) clamp(10px, 3.5vw, 18px) calc(8px + env(safe-area-inset-bottom));
+  gap: clamp(6px, 1.4vh, 12px);
+}
+.screen > .mid { overflow: hidden; min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: clamp(6px, 1.2vh, 12px); justify-content: center; }
+.screentitle {
+  font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif;
+  font-size: clamp(19px, 5.4vw, 26px); margin: 2px 0 0; text-align: center; font-weight: 800;
+}
+
+/* ---------- الهوم ---------- */
+.brand { display: flex; align-items: center; gap: 8px; justify-content: center; flex: 0 0 auto; }
+.brand svg { width: clamp(26px, 7vw, 34px); height: auto; }
+.brand span { font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-size: clamp(15px, 4.2vw, 19px); font-weight: 800; color: #CFCBFF; }
+
+.duel { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: clamp(6px, 2vw, 14px); }
+.duelP { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.duelP .av { width: clamp(64px, 22vw, 96px) !important; height: clamp(64px, 22vw, 96px) !important; }
+.duelP.a .av { box-shadow: 0 0 0 4px var(--a), 5px 5px 0 #07071A; animation: bob 2.4s ease-in-out infinite; }
+.duelP.b .av { box-shadow: 0 0 0 4px var(--b), 5px 5px 0 #07071A; animation: bob 2.4s ease-in-out .4s infinite; }
+.namein {
+  width: 100%; max-width: 118px; text-align: center; background: transparent; border: 0;
+  border-bottom: 2.5px dashed #3A3A78; color: var(--ink); font: inherit; font-weight: 800;
+  font-size: clamp(12px, 3.4vw, 15px); padding: 3px 2px; outline: none;
+}
+.namein.static { border-bottom-color: transparent; }
+.duelP.a .namein { color: var(--a); }
+.duelP.b .namein.static { color: var(--b); }
+.vs { display: grid; place-items: center; transform: rotate(-6deg); filter: drop-shadow(3px 3px 0 #07071A); }
+.vs svg { width: clamp(34px, 11vw, 46px); height: auto; }
+
+.joinline { display: flex; gap: 8px; align-items: stretch; flex: 0 0 auto; }
+.code-input {
+  flex: 1 1 auto; min-width: 0; text-align: center; letter-spacing: 5px;
+  background: #14143A; color: var(--ink); border: 3px solid #3A3A78; border-radius: 16px;
+  font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-size: clamp(15px, 4.4vw, 18px);
+  font-weight: 800; padding: 10px; outline: none; text-transform: uppercase;
+}
+.code-input::placeholder { letter-spacing: 0; font-size: 12.5px; color: #6F6BA6; font-family: "Cairo", sans-serif; }
+.joinbtn {
+  flex: 0 0 auto; width: clamp(50px, 14vw, 58px); display: grid; place-items: center;
+  background: var(--b); border: 3px solid var(--line); border-radius: 16px; box-shadow: 3px 3px 0 #07071A; cursor: pointer;
+}
+.joinbtn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 #07071A; }
+.sololink { background: none; border: 0; color: #8B87C4; font: inherit; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; flex: 0 0 auto; }
+
+/* ---------- اختيار اللعبة ---------- */
+.games { display: flex; flex-direction: column; gap: clamp(10px, 2vh, 16px); }
+.gamecard {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px;
+  background: var(--panel); border: 3px solid var(--line); border-radius: 22px;
+  box-shadow: var(--sh-2); padding: clamp(10px, 2vh, 16px); cursor: pointer; color: var(--ink); width: 100%;
+}
+.gamecard.on { border-color: var(--a); box-shadow: 6px 6px 0 var(--a); }
+.gamecard:active { transform: translate(3px, 3px); box-shadow: 0 0 0 #07071A; }
+.gamecard .gicon svg { width: clamp(44px, 13vw, 56px); height: auto; display: block; }
+.gamecard .gname { font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-size: clamp(17px, 4.8vw, 22px); font-weight: 800; text-align: start; }
+.gamecard .gcheck { color: var(--a); font-size: 20px; font-weight: 800; }
+
+/* ---------- الفئات ---------- */
+.catgrid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 2vw, 12px); }
+.cattile {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: var(--panel); border: 3px solid var(--line); border-radius: 20px;
+  box-shadow: 4px 4px 0 #07071A; padding: clamp(6px, 1.6vh, 12px) 6px; cursor: pointer; color: var(--ink);
+  transition: transform .16s cubic-bezier(.2, 1.4, .4, 1), box-shadow .16s ease;
+}
+.cattile .cico svg { width: clamp(30px, 9vw, 40px); height: auto; display: block; }
+.cattile b { font-size: clamp(11px, 3.2vw, 13.5px); font-weight: 800; }
+.cattile.on {
+  border-color: var(--cc, var(--a)); box-shadow: 6px 6px 0 var(--cc, var(--a));
+  transform: rotate(-3deg) scale(1.04); background: #23234F;
+}
+.cattile:active { transform: scale(.97); }
+.lenrow { display: flex; gap: 8px; justify-content: center; }
+.lenpill {
+  background: var(--panel-2); border: 2.5px solid var(--line); border-radius: 999px;
+  color: var(--ink); font: inherit; font-size: clamp(10.5px, 3vw, 12.5px); font-weight: 700;
+  padding: 6px 12px; box-shadow: 2px 2px 0 #07071A; cursor: pointer;
+}
+.lenpill.on { background: var(--a); color: #201500; }
+.lever { flex: 0 0 auto; }
+
+/* ---------- اللعب ---------- */
+.screen.play { gap: clamp(5px, 1.1vh, 9px); }
+.qrow { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(4px, 1.4vw, 10px); }
+.qhero { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.qhero .q-card { flex: 0 1 auto; }
+.pside { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.pside .av { width: clamp(28px, 8.5vw, 36px) !important; height: clamp(28px, 8.5vw, 36px) !important; }
+.pside[data-p="A"] .av { box-shadow: 0 0 0 2px var(--a); animation: bob 2.2s ease-in-out infinite; }
+.pside[data-p="B"] .av { box-shadow: 0 0 0 2px var(--b); animation: bob 2.2s ease-in-out .3s infinite; }
+.pside.think .av { animation: wobble .9s ease-in-out infinite; }
+.pside.done::after { content: "✓"; color: var(--b); font-weight: 800; font-size: 12px; }
+.answerbar { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.answerbar .btn { min-height: clamp(42px, 6.4vh, 54px); }
+.answerbar .input.big { min-height: clamp(42px, 6.2vh, 52px); font-size: clamp(14px, 4vw, 16px); }
+.solo-two { display: flex; flex-direction: column; gap: 8px; }
+.solo-two .input { min-height: clamp(40px, 6vh, 50px); }
+.timerbar { height: clamp(6px, 1vh, 10px); flex: 0 0 auto; }
+
+/* ---------- الكشف ---------- */
+.screen.reveal { gap: clamp(5px, 1.2vh, 10px); }
+.rq {
+  font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-weight: 800; text-align: center;
+  font-size: clamp(13px, 3.7vw, 17px); line-height: 1.45; color: #D9D6FF;
+  background: #1A1A44; border: 2.5px solid #3A3A78; border-radius: 14px; padding: 7px 10px; flex: 0 0 auto;
+}
+.stampwrap { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }
+.split { flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 20px; overflow: hidden; border: 3px solid var(--line); box-shadow: var(--sh-2); }
+.half { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: clamp(6px, 1.6vh, 14px) 8px; min-width: 0; }
+.half.a { background: linear-gradient(180deg, rgba(255, 197, 61, .22), rgba(255, 197, 61, .07)); }
+.half.b { background: linear-gradient(180deg, rgba(78, 224, 176, .22), rgba(78, 224, 176, .07)); }
+.half .hwho { display: flex; align-items: center; gap: 5px; font-size: clamp(10px, 2.9vw, 12px); }
+.half .hwho .av { width: clamp(22px, 6vw, 28px) !important; height: clamp(22px, 6vw, 28px) !important; }
+.half.a .hwho b { color: var(--a); }
+.half.b .hwho b { color: var(--b); }
+.half .hlabel { font-size: 9.5px; color: var(--muted); }
+.half .hval {
+  font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-weight: 800; text-align: center;
+  font-size: clamp(14px, 4.2vw, 19px); line-height: 1.3; word-break: break-word;
+}
+.half.good .hval { color: #D8FFF2; }
+.half.bad .hval { color: #FFD9E1; }
+.half.empty .hval { color: #8B87C4; font-size: clamp(12px, 3.4vw, 15px); }
+.stamp {
+  position: absolute; inset-inline: 8%; top: 50%; transform: translateY(-50%) rotate(-4deg);
+  text-align: center; padding: 8px 10px; border-radius: 14px;
+  font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-weight: 800;
+  font-size: clamp(15px, 4.6vw, 22px); line-height: 1.25;
+  background: #0B0B20; border: 3px solid var(--b); color: #EAFFF8;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+  animation: stampIn .4s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.stamp.no { border-color: var(--red); color: #FFE3E9; }
+@keyframes stampIn { from { transform: translateY(-50%) rotate(-14deg) scale(.6); opacity: 0; } to { transform: translateY(-50%) rotate(-4deg) scale(1); opacity: 1; } }
+.verdict { flex: 0 0 auto; }
+
+/* ---------- النتيجة ---------- */
+.screen.result { gap: clamp(6px, 1.4vh, 12px); }
+.winhero {
+  flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 3px solid var(--line); border-radius: 26px; box-shadow: var(--sh-2); position: relative; overflow: hidden;
+}
+.winhero.a { background: radial-gradient(80% 70% at 50% 30%, rgba(255, 197, 61, .35), rgba(255, 197, 61, .05)); }
+.winhero.b { background: radial-gradient(80% 70% at 50% 30%, rgba(78, 224, 176, .35), rgba(78, 224, 176, .05)); }
+.winhero.tie { background: radial-gradient(80% 70% at 50% 30%, rgba(155, 123, 255, .35), rgba(155, 123, 255, .05)); }
+.winhero .av { width: clamp(92px, 30vw, 140px) !important; height: clamp(92px, 30vw, 140px) !important; box-shadow: 0 0 0 5px rgba(255, 255, 255, .18), 7px 7px 0 #07071A; animation: jump 1.6s ease-in-out infinite; }
+.winhero .crownbig { position: absolute; top: 6px; filter: drop-shadow(2px 2px 0 #07071A); animation: bob 1.8s ease-in-out infinite; }
+.winhero .wname { font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-size: clamp(18px, 5.4vw, 26px); font-weight: 800; }
+.winhero .wpts { font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-size: clamp(34px, 11vw, 52px); line-height: 1; color: var(--a); }
+.winhero.b .wpts { color: var(--b); }
+.winhero .duo { display: flex; gap: 10px; align-items: center; }
+.loserrow { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; justify-content: center; opacity: .85; }
+.loserrow .av { width: 38px !important; height: 38px !important; filter: grayscale(.4); }
+.loserrow b { font-size: 13px; }
+.loserrow span { font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-size: 18px; color: var(--muted); }
+.scorebits { text-align: center; font-size: 10px; color: #6E6AA6; flex: 0 0 auto; }
+
+/* ---------- موبايلات صغيرة ---------- */
+@media (max-height: 680px) {
+  .catgrid { gap: 7px; }
+  .cattile b { font-size: 10.5px; }
+  .q-card .q { font-size: clamp(14px, 4vw, 18px) !important; }
+  .half .hval { font-size: clamp(12px, 3.6vw, 16px); }
+  .stamp { font-size: clamp(13px, 4vw, 18px); }
+  .winhero .av { width: clamp(76px, 24vw, 110px) !important; height: clamp(76px, 24vw, 110px) !important; }
+}
+@media (max-width: 340px) {
+  .duelP .av { width: 64px !important; height: 64px !important; }
+  .catgrid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ==========================================================================
+   v9-light — فاتح ومشرق، ألوان قوية، نفس الحدود السميكة والظلال الصلبة
+   ========================================================================== */
+:root {
+  --bg: #F7F8FF;
+  --bg-2: #EEF1FF;
+  --panel: #FFFFFF;
+  --panel-2: #EDF0FF;
+  --ink: #14142B;
+  --muted: #5B5F87;
+  --line: #14142B;
+  --line2: #C9CEF0;
+  --a: #FFB100;
+  --b: #00BFA5;
+  --pink: #FF3D9A;
+  --violet: #6C4BFF;
+  --orange: #FF7A1A;
+  --red: #FF2D55;
+  --gold: #FFB100;
+  --gold-2: #B26A00;
+  --mint: #00BFA5;
+  --rose: #FF3D9A;
+  --sh-1: 4px 4px 0 #14142B;
+  --sh-2: 7px 7px 0 #14142B;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+body::before {
+  background:
+    radial-gradient(55% 38% at 82% -4%, rgba(108, 75, 255, .20), transparent 70%),
+    radial-gradient(48% 34% at 4% 14%, rgba(0, 191, 165, .18), transparent 70%),
+    radial-gradient(60% 40% at 50% 106%, rgba(255, 177, 0, .20), transparent 70%),
+    linear-gradient(180deg, #FFFFFF 0%, #F2F4FF 100%);
+}
+body::after {
+  background-image: radial-gradient(rgba(20, 20, 43, .10) 1px, transparent 1px);
+  opacity: .35;
+}
+
+.brand span { color: var(--ink); }
+.code-input { background: #FFFFFF; border-color: var(--line2); color: var(--ink); }
+.code-input::placeholder { color: #8E93BB; }
+.cattile.on { background: #FFFFFF; }
+.cattile { background: #FFFFFF; }
+.rq { background: #FFFFFF; color: var(--ink); border-color: var(--line2); }
+.half.a { background: linear-gradient(180deg, rgba(255, 177, 0, .30), rgba(255, 177, 0, .12)); }
+.half.b { background: linear-gradient(180deg, rgba(0, 191, 165, .28), rgba(0, 191, 165, .12)); }
+.half.good .hval { color: #06463B; }
+.half.bad .hval { color: #7A0B24; }
+.half.empty .hval { color: #6E739B; }
+.stamp { background: #FFFFFF; color: var(--ink); border-color: var(--b); box-shadow: 6px 6px 0 #14142B; }
+.stamp.no { border-color: var(--red); }
+.winhero.a { background: radial-gradient(80% 70% at 50% 28%, rgba(255, 177, 0, .38), rgba(255, 177, 0, .10)); }
+.winhero.b { background: radial-gradient(80% 70% at 50% 28%, rgba(0, 191, 165, .38), rgba(0, 191, 165, .10)); }
+.winhero.tie { background: radial-gradient(80% 70% at 50% 28%, rgba(108, 75, 255, .32), rgba(108, 75, 255, .10)); }
+.winhero .av { box-shadow: 0 0 0 5px rgba(255, 255, 255, .9), 7px 7px 0 #14142B; }
+.scorebits { color: #6E739B; }
+.sololink { color: #5B5F87; }
+.linkbtn { color: #6E739B; }
+.dock { background: #FFFFFF; }
+.docknote { background: #F4F6FF; }
+.msg { background: #FFFFFF; }
+.msgrow.mine .msg { background: #FFF4D6; }
+.msgrow:not(.mine) .msg { background: #DFFBF4; }
+.msg .txt { color: var(--ink); }
+.composer .chatin { background: #FFFFFF; }
+.composer .micbtn { background: var(--panel-2); }
+.composer .micbtn svg { stroke: #14142B; }
+.timerbar { background: #E4E8FF; border-color: var(--line); }
+.progress i { background: #E4E8FF; }
+.pchip { background: #FFFFFF; }
+.roundpill { background: #FFFFFF; color: var(--ink); }
+.mutebtn { background: #FFFFFF; }
+.sent-text { background: #FFFFFF; }
+.sent .tick { color: #04453A; }
+.input { background: #FFFFFF; border-color: var(--line2); color: var(--ink); }
+.input::placeholder { color: #8E93BB; }
+.card { background: #FFFFFF; }
+.q-card { background: #FFFFFF; }
+.gamecard { background: #FFFFFF; }
+.ratebtn, .whobtn, .lenbtn { background: #FFFFFF; }
+.chip { background: #FFFFFF; }
+.lenpill { background: #FFFFFF; }
+.solo-banner { background: #EFEBFF; color: #3B2E8C; border-color: var(--violet); }
+.exh { background: #FFF4D6; }
+.credit { color: #8E93BB; }
+.tiny { color: #6E739B; }
+.foot { color: #8E93BB; }
+.hint { color: #5B5F87; }
+.lbl { color: #5B5F87; }
+.verdict .vline { color: var(--ink); }
+.vsub { color: #5B5F87; }
+.nextline { color: #5B5F87; }
+.dockhead .dprev { color: #5B5F87; }
+.dockhead .dchev { color: #8E93BB; }
+.emptychat { color: #8E93BB; }
+.ans .tag { color: #5B5F87; }
+.pts { background: #FFFFFF; }
+.pts.zero { background: #EDF0FF; color: #5B5F87; }
+.statusline { color: #5B5F87; }
+.dot { background: #B9BEDF; }
+
+/* الكشف: نصين فوق بعض والختم في النص */
+.split { display: flex; flex-direction: column; grid-template-columns: none; }
+.half { flex: 1 1 50%; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 26px 12px; }
+.half .hwho { flex: 0 0 auto; }
+.half .hlabel { display: none; }
+.half .hval { flex: 1 1 auto; text-align: end; font-size: clamp(15px, 4.6vw, 21px); }
+.stamp { inset-inline: 6%; top: 50%; padding: 6px 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.stamp span { font-size: 10.5px; font-weight: 700; color: #5B5F87; font-family: "Cairo", sans-serif; }
+.answerbar { margin-top: auto; }
+
+/* صور الأسئلة على الخلفية الفاتحة */
+.ph { background: #E9ECFB; }
+.phart { color: #B9BEDF; font-size: clamp(26px, 9vw, 34px); }
+.cattile .cico svg { width: clamp(34px, 10.5vw, 44px); height: auto; }
+.gamecard .gicon svg { width: clamp(46px, 14vw, 58px); }
+
 </style>
 </head>
 <body>
@@ -1037,6 +1336,118 @@ window.STICKERS = [
   window.ART = { photo: photo, avatar: avatar, burst: burst, logo: logo, trophy: trophy, crown: crown };
 })();
 
+/* icons.js */
+/* أيقونات مرسومة بستايل اللعبة — SVG inline، مفيش خطوط جهاز */
+(function () {
+  var S = 'stroke="#0B0B20" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';
+
+  function wrap(inner, bg) {
+    return '<svg viewBox="0 0 64 64" aria-hidden="true" class="ico">' +
+      (bg ? '<rect x="3" y="3" width="58" height="58" rx="18" fill="' + bg + '" ' + S + '/>' : '') +
+      inner + '</svg>';
+  }
+
+  var ICONS = {
+    /* الألعاب */
+    quiz: wrap(
+      '<path d="M12 20a8 8 0 018-8h16a8 8 0 018 8v10a8 8 0 01-8 8H26l-9 9v-9a8 8 0 01-5-7.4z" fill="#FFC53D" ' + S + '/>' +
+      '<path d="M26 24c0-2.6 2-4.4 4.6-4.4 2.4 0 4.4 1.6 4.4 4 0 2.6-2.6 3.2-3.8 4.6-.6.7-.8 1.4-.8 2.2" fill="none" ' + S + '/>' +
+      '<circle cx="30.6" cy="34" r="1.9" fill="#0B0B20"/>',
+      null),
+    who: wrap(
+      '<circle cx="22" cy="24" r="9" fill="#FF6FB5" ' + S + '/>' +
+      '<circle cx="44" cy="24" r="9" fill="#4EE0B0" ' + S + '/>' +
+      '<path d="M22 30c-6 0-9 4-9 10h18c0-6-3-10-9-10z" fill="#FF6FB5" ' + S + '/>' +
+      '<path d="M44 30c6 0 9 4 9 10H35c0-6 3-10 9-10z" fill="#4EE0B0" ' + S + '/>' +
+      '<path d="M28 46h8" fill="none" ' + S + '/>',
+      null),
+    number: wrap(
+      '<rect x="12" y="14" width="40" height="36" rx="12" fill="#9B7BFF" ' + S + '/>' +
+      '<text x="32" y="40" text-anchor="middle" font-size="24" font-weight="800" fill="#0B0B20" font-family="sans-serif">?</text>',
+      null),
+
+    /* الفئات */
+    kawd: wrap(
+      '<path d="M14 16h36a4 4 0 014 4v18a4 4 0 01-4 4H28l-9 8v-8h-5a4 4 0 01-4-4V20a4 4 0 014-4z" fill="#4EE0B0" ' + S + '/>' +
+      '<path d="M22 26h20M22 33h12" fill="none" ' + S + '/>', null),
+    general: wrap(
+      '<circle cx="32" cy="30" r="16" fill="#FFC53D" ' + S + '/>' +
+      '<path d="M16 30h32M32 14c5 5 5 27 0 32M32 14c-5 5-5 27 0 32" fill="none" ' + S + '/>' +
+      '<path d="M18 50h28" fill="none" ' + S + '/>', null),
+    personal: wrap(
+      '<circle cx="32" cy="24" r="10" fill="#FF6FB5" ' + S + '/>' +
+      '<path d="M32 34c-9 0-14 6-14 14h28c0-8-5-14-14-14z" fill="#FF6FB5" ' + S + '/>' +
+      '<path d="M46 18l3-4M18 18l-3-4" fill="none" ' + S + '/>', null),
+    iq: wrap(
+      '<path d="M24 12a12 12 0 0112 12c0 5-3 7-4 10h-16c-1-3-4-5-4-10A12 12 0 0124 12z" fill="#FF8A3D" ' + S + '/>' +
+      '<path d="M20 40h8M22 46h4" fill="none" ' + S + '/>' +
+      '<path d="M40 18c4 2 6 6 6 10s-2 8-6 10" fill="none" ' + S + '/>', null),
+    riddles: wrap(
+      '<circle cx="26" cy="26" r="14" fill="#9B7BFF" ' + S + '/>' +
+      '<path d="M26 20v8M26 33v.1" fill="none" ' + S + '/>' +
+      '<path d="M40 34l8 14-9-3-4 8-6-12" fill="#FFC53D" ' + S + '/>', null),
+    arts: wrap(
+      '<rect x="10" y="16" width="34" height="26" rx="6" fill="#FF6FB5" ' + S + '/>' +
+      '<path d="M14 36l8-9 7 7 5-5 6 7" fill="none" ' + S + '/>' +
+      '<circle cx="44" cy="40" r="10" fill="#FFC53D" ' + S + '/>' +
+      '<path d="M44 34v12M38 40h12" fill="none" ' + S + '/>', null),
+
+    /* أفعال */
+    create: wrap(
+      '<path d="M12 20a8 8 0 018-8h18a8 8 0 018 8v12a8 8 0 01-8 8H30l-10 9v-9h-1a7 7 0 01-7-7z" fill="#4EE0B0" ' + S + '/>' +
+      '<path d="M30 20v12M24 26h12" fill="none" ' + S + '/>', null),
+    join: wrap(
+      '<path d="M14 32h28" fill="none" ' + S + '/>' +
+      '<path d="M34 22l10 10-10 10" fill="none" ' + S + '/>' +
+      '<path d="M18 14h-2a4 4 0 00-4 4v28a4 4 0 004 4h2" fill="none" ' + S + '/>', null),
+    play: wrap('<path d="M22 14l26 18-26 18z" fill="#FFC53D" ' + S + '/>', null),
+    send: wrap('<path d="M8 30l46-18-16 44-8-18z" fill="#FFC53D" ' + S + '/>', null),
+    share: wrap(
+      '<circle cx="20" cy="32" r="7" fill="#4EE0B0" ' + S + '/>' +
+      '<circle cx="44" cy="18" r="7" fill="#FFC53D" ' + S + '/>' +
+      '<circle cx="44" cy="46" r="7" fill="#FF6FB5" ' + S + '/>' +
+      '<path d="M26 29l12-8M26 35l12 8" fill="none" ' + S + '/>', null),
+    rematch: wrap(
+      '<path d="M16 32a16 16 0 1116 16" fill="none" ' + S + '/>' +
+      '<path d="M16 24v10h10" fill="none" ' + S + '/>', null),
+    chat: wrap(
+      '<path d="M12 18a6 6 0 016-6h28a6 6 0 016 6v16a6 6 0 01-6 6H28l-10 9v-9h0a6 6 0 01-6-6z" fill="#9B7BFF" ' + S + '/>' +
+      '<circle cx="24" cy="26" r="2.4" fill="#0B0B20"/><circle cx="32" cy="26" r="2.4" fill="#0B0B20"/><circle cx="40" cy="26" r="2.4" fill="#0B0B20"/>', null),
+    mic: wrap(
+      '<rect x="26" y="10" width="12" height="24" rx="6" fill="#FF6FB5" ' + S + '/>' +
+      '<path d="M18 30a14 14 0 0028 0M32 44v10M24 54h16" fill="none" ' + S + '/>', null),
+    sticker: wrap(
+      '<circle cx="32" cy="32" r="20" fill="#FFC53D" ' + S + '/>' +
+      '<circle cx="25" cy="28" r="2.6" fill="#0B0B20"/><circle cx="39" cy="28" r="2.6" fill="#0B0B20"/>' +
+      '<path d="M22 38c3 5 8 7 10 7s7-2 10-7" fill="none" ' + S + '/>', null),
+    back: wrap('<path d="M38 14L20 32l18 18" fill="none" ' + S + '/>', null),
+    sound: wrap(
+      '<path d="M14 24h8l10-8v32l-10-8h-8z" fill="#4EE0B0" ' + S + '/>' +
+      '<path d="M40 24c4 4 4 12 0 16M46 18c7 7 7 21 0 28" fill="none" ' + S + '/>', null),
+    mute: wrap(
+      '<path d="M14 24h8l10-8v32l-10-8h-8z" fill="#8B87C4" ' + S + '/>' +
+      '<path d="M40 24l12 16M52 24L40 40" fill="none" ' + S + '/>', null),
+    crown: wrap('<path d="M10 44l4-24 12 10 8-16 8 16 12-10 4 24z" fill="#FFC53D" ' + S + '/>', null),
+    trophy: wrap(
+      '<path d="M20 10h24v12a12 12 0 01-24 0z" fill="#FFC53D" ' + S + '/>' +
+      '<path d="M20 14h-8a8 8 0 008 9M44 14h8a8 8 0 01-8 9" fill="none" ' + S + '/>' +
+      '<path d="M30 34h4v8h-4z" fill="#FFC53D" ' + S + '/>' +
+      '<rect x="20" y="42" width="24" height="8" rx="3.5" fill="#FFC53D" ' + S + '/>', null),
+    timer: wrap(
+      '<circle cx="32" cy="34" r="16" fill="none" ' + S + '/>' +
+      '<path d="M32 34V24M32 18h0M26 12h12" fill="none" ' + S + '/>', null),
+    cat: wrap('<circle cx="32" cy="32" r="20" fill="#FF8A3D" ' + S + '/><path d="M22 40c4-10 16-10 20 0" fill="none" ' + S + '/><circle cx="25" cy="26" r="2.4" fill="#0B0B20"/><circle cx="39" cy="26" r="2.4" fill="#0B0B20"/>', null),
+    random: wrap('<path d="M14 18h8l20 28h8M14 46h8l6-8M42 18h8M42 46h8" fill="none" ' + S + '/><circle cx="14" cy="18" r="3" fill="#0B0B20"/><circle cx="14" cy="46" r="3" fill="#0B0B20"/>', null)
+  };
+
+  window.ICONS = ICONS;
+  window.icon = function (name, size) {
+    var s = size || 24;
+    var raw = ICONS[name] || ICONS.quiz;
+    return raw.replace('<svg ', '<svg width="' + s + '" height="' + s + '" ');
+  };
+})();
+
 /* sync.js */
 /* مين يعرف مين — طبقة المزامنة (منفصلة تمامًا عن اللعبة)
  * واجهة واحدة: createSync({kind, room, role, url, onDoc, onStatus}) -> { set(path, value), close() }
@@ -1337,7 +1748,7 @@ window.STICKERS = [
     });
   }
   /* ---------------- أصوات بسيطة من غير ملفات ---------------- */
-  var BUILD = "v8";
+  var BUILD = "v9";
   var AC = null, MUTED = false;
   try { MUTED = localStorage.getItem("mq_mute") === "1"; } catch (e) {}
   function ac() {
@@ -1398,6 +1809,7 @@ window.STICKERS = [
     midRate: ["نص نص، لسه في حاجات مستخبية 🙂", "قريبين… محتاجين جلسة أسئلة كمان 🤔"],
     lowRate: ["التقييم ده يقول إنه لسه بيتعرف عليك 😬", "مش عارفك أوي… الجولة الجاية ممكن تصلّح 🫣"]
   };
+  function clean(t) { return String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim(); }
   function pickLine(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
   /* مشاركة: share sheet على الموبايل، ولو مش موجودة wa.me */
@@ -1779,24 +2191,19 @@ window.STICKERS = [
     function chip(role) {
       var p = players()[role] || {};
       var thinking = role === other(S.role) && phase() === "play" && !themAns2;
-      return '<div class="pchip' + (role === S.role ? " me" : "") + (thinking ? " thinking" : "") +
-        (phase() === "result" && lead === role ? " win" : "") + '" data-p="' + role + '">' +
-        (lead === role && (phase() === "play" || phase() === "reveal" || phase() === "result") ? '<span class="crown">👑</span>' : '') +
-        ART.avatar(p, role, 32) +
-        '<span class="pname">' + esc(nameOf(role)) + '</span>' +
-        '<b class="pval" data-pts="' + role + '">' + sc.pts[role] + '</b></div>';
+      return '<div class="pchip' + (role === S.role ? " me" : "") + (thinking ? " thinking" : "") + '" data-p="' + role + '">' +
+        ART.avatar(p, role, 26) +
+        '<b class="pval" data-pts="' + role + '">' + sc.pts[role] + '</b>' +
+        (lead === role ? '<span class="crown">' + icon("crown", 13) + '</span>' : '') + '</div>';
     }
-    var banner = S.solo ? '<div class="solo-banner">وضع التجربة · بتلعب الاتنين لوحدك، ومفيش حاجة بتتبعت أو بتتحفظ</div>' : "";
-    var muteBtn = '<button class="mutebtn" data-t="mute" aria-label="الصوت">' + (MUTED ? "🔇" : "🔊") + '</button>';
-    var exhaustedNote = (meta() && meta().exhausted) ? '<div class="exh">خلصنا كل أسئلة البنك، بدأنا من الأول بتوزيع جديد</div>' : "";
-    return banner + exhaustedNote + '<div class="topbar">' + chip("A") +
-      '<div class="roundpill"><b>' + Math.min(roundNo() + 1, totalRounds()) + '</b>/' + totalRounds() + '</div>' +
-      chip("B") + muteBtn + '</div>' +
-      '<div class="progress">' + Array.from({ length: totalRounds() }).map(function (_, i) {
-        return '<i class="' + (i < roundNo() ? "done" : i === roundNo() ? "now" : "") + '"></i>';
-      }).join("") + '</div>';
+    return '<div class="topbar">' + chip("A") +
+      '<div class="roundpill">' + icon("timer", 13) + '<b>' + Math.min(roundNo() + 1, totalRounds()) + '</b>/' + totalRounds() + '</div>' +
+      chip("B") + '</div>';
   }
 
+  function timerLine() {
+    return '<div class="timerbar"><i data-t="bar"></i></div>';
+  }
   function chatBar() {
     var ph = phase();
     if (ph !== "play" && ph !== "reveal" && ph !== "rate") return "";
@@ -1854,23 +2261,25 @@ window.STICKERS = [
   }
 
   function screenHome() {
-    return '<div class="screen" data-screen="home">' +
-      '<div class="hero"><div class="logo">' + ART.logo() + '</div><h1>مين يعرف مين</h1>' +
-      '<p class="sub">سؤال واحد بيوصلكم الاتنين في نفس اللحظة. مفيش حد بيشوف إجابة التاني غير لما الاتنين يجاوبوا.</p></div>' +
-      '<div class="mid center"><div class="card">' +
-      '<label class="lbl">اسمك</label>' +
-      '<input class="input" data-t="name" value="بامبينو" maxlength="16" autocomplete="off">' +
-      '<button class="btn btn-primary" data-t="create">اعمل غرفة</button>' +
-      '<div class="or"><span>أو</span></div>' +
-      '<label class="lbl">صاحبك بعتلك كود؟</label>' +
-      '<div class="row"><input class="input code-input" data-t="code" placeholder="AB12" maxlength="4" autocapitalize="characters" autocomplete="off">' +
-      '<button class="btn btn-ghost" data-t="join">ادخل</button></div>' +
+    return '<div class="screen home" data-screen="home">' +
+      '<div class="brand">' + ART.logo() + '<span>مين يعرف مين</span></div>' +
+      '<div class="duel">' +
+        '<div class="duelP a">' + ART.avatar({ avatar: window.AVATAR_SRC.bampino }, "A", 92) +
+          '<input class="namein" data-t="name" value="بامبينو" maxlength="16" autocomplete="off" aria-label="اسمك"></div>' +
+        '<div class="vs">' + icon("quiz", 44) + '</div>' +
+        '<div class="duelP b">' + ART.avatar({ avatar: window.AVATAR_SRC.anab }, "B", 92) +
+          '<span class="namein static">عنقود عنب</span></div>' +
+      '</div>' +
+      '<button class="btn btn-primary big" data-t="create">' + icon("create", 26) + ' اعمل غرفة</button>' +
+      '<div class="joinline">' +
+        '<input class="code-input" data-t="code" placeholder="كود الغرفة" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="كود الغرفة">' +
+        '<button class="joinbtn" data-t="join" aria-label="ادخل الغرفة">' + icon("join", 24) + '</button>' +
+      '</div>' +
       '<p class="err" data-t="err">' + esc(S.error) + '</p>' +
-      '<button class="btn btn-solo" data-t="solo">العب لوحدك · تجربة</button>' +
-      '</div></div>' +
-      '<p class="foot">لعبة لشخصين · من غير تحميل ولا حساب · <button class="linkbtn" data-t="forceupdate">نسخة ' + BUILD + ' · حدّث</button></p></div>';
+      '<button class="sololink" data-t="solo">العب لوحدك · تجربة</button>' +
+      '<p class="foot"><button class="linkbtn" data-t="forceupdate">نسخة ' + BUILD + '</button></p>' +
+      '</div>';
   }
-
   function screenJoin() {
     return '<div class="screen" data-screen="join">' +
       '<div class="hero"><div class="logo">' + ART.logo() + '</div><h1>مين يعرف مين</h1>' +
@@ -1955,100 +2364,87 @@ window.STICKERS = [
 
   function screenGames() {
     var m = meta() || {};
-    if (!isHost()) return waitingBox("صاحبك بيختار اللعبة", "هيبدأ أول ما يخلص اختيار، ومش هتضيع منه حاجة.");
+    if (!isHost()) return waitingBox("صاحبك بيختار", "هيبدأ على طول.");
     var curGame = (m && m.game) || "full";
     var cards = FAMILIES.map(function (f) {
       var on = f.game === curGame;
       return '<button class="gamecard' + (on ? " on" : "") + '" data-t="pickgame" data-g="' + f.id + '">' +
-        '<span class="gdot" style="background:' + f.dot + '"></span>' +
+        '<span class="gicon">' + icon(f.id === "who" ? "who" : "quiz", 52) + '</span>' +
         '<span class="gname">' + esc(f.name) + '</span>' +
-        '<span class="gdesc">' + esc(f.desc) + '</span></button>';
+        (on ? '<span class="gcheck">✓</span>' : '') + '</button>';
     }).join("");
     return '<div class="screen" data-screen="games">' +
-      '<div class="hero"><div class="logo">' + ART.logo() + '</div><h1>اختار اللعبة</h1>' +
-      '<p class="sub">نفس الأسئلة ليكم الاتنين في نفس اللحظة. اللي بيختار هو صاحب الغرفة.</p></div>' +
+      '<h1 class="screentitle">اختار لعبة</h1>' +
       '<div class="mid"><div class="games">' + cards + '</div></div>' +
-      (S.solo ? '<p class="foot">وضع التجربة · بتلعب الاتنين لوحدك</p>' : chatBar()) + '</div>';
+      (S.solo ? '<p class="foot">وضع التجربة</p>' : '') + '</div>';
   }
-
   function screenCats() {
     var m = meta() || {};
     var g = gameOf();
-    if (!isHost()) return waitingBox("صاحبك بيختار الأسئلة", "اللعبة: " + g.name + " · " + g.desc);
+    if (!isHost()) return waitingBox("صاحبك بيختار", "اللعبة: " + g.name);
     var sel = m.cats || [];
     var isWho = gameOf().kind === "who";
-    var chips = Object.keys(CATS).map(function (c) {
+    var tiles = Object.keys(CATS).map(function (c) {
       var on = sel.indexOf(c) >= 0;
-      return '<button class="chip' + (on ? " on" : "") + '" data-t="pickcat" data-c="' + c + '" style="--cc:' + CATS[c].color + '">' + esc(CATS[c].name) + '</button>';
+      return '<button class="cattile' + (on ? " on" : "") + '" data-t="pickcat" data-c="' + c + '" style="--cc:' + CATS[c].color + '">' +
+        '<span class="cico">' + icon(c, 38) + '</span>' +
+        '<b>' + esc(CATS[c].name) + '</b></button>';
     }).join("");
-    var rnds = [6, 12, 18].map(function (n) {
+    var rounds = [6, 12, 18].map(function (n) {
       var L = LENGTHS[n], on = (m.rounds || g.rounds) === n;
-      return '<button class="lenbtn' + (on ? " on" : "") + '" data-t="pickround" data-n="' + n + '">' +
-        '<b>' + L[0] + '</b><small>' + n + ' أسئلة</small><small class="lt">' + L[1] + '</small></button>';
+      return '<button class="lenpill' + (on ? " on" : "") + '" data-t="pickround" data-n="' + n + '">' + L[0] + ' · ' + n + '</button>';
     }).join("");
+    var n0 = m.rounds || g.rounds;
     return '<div class="screen" data-screen="cats">' +
-      '<div class="hero"><div class="logo">' + ART.logo() + '</div><h1>اختار الأسئلة</h1>' +
-      '<p class="sub">اختار فئة أو أكتر، أو سيبها فاضية وخليها عشوائي على كل الفئات.</p></div>' +
-      '<div class="mid"><div class="card">' +
-      (isWho ? '<p class="hint center">اللعبة دي مش محتاجة فئات: الاتنين بيختاروا واحد منكم في كل جملة، واللي يتفقوا عليه بيكسبوا.</p>' : '<label class="lbl">الفئات</label><div class="chips">' + chips +
-      '<button class="chip rand' + (sel.length ? "" : " on") + '" data-t="pickcat" data-c="">عشوائي</button></div>') +
-      '<label class="lbl">طول الجولة</label><div class="lens">' + rnds + '</div>' +
-      '<button class="btn btn-primary" data-t="startgame">يلا نبدأ</button>' +
-      '<p class="tiny center">اللعبة: ' + esc(g.name) + ' · ' + esc(g.desc) + '</p>' +
-      '</div></div>' + (S.solo ? '' : chatBar()) + '</div>';
+      '<h1 class="screentitle">' + (isWho ? 'مين فينا؟' : 'اختار الفئة') + '</h1>' +
+      '<div class="mid">' +
+      (isWho ? '<div class="card center"><p class="hint">مش محتاجة فئات: الاتنين بيختاروا واحد منكم في كل جملة.</p></div>' :
+        '<div class="catgrid">' + tiles + '</div>') +
+      '<div class="lenrow">' + rounds + '</div>' +
+      '</div>' +
+      '<button class="btn btn-primary big lever" data-t="startgame">' + icon("play", 22) + ' ابدأ ' + n0 + ' سؤال</button>' +
+      '</div>';
   }
-
   function screenPlaySolo() {
     var r = roundNo(), qq = q(), a = answersOf(r);
+    var head = topbar() + timerLine();
     if (qq.type === "number") {
       function nin(role) {
         return '<div class="solo-input"><label class="lbl">رقم ' + esc(nameOf(role)) + '</label>' +
           '<input class="input" type="number" inputmode="numeric" min="1" max="100" data-t="solonum" data-role="' + role + '" value="' + (a[role] && a[role].num != null ? a[role].num : "") + '"></div>';
       }
-      return '<div class="screen" data-screen="play">' + topbar() +
-        '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' +
-        '<div class="card q-card who-card"><div class="whoart">#</div><h2 class="q">' + esc(qq.q) + '</h2></div>' +
-        '<div class="role-tag">اكتب رقمين من ١ لـ ١٠٠</div>' + nin("A") + nin("B") +
-        '<button class="btn btn-primary" data-t="solonumsubmit">ابعت الأرقام</button></div>' +
-        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين بعتوا" : "اكتب الرقمين وابعت") + '</div></div>' + chatBar();
+      return '<div class="screen" data-screen="play">' + head +
+        '<div class="mid"><div class="card q-card who-card"><div class="whoart">#</div><h2 class="q">' + esc(qq.q) + '</h2></div>' +
+        nin("A") + nin("B") + '</div>' +
+        '<button class="btn btn-primary big" data-t="solonumsubmit">' + icon("send", 22) + ' ابعت</button>' +
+        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين بعتوا" : "") + '</div>' + chatBar() + '</div>';
     }
     if (qq.type === "who") {
       function pick(role) {
         var opts = ["A", "B"].map(function (who2) {
           var on = a[role] && a[role].pick === who2;
-          return '<button class="chip' + (on ? " on" : "") + '" data-t="solowho" data-role="' + role + '" data-pick="' + who2 + '">' + esc(nameOf(who2)) + '</button>';
+          return '<button class="whobtn' + (on ? " on" : "") + '" data-t="solowho" data-role="' + role + '" data-pick="' + who2 + '">' +
+            ART.avatar(players()[who2] || {}, who2, 28) + '<b>' + esc(nameOf(who2)) + '</b></button>';
         }).join("");
-        return '<div class="solo-input"><label class="lbl">اختيار ' + esc(nameOf(role)) + '</label><div class="chips">' + opts + '</div></div>' + chatBar();
+        return '<div class="solo-input"><label class="lbl">' + esc(nameOf(role)) + '</label><div class="whorow">' + opts + '</div></div>';
       }
-      return '<div class="screen" data-screen="play">' + topbar() +
-        '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' + whoCard(qq) +
-        '<div class="role-tag">اختار للاتنين</div>' + pick("A") + pick("B") +
-        '<button class="btn btn-primary" data-t="solowhosubmit">ابعت الاختيارين</button></div>' +
-        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين اختاروا" : "اختار للاتنين وابعت") + '</div></div>' + chatBar();
+      return '<div class="screen" data-screen="play">' + head +
+        '<div class="mid">' + whoCard(qq) + pick("A") + pick("B") + '</div>' +
+        '<button class="btn btn-primary big" data-t="solowhosubmit">' + icon("send", 22) + ' ابعت</button>' +
+        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين اختاروا" : "") + '</div>' + chatBar() + '</div>';
     }
-    var g = guesserOf(r), t = other(g);
-    var lab = {};
-    if (qq.type === "personal") {
-      lab[g] = "تخمين " + nameOf(g) + " عن " + nameOf(t);
-      lab[t] = "إجابة " + nameOf(t) + " عن نفسه";
-    } else {
-      lab.A = "إجابة " + nameOf("A");
-      lab.B = "إجابة " + nameOf("B");
-    }
-    return '<div class="screen" data-screen="play">' + topbar() +
-      '<div class="mid">' +
-      '<div class="timerbar"><i data-t="bar"></i></div>' +
-      artCard(qq) +
-      '<div class="role-tag">' + esc(qq.type === "personal" ? "جاوب على الدورين" : "جاوب على الاتنين") + '</div>' +
-      '<div class="solo-input"><label class="lbl">' + esc(lab.A) + '</label>' +
-      '<input class="input" data-t="soloA" value="' + esc(a.A ? a.A.text : "") + '" maxlength="70" autocomplete="off"></div>' +
-      '<div class="solo-input"><label class="lbl">' + esc(lab.B) + '</label>' +
-      '<input class="input" data-t="soloB" value="' + esc(a.B ? a.B.text : "") + '" maxlength="70" autocomplete="off"></div>' +
-      '<button class="btn btn-primary" data-t="solosubmit">ابعت الإجابات</button>' +
-      '</div>' +
-      '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين جاوبوا" : "اكتب الإجابتين وابعت") + '</div></div>' + chatBar();
+    var gg = guesserOf(r), tt = other(gg), lab = {};
+    if (qq.type === "personal") { lab[gg] = "تخمين " + nameOf(gg); lab[tt] = "إجابة " + nameOf(tt); }
+    else { lab.A = "إجابة " + nameOf("A"); lab.B = "إجابة " + nameOf("B"); }
+    return '<div class="screen" data-screen="play">' + head +
+      '<div class="mid">' + artCard(qq) +
+      '<div class="solo-two">' +
+      '<input class="input" data-t="soloA" placeholder="' + esc(lab.A) + '" value="' + esc(a.A ? a.A.text : "") + '" maxlength="70" autocomplete="off">' +
+      '<input class="input" data-t="soloB" placeholder="' + esc(lab.B) + '" value="' + esc(a.B ? a.B.text : "") + '" maxlength="70" autocomplete="off">' +
+      '</div></div>' +
+      '<button class="btn btn-primary big" data-t="solosubmit">' + icon("send", 22) + ' ابعت الإجابتين</button>' +
+      '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين جاوبوا" : "") + '</div>' + chatBar() + '</div>';
   }
-
   function whoButtons(a) {
     function btn(role) {
       var on = a && a[S.role] && a[S.role].pick === role;
@@ -2061,53 +2457,36 @@ window.STICKERS = [
 
   function screenPlay() {
     if (S.solo) return screenPlaySolo();
-    var r0 = roundNo(), qq0 = q(), a0 = answersOf(r0);
-    if (qq0 && qq0.type === "number") {
-      return '<div class="screen" data-screen="play">' + topbar() +
-        '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' +
-        '<div class="card q-card who-card"><div class="whoart">#</div><h2 class="q">' + esc(qq0.q) + '</h2></div>' +
-        '<div class="role-tag">اكتب رقمك من ١ لـ ١٠٠</div>' +
-        (a0[S.role] ? '<div class="sent"><span class="tick">✓</span><span>رقمك ' + a0[S.role].num + '</span></div>'
-          : '<input class="input big" type="number" inputmode="numeric" min="1" max="100" data-t="numin" placeholder="رقم من ١ لـ ١٠٠">' +
-            '<button class="btn btn-primary" data-t="numsubmit">ابعت الرقم</button>') +
-        '</div><div class="statusline" data-t="status"></div>' + chatBar() + '</div>';
-    }
-    if (qq0 && qq0.type === "who") {
-      return '<div class="screen" data-screen="play">' + topbar() +
-        '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' + whoCard(qq0) +
-        '<div class="role-tag">مين فينا؟ اختار واحد</div>' +
-        (a0[S.role] ? '<div class="sent"><span class="tick">✓</span><span>اخترت ' + esc(nameOf(a0[S.role].pick)) + '</span></div>' : whoButtons(a0)) +
-        '</div><div class="statusline" data-t="status"></div>' + chatBar() + '</div>';
-    }
     var r = roundNo(), qq = q(), a = answersOf(r);
-    var iAmGuesser = guesserOf(r) === S.role;
-    var submitted = !!a[S.role];
-    var them = nameOf(other(S.role));
-    var tag, hint;
-    if (qq.type === "known") {
-      tag = "سؤال بإجابة معروفة";
-      hint = "الاتنين بيجاوبوا. الإجابة الصح = <b>٣ نقط</b>";
-    } else if (iAmGuesser) {
-      tag = "خمّن إجابة " + esc(them);
-      hint = "هو هيكتب إيه؟ تخمينك هو اللي هيتقيّم.";
-    } else {
-      tag = "جاوب عن نفسك";
-      hint = esc(them) + " بيحاول يخمن إجابتك، وهو اللي هيقيّمها.";
+    var themAns = !!a[other(S.role)];
+    function side(role) {
+      var st = a[role] ? "done" : "think";
+      return '<div class="pside ' + st + '" data-p="' + role + '">' + ART.avatar(players()[role] || {}, role, 34) + '</div>';
     }
-    return '<div class="screen" data-screen="play">' + topbar() +
-      '<div class="mid">' +
-      '<div class="timerbar"><i data-t="bar"></i></div>' +
-      artCard(qq) +
-      '<div class="role-tag">' + tag + '</div>' +
-      '<p class="hint">' + hint + '</p>' +
-      (submitted
-        ? '<div class="sent"><span class="tick">✓</span><span>إجابتك اتبعتت</span><div class="sent-text">' + esc(a[S.role].text) + '</div></div>'
-        : '<input class="input big" data-t="answer" placeholder="اكتب هنا…" maxlength="70" autocomplete="off" enterkeyhint="send">' +
-          '<button class="btn btn-primary" data-t="submit">ابعت</button>') +
-      '</div>' +
-      '<div class="statusline" data-t="status"></div>' + chatBar() + '</div>';
+    var card = (qq && qq.type === "who") ? whoCard(qq) : artCard(qq);
+    var body;
+    if (qq && qq.type === "who") {
+      body = a[S.role]
+        ? '<div class="sent"><span class="tick">✓</span><span>اخترت ' + esc(nameOf(a[S.role].pick)) + '</span></div>'
+        : whoButtons(a);
+    } else if (qq && qq.type === "number") {
+      body = a[S.role]
+        ? '<div class="sent"><span class="tick">✓</span><span>رقمك ' + a[S.role].num + '</span></div>'
+        : '<input class="input big" type="number" inputmode="numeric" min="1" max="100" data-t="numin" placeholder="رقم من ١ لـ ١٠٠">' +
+          '<button class="btn btn-primary big" data-t="numsubmit">' + icon("send", 22) + ' ابعت</button>';
+    } else {
+      body = a[S.role]
+        ? '<div class="sent"><span class="tick">✓</span><span class="sent-text">' + esc(a[S.role].text) + '</span></div>'
+        : '<input class="input big" data-t="answer" placeholder="اكتب إجابتك…" maxlength="70" autocomplete="off" enterkeyhint="send">' +
+          '<button class="btn btn-primary big" data-t="submit">' + icon("send", 22) + ' ابعت</button>';
+    }
+    return '<div class="screen play" data-screen="play">' + topbar() + timerLine() +
+      '<div class="qrow">' + side(other(S.role)) +
+        '<div class="qhero">' + card + '</div>' + side(S.role) + '</div>' +
+      '<div class="answerbar">' + body + '</div>' +
+      '<div class="statusline" data-t="status">' + (a[S.role] && themAns ? "الاتنين جاوبوا" : "") + '</div>' +
+      chatBar() + '</div>';
   }
-
   function stars(mark, color) {
     var out = "";
     for (var i = 1; i <= 5; i++) out += '<i class="' + (i <= mark ? "on" : "") + '" style="--c:' + (color || "#E8A33D") + '">★</i>';
@@ -2137,106 +2516,104 @@ window.STICKERS = [
 
   function screenReveal() {
     var r = roundNo(), qq = q(), a = answersOf(r);
-    if (qq.type === "number") {
-      function nin(role) {
-        return '<div class="solo-input"><label class="lbl">رقم ' + esc(nameOf(role)) + '</label>' +
-          '<input class="input" type="number" inputmode="numeric" min="1" max="100" data-t="solonum" data-role="' + role + '" value="' + (a[role] && a[role].num != null ? a[role].num : "") + '"></div>';
-      }
-      return '<div class="screen" data-screen="play">' + topbar() +
-        '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' +
-        '<div class="card q-card who-card"><div class="whoart">#</div><h2 class="q">' + esc(qq.q) + '</h2></div>' +
-        '<div class="role-tag">اكتب رقمين من ١ لـ ١٠٠</div>' + nin("A") + nin("B") +
-        '<button class="btn btn-primary" data-t="solonumsubmit">ابعت الأرقام</button></div>' +
-        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين بعتوا" : "اكتب الرقمين وابعت") + '</div></div>';
+    var noneLine = (!a.A && !a.B) ? "محدش جاوب" : "";
+
+    function half(role, label, val, state) {
+      return '<div class="half ' + (role === "A" ? "a" : "b") + ' ' + (state || "") + '">' +
+        '<div class="hwho">' + ART.avatar(players()[role] || {}, role, 26) + '<b>' + esc(nameOf(role)) + '</b></div>' +
+        '<div class="hlabel">' + esc(label) + '</div>' +
+        '<div class="hval">' + esc(val) + '</div>' +
+        '</div>';
     }
-    if (qq.type === "number") {
-      var sec = secretAt(r), na = a.A && a.A.num, nb = a.B && a.B.num;
-      var da2 = na != null && sec != null ? Math.abs(na - sec) : null, db2 = nb != null && sec != null ? Math.abs(nb - sec) : null;
-      var who2 = (da2 == null || db2 == null) ? null : da2 === db2 ? "tie" : da2 < db2 ? "A" : "B";
-      var vline = who2 === "tie" ? "قريبين زي بعض! +2 لكل واحد" : who2 === "A" ? nameOf("A") + " كان أقرب" : who2 === "B" ? nameOf("B") + " كان أقرب" : "مجاوبتوش";
-      return '<div class="screen" data-screen="reveal">' + topbar() +
-        '<div class="mid"><div class="card q-card who-card"><div class="whoart">' + (sec != null ? sec : "?") + '</div><h2 class="q">الرقم السري</h2></div>' +
-        '<div class="reveal-grid">' +
-        '<div class="ans ' + (who2 === "A" ? "good" : "") + '"><div class="anshead"><span class="tag">' + esc(nameOf("A")) + '</span></div><b>' + (na != null ? na : "—") + '</b></div>' +
-        '<div class="ans ' + (who2 === "B" ? "good" : "") + '"><div class="anshead"><span class="tag">' + esc(nameOf("B")) + '</span></div><b>' + (nb != null ? nb : "—") + '</b></div>' +
-        '</div><div class="verdict"><div class="vline">' + esc(vline) + '</div></div>' +
-        '<div class="nextline">الجولة الجاية خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b> ثانية</div>' + chatBar() + '</div>';
-    }
+
     if (qq.type === "who") {
       var same = a.A && a.B && a.A.pick === a.B.pick;
-      var line2 = !a.A || !a.B ? "واحد مجاوبش" : same ? "اتفقتم! +2 لكل واحد" : "مش متفقين… صفر للاتنين";
-      return '<div class="screen" data-screen="reveal">' + topbar() +
-        '<div class="mid">' + whoCard(qq, true) +
-        '<div class="reveal-grid">' +
-        '<div class="ans ' + (a.A && a.A.pick === "A" ? "good" : "") + '"><div class="anshead"><span class="tag">' + esc(nameOf("A")) + '</span></div><b>' + esc(a.A ? nameOf(a.A.pick) : "مجاوبش") + '</b></div>' +
-        '<div class="ans ' + (a.B && a.B.pick === "B" ? "good" : "") + '"><div class="anshead"><span class="tag">' + esc(nameOf("B")) + '</span></div><b>' + esc(a.B ? nameOf(a.B.pick) : "مجاوبش") + '</b></div>' +
-        '</div>' +
-        '<div class="verdict"><div class="vline">' + esc(line2) + '</div></div>' +
-        '<div class="nextline">الجملة الجاية خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b> ثانية</div>' + chatBar() + '</div>';
+      var line = !a.A || !a.B ? "واحد مجاوبش" : same ? "اتفقتم! +2 لكل واحد" : "مش متفقين… صفر للاتنين";
+      return '<div class="screen reveal" data-screen="reveal">' + topbar() +
+        '<div class="stampwrap">' +
+        '<div class="split">' +
+        half("A", "اختار", a.A ? nameOf(a.A.pick) : "مجاوبش", a.A ? (same ? "good" : "bad") : "empty") +
+        half("B", "اختار", a.B ? nameOf(a.B.pick) : "مجاوبش", a.B ? (same ? "good" : "bad") : "empty") +
+        '<div class="stamp ' + (same ? "ok" : "no") + '">' + (same ? "اتفقتم" : "اختلفتم") + '</div>' +
+        '</div></div>' +
+        '<div class="verdict"><div class="vline">' + esc(line) + '</div></div>' +
+        '<div class="nextline">الجملة الجاية خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b></div>' +
+        chatBar() + '</div>';
     }
+
+    if (qq.type === "number") {
+      var sec = secretAt(r), na = a.A && a.A.num, nb = a.B && a.B.num;
+      var da = na != null && sec != null ? Math.abs(na - sec) : null, db = nb != null && sec != null ? Math.abs(nb - sec) : null;
+      var who2 = (da == null || db == null) ? null : da === db ? "tie" : da < db ? "A" : "B";
+      var vline = who2 === "tie" ? "قريبين زي بعض! +2 لكل واحد" : who2 === "A" ? nameOf("A") + " كان أقرب" : who2 === "B" ? nameOf("B") + " كان أقرب" : "محدش جاوب";
+      return '<div class="screen reveal" data-screen="reveal">' + topbar() +
+        '<div class="stampwrap"><div class="split">' +
+        half("A", "رقمه", na != null ? String(na) : "مجاوبش", who2 === "A" ? "good" : "") +
+        half("B", "رقمه", nb != null ? String(nb) : "مجاوبش", who2 === "B" ? "good" : "") +
+        '<div class="stamp ok">الرقم ' + (sec != null ? sec : "?") + '</div>' +
+        '</div></div>' +
+        '<div class="verdict"><div class="vline">' + esc(vline) + '</div></div>' +
+        '<div class="nextline">الجولة الجاية خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b> ثانية</div>' + chatBar() + '</div>';
+    }
+
     if (qq.type === "known") {
       var okA = a.A && isCorrect(a.A.text, qq), okB = a.B && isCorrect(a.B.text, qq);
       var truth = (qq.a && qq.a[0]) || "";
-      return '<div class="screen" data-screen="reveal">' + topbar() +
-        '<div class="mid">' + artCard(qq, true) +
-        '<div class="reveal-grid">' +
-        '<div class="ans ' + (okA ? "good" : "bad") + '"><div class="anshead"><span class="tag">إجابة ' + esc(nameOf("A")) + '</span>' +
-        '<span class="pts ' + (okA ? "plus" : "zero") + '" dir="ltr">' + (okA ? "+3" : "0") + '</span></div>' +
-        '<b>' + esc(a.A ? a.A.text : "مجاوبش") + '</b></div>' +
-        '<div class="ans ' + (okB ? "good" : "bad") + '"><div class="anshead"><span class="tag">إجابة ' + esc(nameOf("B")) + '</span>' +
-        '<span class="pts ' + (okB ? "plus" : "zero") + '" dir="ltr">' + (okB ? "+3" : "0") + '</span></div>' +
-        '<b>' + esc(a.B ? a.B.text : "مجاوبش") + '</b></div>' +
-        '</div>' +
-        '<div class="truthbox"><span class="tlab">الإجابة الصح</span><b>' + esc(truth) + '</b></div>' +
-        '<div class="verdict" data-t="celebrate"><div class="vline">' +
-        (!okA && !okB ? pickLine(LINES.noneRight) : (okA && okB ? pickLine(LINES.bothRight) : pickLine(LINES.oneRight))) + '</div></div>' +
-        '</div>' +
-        '<button class="btn btn-ghost sharebtn" data-t="sharereveal">ابعت السؤال على واتساب</button>' +
-        '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b> ثانية</div>' + chatBar() + '</div>';
+      var vline2 = (!a.A && !a.B) ? "محدش جاوب، خدوا بالكم من الإجابة" :
+        (!okA && !okB) ? pickLine(LINES.noneRight) : (okA && okB ? pickLine(LINES.bothRight) : pickLine(LINES.oneRight));
+      return '<div class="screen reveal" data-screen="reveal">' + topbar() +
+        '<div class="rq">' + esc(qq.q) + '</div>' +
+        '<div class="stampwrap"><div class="split">' +
+        half("A", okA ? "+3" : "0", a.A ? a.A.text : "مجاوبش", a.A ? (okA ? "good" : "bad") : "empty") +
+        half("B", okB ? "+3" : "0", a.B ? a.B.text : "مجاوبش", a.B ? (okB ? "good" : "bad") : "empty") +
+        '<div class="stamp ok"><span>الإجابة الصح</span>' + esc(truth) + '</div>' +
+        '</div></div>' +
+        '<div class="verdict" data-t="celebrate"><div class="vline">' + esc(vline2) + '</div></div>' +
+        '<button class="btn btn-ghost small sharebtn" data-t="sharereveal">' + icon("share", 18) + ' ابعت على واتساب</button>' +
+        '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b></div>' + chatBar() + '</div>';
     }
+
     var g = guesserOf(r), t = other(g), rt = ratingsOf(r);
     var mark = rt ? rt.mark : 0;
-    var line = !rt ? "مجاش تقييم" : mark >= 5 ? "دي معرفة بجد" : mark >= 4 ? "قريب جدًا" : mark >= 3 ? "معقول، نص الطريق" : mark >= 2 ? "شبه بعيد" : "مش عارفك خالص";
-    return '<div class="screen" data-screen="reveal">' + topbar() +
-      '<div class="mid">' + artCard(qq, true) +
-      '<div class="reveal-grid">' +
-      '<div class="ans truth"><span class="tag">الحقيقة · ' + esc(nameOf(t)) + '</span><b>' + esc(a[t] ? a[t].text : "مجاوبش") + '</b></div>' +
-      '<div class="ans guess"><span class="tag">تخمين · ' + esc(nameOf(g)) + '</span><b>' + esc(a[g] ? a[g].text : "مجاوبش") + '</b></div>' +
-      '</div>' +
-      '<div class="truthbox"><span class="tlab">إجابة ' + esc(nameOf(t)) + ' الحقيقية</span><b>' + esc(a[t] ? a[t].text : "مجاوبش") + '</b></div>' +
+    var line2 = !rt ? "مجاش تقييم" : mark >= 5 ? "دي معرفة بجد" : mark >= 4 ? "قريب جدًا" : mark >= 3 ? "معقول، نص الطريق" : mark >= 2 ? "شبه بعيد" : "مش عارفك خالص";
+    return '<div class="screen reveal" data-screen="reveal">' + topbar() +
+      '<div class="rq">' + esc(qq.q) + '</div>' +
+      '<div class="stampwrap"><div class="split">' +
+      half(t, "الحقيقة", a[t] ? a[t].text : "مجاوبش", a[t] ? "good" : "empty") +
+      half(g, "تخمين", a[g] ? a[g].text : "مجاوبش", a[g] ? "bad" : "empty") +
+      '<div class="stamp ' + (mark >= 4 ? "ok" : "no") + '">' + (mark ? mark + "/5" : "بدون تقييم") + '</div>' +
+      '</div></div>' +
       '<div class="verdict" data-t="celebrate">' + (mark ? stars(mark, catOf(qq).color) : "") +
-      '<div class="vline">' + esc(line) + '</div>' +
-      '<div class="vsub">' + esc(mark >= 4 ? pickLine(LINES.highRate) : mark >= 3 ? pickLine(LINES.midRate) : pickLine(LINES.lowRate)) + '</div>' +
-      (mark ? '<div class="vsub">' + esc(nameOf(g)) + ' خد <b dir="ltr">+' + mark + '</b> نقط</div>' : "") + '</div>' +
-      '<button class="btn btn-ghost sharebtn" data-t="sharereveal">ابعت السؤال على واتساب</button>' +
-      '</div>' +
-      '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b> ثانية</div>' + chatBar() + '</div>';
+      '<div class="vline">' + esc(line2) + '</div>' +
+      (mark ? '<div class="vsub">' + esc(nameOf(g)) + ' خد <b dir="ltr">+' + mark + '</b></div>' : "") + '</div>' +
+      '<button class="btn btn-ghost small sharebtn" data-t="sharereveal">' + icon("share", 18) + ' ابعت على واتساب</button>' +
+      '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b></div>' + chatBar() + '</div>';
   }
-
   function screenResult() {
-    var sc = score(), n = totalRounds();
+    var sc = score();
     var winner = sc.pts.A === sc.pts.B ? null : (sc.pts.A > sc.pts.B ? "A" : "B");
-    var title = winner ? esc(nameOf(winner)) + " كسب" : "تعادل";
-    var line = winner
-      ? (Math.abs(sc.pts.A - sc.pts.B) <= 3 ? "الفارق صغير، مباراة تانية تحسمها." : "الفارق واضح، بس الكلام بينكم.")
-      : "بالظبط زي بعض. محتاجين جولة فاصلة.";
-    var max = Math.max(1, sc.pts.A, sc.pts.B);
-    function bar(role) {
-      var w = Math.max(6, Math.round((sc.pts[role] / max) * 100));
-      return '<div class="barrow' + (winner === role ? " win" : "") + '">' + ART.avatar(players()[role] || {}, role, 38) +
-        '<div class="bcol"><div class="bname">' + esc(nameOf(role)) + (winner === role ? ' <span class="crown">' + ART.crown() + '</span>' : "") + '</div>' +
-        '<div class="bar"><i style="width:' + w + '%"></i></div>' +
-        '<div class="bsub">عامة ' + sc.known[role] + ' · معرفة بعض ' + sc.know[role] + '</div></div>' +
-        '<b class="bpts">' + sc.pts[role] + '</b></div>';
+    var loser = winner ? other(winner) : null;
+    var hero, rest;
+    if (winner) {
+      hero = '<div class="winhero ' + (winner === "A" ? "a" : "b") + '">' +
+        '<div class="crownbig">' + icon("crown", 40) + '</div>' +
+        ART.avatar(players()[winner] || {}, winner, 132) +
+        '<div class="wname">' + esc(nameOf(winner)) + '</div>' +
+        '<div class="wpts">' + sc.pts[winner] + '</div></div>' +
+        '<div class="loserrow">' + ART.avatar(players()[loser] || {}, loser, 44) +
+        '<b>' + esc(nameOf(loser)) + '</b><span>' + sc.pts[loser] + '</span></div>';
+    } else {
+      hero = '<div class="winhero tie">' +
+        '<div class="duo">' + ART.avatar(players().A || {}, "A", 92) + ART.avatar(players().B || {}, "B", 92) + '</div>' +
+        '<div class="wname">تعادل</div><div class="wpts">' + sc.pts.A + ' — ' + sc.pts.B + '</div></div>';
     }
-    return '<div class="screen" data-screen="result">' +
-      '<div class="hero"><div class="logo">' + ART.trophy() + '</div><h1>' + title + '</h1><p class="sub">' + esc(line) + '</p></div>' +
-      '<div class="mid center"><div class="card">' + bar("A") + bar("B") +
-      '<button class="btn btn-primary" data-t="again">العب تاني</button>' +
-      (S.solo ? '' : '<button class="btn btn-ghost" data-t="shareresult">ابعت النتيجة على واتساب</button>') +
-      '' + '</div></div>' + chatBar() + '</div>';
+    return '<div class="screen result" data-screen="result">' +
+      hero +
+      '<div class="scorebits">عامة ' + sc.known.A + ' · ' + sc.known.B + ' &nbsp;|&nbsp; معرفة بعض ' + sc.know.A + ' · ' + sc.know.B + '</div>' +
+      '<button class="btn btn-primary big" data-t="again">' + icon("rematch", 22) + ' ماتش تاني</button>' +
+      (S.solo ? '' : '<button class="btn btn-ghost small" data-t="shareresult">' + icon("share", 18) + ' ابعت النتيجة</button>') +
+      chatBar() + '</div>';
   }
-
   function bubble(m) {
     var mine = m.by === S.role;
     var who = players()[m.by] || {};
@@ -2473,7 +2850,8 @@ window.STICKERS = [
         if (Date.now() - S.rateAt >= RATE_MS) set("ratings/" + r, { by: other(guesserOf(r)), mark: 3, at: Date.now(), auto: true });
       }
     }
-    if (p === "reveal" && meta() && meta().round === roundNo()) {
+    if (p === "reveal") {
+      if (S.revealRound !== roundNo() || !S.revealAt) { S.revealRound = roundNo(); S.revealAt = Date.now(); }
       if (Date.now() - S.revealAt >= REVEAL_MS) {
         set("meta/round", roundNo() + 1);
         set("meta/roundStartedAt", Date.now());
