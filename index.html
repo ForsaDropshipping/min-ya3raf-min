@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08070F">
 <title>مين يعرف مين</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,6 +10,12 @@
 <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#F2A93B">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-title" content="مين يعرف مين">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <style>
@@ -1295,7 +1300,7 @@ window.STICKERS = [
     });
   }
   /* ---------------- أصوات بسيطة من غير ملفات ---------------- */
-  var BUILD = "v5";
+  var BUILD = "v6";
   var AC = null, MUTED = false;
   try { MUTED = localStorage.getItem("mq_mute") === "1"; } catch (e) {}
   function ac() {
@@ -1307,14 +1312,19 @@ window.STICKERS = [
     var a = ac(); if (!a) return;
     try {
       if (a.state === "suspended") a.resume();
-      var b = a.createBuffer(1, 1, 22050), src = a.createBufferSource();
-      src.buffer = b; src.connect(a.destination); src.start(0);
+      var b = a.createBuffer(1, 1, a.sampleRate || 44100), src = a.createBufferSource();
+      src.buffer = b; src.connect(a.destination);
+      try { src.start(0); } catch (e2) { src.start(); }
     } catch (e) {}
     window.__audioState = a.state;
+    setTimeout(function () { window.__audioState = a.state; }, 350);
   }
-  document.addEventListener("pointerdown", unlockAudio, { once: false, passive: true });
-  document.addEventListener("touchstart", unlockAudio, { once: false, passive: true });
-  document.addEventListener("click", unlockAudio, { once: false, passive: true });
+  /* الآيفون بيفضل قافل الصوت لحد لمسة حقيقية، فبنفتحه على أي نوع لمس */
+  ["pointerdown", "pointerup", "touchstart", "touchend", "click", "keydown"].forEach(function (ev) {
+    try { document.addEventListener(ev, unlockAudio, { once: false, passive: true }); }
+    catch (e) { document.addEventListener(ev, unlockAudio, false); }
+  });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) unlockAudio(); });
   function tone(freq, dur, type, gain, delay) {
     var a = ac(); if (!a || MUTED) return;
     if (a.state === "suspended") { try { a.resume(); } catch (e) {} }
@@ -1770,7 +1780,9 @@ window.STICKERS = [
         (S.installHint ? '<p class="hint center">' + S.installHint + '</p>' : '')) +
       '<button class="btn btn-solo" data-t="solo">العب لوحدك · تجربة</button>' +
       '<button class="btn btn-ghost" data-t="soundtest">🔊 جرّب الصوت</button>' +
+      '<button class="btn btn-ghost small" data-t="forceupdate">حدّث النسخة · ' + BUILD + '</button>' +
       (S.soundMsg ? '<p class="hint center" data-t="soundmsg">' + esc(S.soundMsg) + '</p>' : '') +
+      (S.forceMsg ? '<p class="hint center">' + esc(S.forceMsg) + '</p>' : '') +
       '</div></div>' +
       '<p class="foot">لعبة لشخصين · من غير تحميل ولا حساب · نسخة ' + BUILD + '</p></div>';
   }
@@ -2381,7 +2393,9 @@ window.STICKERS = [
         dp.prompt();
         dp.userChoice && dp.userChoice.then(function () { window.__deferredPrompt = null; });
       } else {
-        S.installHint = "من كروم: النقط التلاتة فوق يمين ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». لو اللينك فاتح جوه تليجرام، اختار الأول «فتح في المتصفح».";
+        S.installHint = isIOS()
+          ? "التثبيت على الآيفون من سفاري بس: افتح اللينك في سفاري، اضغط زرار المشاركة (المربع اللي فوقه سهم)، وبعدين «إضافة إلى الشاشة الرئيسية». كروم على الآيفون مش بيثبّت تطبيقات."
+          : "من كروم: النقط التلاتة فوق يمين ← «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». لو اللينك فاتح جوه تليجرام، اختار الأول «فتح في المتصفح».";
         render();
       }
     }
@@ -2486,6 +2500,20 @@ window.STICKERS = [
     else if (t === "join") joinRoom();
     else if (t === "submit") submitAnswer();
     else if (t === "avatar") pickAvatar();
+    else if (t === "forceupdate") {
+      S.forceMsg = "بنجيب النسخة الجديدة…";
+      S.renderKey = null; render();
+      var go = function () { location.replace(location.pathname + "?v=" + Date.now()); };
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          navigator.serviceWorker.getRegistrations().then(function (rs) {
+            return Promise.all(rs.map(function (r) { return r.unregister(); }));
+          }).then(function () {
+            return caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); });
+          }).then(go).catch(go);
+        } else { go(); }
+      } catch (e) { go(); }
+    }
     else if (t === "soundtest") {
       MUTED = false; try { localStorage.setItem("mq_mute", "0"); } catch (e) {}
       unlockAudio();
@@ -2582,6 +2610,12 @@ window.STICKERS = [
     window.__deferredPrompt = e;
     try { render(); } catch (er) {}
   });
+  function isIOS() {
+    try {
+      var ua = navigator.userAgent || "";
+      return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    } catch (e) { return false; }
+  }
   function isStandalone() {
     try { return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true; } catch (e) { return false; }
   }
