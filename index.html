@@ -1626,6 +1626,10 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   .screen[data-screen="reveal"] .stamp { padding: 4px 8px; font-size: 12px; }
 }
 
+/* صورة السؤال: تملأ عرض الكارت أو تتوسّط، مفيش فراغ أبيض على جنب */
+.artwrap { display: flex; align-items: center; justify-content: center; background: #E9ECFB; }
+.artwrap img, .artwrap .phart { width: 100%; height: 100%; object-fit: cover; display: block; margin: 0 auto; }
+
 </style>
 </head>
 <body>
@@ -4240,7 +4244,7 @@ window.STICKERS = [
     var st = { val: null, s: null, e: null, focus: false, scrolls: [] };
     var inp = app.querySelector('[data-t="chatt"]');
     if (inp) {
-      st.val = inp.value;
+      st.val = S.chatJustSent ? null : inp.value;
       try { st.s = inp.selectionStart; st.e = inp.selectionEnd; } catch (er) {}
       st.focus = document.activeElement === inp;
     }
@@ -4255,6 +4259,7 @@ window.STICKERS = [
     if (!st) return;
     var inp = app.querySelector('[data-t="chatt"]');
     if (inp) {
+      if (st.val == null && S.chatJustSent) inp.value = "";
       if (st.val != null && inp.value !== st.val) inp.value = st.val;
       if (st.val) S.chatDraft = st.val;
       try { if (st.s != null) { inp.selectionStart = st.s; inp.selectionEnd = st.e; } } catch (er) {}
@@ -4787,9 +4792,13 @@ window.STICKERS = [
       var inp = app.querySelector('[data-t="chatt"]');
       var v = inp ? inp.value.trim() : "";
       if (!v) return;
-      sendText(v);
       S.chatDraft = "";
+      S.chatJustSent = true;
       if (inp) { inp.value = ""; inp.style.height = "40px"; }
+      sendText(v);
+      var nInp = app.querySelector('[data-t="chatt"]');
+      if (nInp) { nInp.value = ""; try { nInp.focus(); } catch (e) {} }
+      S.chatJustSent = false;
       S.stkBar = false; S.chatOpen = false; S.renderKey = null;
       render();
     }
