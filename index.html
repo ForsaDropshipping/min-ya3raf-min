@@ -1838,6 +1838,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   .burstbit { display: none !important; }
 }
 
+/* التايمر حبة صغيرة على قد الرقم والمسار، مش شريط بعرض الشاشة */
+.timerline { width: auto !important; align-self: flex-start !important; display: inline-flex !important;
+  gap: 8px !important; padding: 0 12px !important; }
+.timerline .timerbar { flex: 0 0 64px !important; width: 64px !important; }
+.navrow .mutebtn { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; }
+
 </style>
 </head>
 <body>
@@ -3191,6 +3197,9 @@ window.STICKERS = [
     else if (kind === "rate") { tone(760, 0.1, "sine", 0.1, 0); tone(980, 0.14, "sine", 0.09, 0.1); }
     else if (kind === "tick") { tone(1200, 0.05, "square", 0.05, 0); }
     else if (kind === "sting") { tone(392, 0.1, "triangle", 0.12, 0); tone(587, 0.1, "triangle", 0.12, 0.09); tone(784, 0.26, "triangle", 0.12, 0.18); }
+    else if (kind === "tap") { tone(320, 0.035, "sine", 0.05, 0); }
+    else if (kind === "select") { tone(620, 0.07, "triangle", 0.09, 0); tone(780, 0.08, "triangle", 0.08, 0.05); }
+    else if (kind === "stamp") { tone(150, 0.09, "square", 0.1, 0); tone(90, 0.14, "sine", 0.09, 0.04); }
   }
   function toggleMute() {
     MUTED = !MUTED;
@@ -3645,14 +3654,15 @@ window.STICKERS = [
         '<span class="navsp"></span></div>';
     }
     if (!inRoom || ph0 === "home") return '<div class="navrow"><span class="navsp"></span></div>';
+    var muteBtn = '<button class="navbtn mutebtn" data-t="mute" aria-label="الصوت">' + icon(MUTED ? "mute" : "sound", 16) + '</button>';
     var running = !!(meta() && meta().roundStartedAt) && (ph0 === "play" || ph0 === "rate" || ph0 === "reveal" || ph0 === "result");
     if (running) {
-      return '<div class="navrow"><span class="navsp"></span>' + connPill() +
+      return '<div class="navrow">' + muteBtn + '<span class="navsp"></span>' + connPill() +
         '<button class="navbtn danger" data-t="navexit"><span>خروج</span></button></div>';
     }
     return '<div class="navrow">' +
       '<button class="navbtn" data-t="navback">' + icon("back", 16) + '<span>رجوع</span></button>' +
-      '<span class="navsp"></span>' + connPill() + '</div>';
+      '<span class="navsp"></span>' + connPill() + muteBtn + '</div>';
   }
 
   function topbar() {
