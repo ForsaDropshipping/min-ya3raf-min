@@ -1560,6 +1560,18 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   .screen[data-screen="reveal"] .nextline { font-size: 11px; }
 }
 
+/* شاشة الانتظار: كود الغرفة + مخرج */
+.roomcode { display: inline-flex; align-items: center; gap: 8px; background: #FFFFFF; border: 2.5px solid var(--line);
+  border-radius: 12px; padding: 6px 12px; margin: 6px auto 2px; box-shadow: 4px 4px 0 var(--line); }
+.roomcode span { font-size: 11px; color: #6E6AA6; }
+.roomcode b { font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-size: 18px; letter-spacing: 2px; color: var(--ink); }
+.screen[data-screen="pickwait"] .mrow { display: flex; gap: 8px; margin-top: 8px; }
+.screen[data-screen="pickwait"] .btn { padding: 10px 14px; font-size: 13px; }
+
+.connpill { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+  background: #FFE1E7; color: #B3122F; border: 2px solid #F3B7C2; }
+.connpill.on { background: #DFFBEE; color: #0B7A57; border-color: #A9E7CE; }
+
 </style>
 </head>
 <body>
@@ -2129,6 +2141,29 @@ window.BANK = (window.BANK || []).concat([
 ]);
 if (window.CATS) window.CATS.num = { name: "الأقرب يكسب", color: "#4CD7A5", color2: "#1FA97C", art: "science", hidden: true };
 
+window.BANK = (window.BANK || []).concat([
+  { id: "r61", cat: "riddles", type: "known", q: "حاجة بتكبر لما تنقص، إيه هي؟", a: ["العمر", "عمر", "السن"] },
+  { id: "r62", cat: "riddles", type: "known", q: "إيه اللي بيسمع من غير ودان وبيتكلم من غير لسان؟", a: ["التليفون", "تليفون", "الموبايل", "موبايل"] },
+  { id: "r63", cat: "riddles", type: "known", q: "حاجة كل ما شيلت منها حاجة زادت، إيه هي؟", a: ["الحفرة", "حفرة", "الحفره", "حفره"] },
+  { id: "r64", cat: "riddles", type: "known", q: "إيه اللي ليه رقبة ومالوش راس؟", a: ["القزازة", "قزازة", "الزجاجة", "الزجاجه"] },
+  { id: "r65", cat: "riddles", type: "known", q: "إيه اللي بيمشي وبيوقف في مكانه؟", a: ["الساعة", "ساعة", "العقارب"] },
+  { id: "r66", cat: "riddles", type: "known", q: "إيه اللي بيتكسر لما تنطق اسمه؟", a: ["السكوت", "سكوت", "الصمت", "صمت"] },
+  { id: "r67", cat: "riddles", type: "known", q: "حاجة في البيت وبره البيت، وبتاخد مكان من غير ما تتحرك؟", a: ["الباب", "باب"] },
+  { id: "r68", cat: "riddles", type: "known", q: "إيه اللي بيغطي كل حاجة ومالوش ظل؟", a: ["المية", "ميه", "الماء", "ماء"] },
+  { id: "r69", cat: "riddles", type: "known", q: "إيه اللي بيشرب من غير ما يعطش؟", a: ["التراب", "تراب", "الطين", "طين"] },
+  { id: "r70", cat: "riddles", type: "known", q: "إيه اللي عنده سنين كتير ومالوش ضرس؟", a: ["الشجرة", "شجرة", "النخلة"] },
+  { id: "r71", cat: "riddles", type: "known", q: "إيه اللي بيلبس طربوش أحمر وبيتسحب من ديله؟", a: ["الدبوس", "دبوس", "الابرة"] },
+  { id: "r72", cat: "riddles", type: "known", q: "إيه اللي بيطلع من غير ما ينزل؟", a: ["الشمس", "شمس", "النهار"] },
+  { id: "r73", cat: "riddles", type: "known", q: "حاجة لو حطيتها في المية ما بتتبلش؟", a: ["الزيت", "زيت"] },
+  { id: "r74", cat: "riddles", type: "known", q: "إيه اللي بيعدي عليك وانت مش شايفه، وبيغير كل حاجة؟", a: ["الوقت", "وقت", "الزمن"] },
+  { id: "r75", cat: "riddles", type: "known", q: "إيه اللي بيجري ومالوش رجلين؟", a: ["المية", "ميه", "الماء", "النهر"] },
+  { id: "r76", cat: "riddles", type: "known", q: "إيه اللي بيطير وماله ريش؟", a: ["الطايرة", "طايرة", "الطائرة", "البالون"] },
+  { id: "r77", cat: "riddles", type: "known", q: "إيه اللي بيفتح بيته ويقفل على نفسه؟", a: ["البيضة", "بيضة", "البيض"] },
+  { id: "r78", cat: "riddles", type: "known", q: "حاجة لو قربت منها بتبعد، ولو بعدت عنها بتقرب؟", a: ["الأفق", "افق", "الظل"] },
+  { id: "r79", cat: "riddles", type: "known", q: "إيه اللي بيكبر كل ما تحط فيه مية؟", a: ["القطن", "قطن", "الإسفنجة", "اسفنجة"] },
+  { id: "r80", cat: "riddles", type: "known", q: "إيه اللي بينور وانت مش شايفه في الضلمة؟", a: ["النجوم", "نجوم", "النجمة", "النجمه"] },
+]);
+
 /* stickers.js */
 /* ستيكرز مرسومة (SVG) علشان تظهر زي بعضها على أي موبايل */
 window.STICKERS = [
@@ -2356,6 +2391,7 @@ window.STICKERS = [
   "use strict";
 
   function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+  function dlog() { try { if (location.search.indexOf("dbg") >= 0) console.log.apply(console, ["[sync]"].concat([].slice.call(arguments))); } catch (e) {} }
 
   function applyPath(doc, path, value) {
     var parts = String(path).split("/").filter(Boolean);
@@ -2533,11 +2569,18 @@ window.STICKERS = [
 
     if (window.Peer) start();
     else {
-      var s = document.createElement("script");
-      s.src = "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
-      s.onload = start;
-      s.onerror = function () { onStatus("offline"); };
-      document.head.appendChild(s);
+      var urls = ["https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js", "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"];
+      var ui = 0;
+      (function tryPeer() {
+        if (ui >= urls.length) { onStatus("failed"); return; }
+        var s = document.createElement("script");
+        var done = false;
+        s.src = urls[ui++];
+        s.onload = function () { if (!done) { done = true; start(); } };
+        s.onerror = function () { if (!done) { done = true; tryPeer(); } };
+        setTimeout(function () { if (!done && !window.Peer) { done = true; tryPeer(); } }, 7000);
+        document.head.appendChild(s);
+      })();
     }
 
     return {
@@ -2559,22 +2602,56 @@ window.STICKERS = [
   /* ---------- mqtt: ترحيل عبر وسيط عام مجاني (بدون حساب) ----------
      الاتنين بيتصلوا بـ WSS بالوسيط، فمش محتاجين TURN ولا IP عام.
      الرسائل كلها JSON على توبيك الغرفة، واللي بعتها بيتجاهلها. */
-  var MQ_BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+  var MQ_BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
 
-  function MqttSync(room, role, onDoc, onStatus) {
-    var doc = {}, pending = [], client = null, ready = false, brokerIdx = 0, destroyed = false;
+  function MqttSync(room, role, onDoc, onStatus, onFail) {
+    var doc = {}, pending = [], client = null, ready = false, brokerIdx = 0, destroyed = false, fails = 0, everReady = false;
     var me = role + "-" + Math.random().toString(36).slice(2, 9);
     var topic = "mqgame/" + String(room).toLowerCase();
     var isHost = role === "A";
     var LS = "mq_doc_" + String(room).toUpperCase();
-    try { var saved = localStorage.getItem(LS); if (saved) doc = JSON.parse(saved) || {}; } catch (e) {}
+    var gotDoc = false, lastDocAt = 0, askTimer = null, beatTimer = null, watchTimer = null;
+    /* استرجاع الحالة المحفوظة بس لو إحنا فعلاً راجعين لنفس الغرفة في نفس الجلسة */
+    try {
+      var rs = JSON.parse(sessionStorage.getItem("mq_session") || "null");
+      if (rs && String(rs.code || "").toUpperCase() === String(room).toUpperCase()) {
+        var saved = localStorage.getItem(LS);
+        if (saved) doc = JSON.parse(saved) || {};
+      }
+    } catch (e) {}
     function save() { try { localStorage.setItem(LS, JSON.stringify(doc)); } catch (e) {} }
     if (Object.keys(doc).length) setTimeout(function () { onDoc(clone(doc)); }, 0);
 
-    function pub(obj) {
-      if (!client || !ready) return;
+    function pub(obj, opts) {
+      if (!client || !ready) return false;
       obj.from = me;
-      try { client.publish(topic, JSON.stringify(obj), { qos: 0 }); } catch (e) {}
+      try { client.publish(topic, JSON.stringify(obj), opts || { qos: 1 }); return true; } catch (e) { return false; }
+    }
+    /* الحالة الكاملة: المضيف بيبعتها كل شوية، فأي رسالة ضايعة بتتصلح لوحدها */
+    function fullDoc() { if (isHost) pub({ t: "doc", doc: doc }); }
+    /* الضيف بيسأل عن الحالة لحد ما تيجي — مش مرة واحدة وبس */
+    function askDoc() {
+      if (isHost || destroyed || !ready) return;
+      pub({ t: "hi", role: role });
+    }
+    function startAsk() {
+      if (isHost || askTimer) return;
+      askTimer = setInterval(function () {
+        if (destroyed) return;
+        if (!ready) { forceReconnect(); return; }
+        if (!gotDoc || Date.now() - lastDocAt > 15000) askDoc();
+      }, 2000);
+    }
+    function stopAsk() { if (askTimer) { clearInterval(askTimer); askTimer = null; } }
+    function startBeat() {
+      if (!isHost || beatTimer) return;
+      beatTimer = setInterval(function () { if (ready && !destroyed) fullDoc(); }, 6000);
+    }
+    function forceReconnect() {
+      if (destroyed) return;
+      try { client && client.end(true); } catch (e) {}
+      ready = false;
+      connect();
     }
     function flush() {
       var batch = pending.slice(); pending = [];
@@ -2593,7 +2670,9 @@ window.STICKERS = [
       if (m.t === "doc") {
         doc = m.doc || {};
         pending.forEach(function (p) { applyPath(doc, p.path, p.value); });
-        save(); onDoc(clone(doc)); flush(); return;
+        save(); onDoc(clone(doc)); flush();
+        gotDoc = true; lastDocAt = Date.now();
+        return;
       }
       if (m.t === "set") {
         applyPath(doc, m.path, m.value);
@@ -2609,11 +2688,23 @@ window.STICKERS = [
 
     function loadLib(cb) {
       if (window.mqtt) return cb(true);
-      var s = document.createElement("script");
-      s.src = "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";
-      s.onload = function () { cb(true); };
-      s.onerror = function () { cb(false); };
-      document.head.appendChild(s);
+      var urls = [
+        "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js",
+        "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"
+      ];
+      var i = 0;
+      function tryOne() {
+        if (i >= urls.length) { dlog("mqtt lib failed"); cb(false); return; }
+        var src = urls[i++];
+        var s = document.createElement("script");
+        var done = false;
+        s.src = src;
+        s.onload = function () { if (!done) { done = true; cb(true); } };
+        s.onerror = function () { if (!done) { done = true; dlog("lib error", src); tryOne(); } };
+        setTimeout(function () { if (!done && !window.mqtt) { done = true; dlog("lib timeout", src); tryOne(); } }, 7000);
+        document.head.appendChild(s);
+      }
+      tryOne();
     }
 
     function connect() {
@@ -2622,28 +2713,56 @@ window.STICKERS = [
       var url = MQ_BROKERS[brokerIdx % MQ_BROKERS.length];
       var c;
       try {
-        c = window.mqtt.connect(url, { connectTimeout: 7000, reconnectPeriod: 0, clean: true, clientId: "mq" + Math.random().toString(16).slice(2, 10) });
+        c = window.mqtt.connect(url, { connectTimeout: 7000, reconnectPeriod: 0, clean: true, keepalive: 30, clientId: "mq" + Math.random().toString(16).slice(2, 10) });
       } catch (e) { onStatus("offline"); return; }
       client = c;
+      var started = Date.now();
       c.on("connect", function () {
-        ready = true;
+        dlog("connect", url, "after", Date.now() - started);
+        ready = true; everReady = true; fails = 0;
         onStatus("online");
-        c.subscribe(topic, { qos: 0 }, function () { pub({ t: "hi", role: role }); flush(); });
+        c.subscribe(topic, { qos: 1 }, function () {
+          if (isHost) { fullDoc(); startBeat(); }
+          else { askDoc(); startAsk(); }
+          flush();
+        });
       });
       c.on("message", function (tp, payload) { onMsg(payload.toString()); });
-      c.on("error", function () {});
+      c.on("error", function (e) { dlog("error", String(e && e.message || e)); });
       c.on("close", function () {
+        dlog("close", url, "after", Date.now() - started);
         ready = false;
         if (destroyed) return;
-        onStatus("offline");
+        fails++;
+        onStatus(everReady ? "offline" : "failed");
+        if (!everReady && fails >= 3 && typeof onFail === "function") { destroyed = true; onFail(); return; }
         brokerIdx++;
-        setTimeout(connect, 1500);
+        setTimeout(connect, 1200);
       });
+      setTimeout(function () {
+        if (destroyed || ready) return;
+        fails++;
+        onStatus(everReady ? "offline" : "failed");
+        if (!everReady && fails >= 3 && typeof onFail === "function") { destroyed = true; try { c.end(true); } catch (e) {} onFail(); return; }
+        try { c.end(true); } catch (e) {}
+        brokerIdx++;
+        connect();
+      }, 5500);
     }
 
     loadLib(function (ok) {
-      if (!ok) { onStatus("offline"); return; }
+      if (!ok) { onStatus("failed"); if (typeof onFail === "function") { destroyed = true; onFail(); } return; }
       connect();
+      watchTimer = setInterval(function () {
+        if (destroyed) return;
+        if (!client || !client.connected) forceReconnect();
+      }, 5000);
+      document.addEventListener("visibilitychange", function () {
+        if (destroyed || document.visibilityState !== "visible") return;
+        if (!client || !client.connected) forceReconnect();
+        else if (isHost) fullDoc(); else askDoc();
+      });
+      window.addEventListener("online", function () { forceReconnect(); });
     });
 
     return {
@@ -2655,13 +2774,20 @@ window.STICKERS = [
           else pub({ t: "set", path: path, value: value });
         } else pending.push({ path: path, value: value });
       },
-      close: function () { destroyed = true; try { client && client.end(true); } catch (e) {} }
+      resync: function () { if (isHost) fullDoc(); else askDoc(); },
+      close: function () {
+        destroyed = true;
+        stopAsk();
+        if (beatTimer) clearInterval(beatTimer);
+        if (watchTimer) clearInterval(watchTimer);
+        try { client && client.end(true); } catch (e) {}
+      }
     };
   }
 
   window.createSync = function (opts) {
     var room = opts.room, role = opts.role, onDoc = opts.onDoc, onStatus = opts.onStatus || function () {};
-    if (opts.kind === "mqtt") return MqttSync(room, role, onDoc, onStatus);
+    if (opts.kind === "mqtt") return MqttSync(room, role, onDoc, onStatus, opts.onFail);
     if (opts.kind === "ws") return WsSync(opts.url, room, role, onDoc, onStatus);
     if (opts.kind === "local") return LocalSync(room, onDoc, onStatus);
     return PeerSync(room, role, onDoc, onStatus);
@@ -2714,7 +2840,11 @@ window.STICKERS = [
 
   var urlRoom = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
   var FORCE_Q = params.get("q") || "";
-  var SYNC_KIND = params.get("sync") || (location.protocol === "file:" ? "local" : "mqtt");
+  var RELAY = params.get("relay") || "mqtt";
+  var SYNC_KIND = params.get("sync") || (location.protocol === "file:" ? "local" : RELAY);
+  function roomLink(code) {
+    return location.origin + location.pathname + "?room=" + (code || S.code || "") + (RELAY === "peer" ? "&relay=peer" : "");
+  }
   var WS_URL = params.get("ws") || ((location.protocol === "https:" ? "wss:" : "ws:") + "//" + location.host + "/relay");
 
   var BYID = {};
@@ -3059,10 +3189,18 @@ window.STICKERS = [
   }
 
   /* ---------------- المزامنة ---------------- */
-  function startSync() {
+  function startSync(kind) {
+    kind = kind || SYNC_KIND;
     if (S.sync) { try { S.sync.close(); } catch (e) {} }
     S.sync = window.createSync({
-      kind: SYNC_KIND, url: WS_URL, room: S.code, role: S.role,
+      kind: kind, url: WS_URL, room: S.code, role: S.role,
+      onFail: function () {
+        if (kind !== "mqtt") { S.status = "failed"; update(); return; }
+        RELAY = "peer";
+        try { history.replaceState({}, "", "?room=" + S.code + "&r=" + S.role + "&relay=peer"); } catch (e) {}
+        S.status = "peer";
+        startSync("peer");
+      },
       onDoc: function (doc) {
         var prevTyping = (players()[other(S.role)] || {}).typing;
         var prevRound = roundNo();
@@ -3238,18 +3376,33 @@ window.STICKERS = [
   }
 
   /* ---------------- الواجهة ---------- */
+  function statusText() {
+    var st = S.status;
+    if (st === "online") return "متصل";
+    if (st === "peer") return "متصل (طريقة تانية)";
+    if (st === "failed") return "السيرفر مش راضي يوصل";
+    if (st === "offline") return "الاتصال اتقطع";
+    return "بيتصل…";
+  }
+  function connPill() {
+    if (!S.code || S.solo) return '';
+    var st = S.status;
+    var on = st === "online";
+    var txt = on ? "متصل" : (st === "connecting" ? "بيتوصل" : "مش متصل");
+    return '<span class="connpill' + (on ? " on" : "") + '" data-t="connpill">' + txt + '</span>';
+  }
   function navRow() {
     var ph0 = S.panel || phase();
     var inRoom = !!(S.role && (S.code || S.solo));
     if (!inRoom || ph0 === "home" || ph0 === "join") return '<div class="navrow"><span class="navsp"></span></div>';
     var running = !!(meta() && meta().roundStartedAt) && (ph0 === "play" || ph0 === "rate" || ph0 === "reveal" || ph0 === "result");
     if (running) {
-      return '<div class="navrow"><span class="navsp"></span>' +
+      return '<div class="navrow"><span class="navsp"></span>' + connPill() +
         '<button class="navbtn danger" data-t="navexit"><span>خروج</span></button></div>';
     }
     return '<div class="navrow">' +
       '<button class="navbtn" data-t="navback">' + icon("back", 16) + '<span>رجوع</span></button>' +
-      '<span class="navsp"></span></div>';
+      '<span class="navsp"></span>' + connPill() + '</div>';
   }
 
   function topbar() {
@@ -3310,7 +3463,7 @@ window.STICKERS = [
   function chatThread() {
     var list = allMsgs();
     return '<div class="dockbody">' +
-      '<div class="docknote">' + (S.solo ? "وضع التجربة · رسايلك مش بتتبعت لحد" : (S.status === "online" ? "متصل" : "بيتصل…")) + '</div>' +
+      '<div class="docknote">' + (S.solo ? "وضع التجربة · رسايلك مش بتتبعت لحد" : statusText()) + '</div>' +
       '<div class="sheetlist" data-t="msglist">' +
       (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة</div>') +
       '</div></div>';
@@ -3369,7 +3522,7 @@ window.STICKERS = [
       return '<div class="screen" data-screen="lobby"><div class="hero"><div class="logo pulse">' + ART.logo() + '</div>' +
         '<h1>بندخل الغرفة…</h1><p class="sub">لو وقفت هنا، اتأكد إن الكود صح وإن صاحبك لسه فاتح الغرفة: <b class="mono">' + esc(S.code) + '</b></p></div></div>';
     }
-    var link = location.origin + location.pathname + "?room=" + S.code;
+    var link = roomLink(S.code);
     var waiting = !bothIn();
     var me = players()[S.role] || {};
     return '<div class="screen" data-screen="lobby">' + navRow() +
@@ -3386,7 +3539,7 @@ window.STICKERS = [
       '</div>' +
       '<div class="waiting">' + (waiting ? "مستنيين صاحبك" : "بنبدأ") + '<span class="dots"><i></i><i></i><i></i></span></div>' +
       '</div></div>' +
-      '<p class="foot">الحالة: ' + (S.status === "online" ? "متصل" : "بيتصل…") + '</p></div>';
+      '<p class="foot">الحالة: ' + statusText() + '</p></div>';
   }
 
   function creditFor(id) {
@@ -3433,9 +3586,22 @@ window.STICKERS = [
 
   /* ---------------- اختيار اللعبة والفئات ---------------- */
   function waitingBox(title, sub) {
-    return '<div class="screen" data-screen="pickwait"><div class="hero"><div class="logo pulse">' + ART.logo() + '</div>' +
+    var st = S.status;
+    var connLine = st === "online" ? "متصل. مستنيين صاحبك."
+      : st === "peer" ? "متصل بطريقة تانية. مستنيين صاحبك."
+      : st === "failed" ? "السيرفر مش راضي يستجيب… بنجرب طريقة تانية."
+      : st === "offline" ? "الاتصال اتقطع… بنحاول نوصل تاني."
+      : "بنتوصل بالسيرفر…";
+    var codeLine = S.code ? '<div class="roomcode"><span>كود الغرفة</span><b>' + esc(S.code) + '</b></div>' : '';
+    return '<div class="screen" data-screen="pickwait">' + navRow() +
+      '<div class="hero"><div class="logo pulse">' + ART.logo() + '</div>' +
       '<h1>' + esc(title) + '</h1><p class="sub">' + esc(sub) + '</p></div>' +
-      '<div class="mid center"><div class="card center"><div class="waiting">مستنيين صاحبك<span class="dots"><i></i><i></i><i></i></span></div></div></div></div>';
+      '<div class="mid center"><div class="card center"><div class="waiting">مستنيين صاحبك<span class="dots"><i></i><i></i><i></i></span></div>' +
+      codeLine +
+      '<p class="hint" data-t="connline">' + esc(connLine) + '</p>' +
+      '<div class="mrow"><button class="btn btn-primary" data-t="sharecode">ابعت اللينك تاني</button>' +
+      '<button class="btn btn-ghost" data-t="resync">حاول توصل</button></div>' +
+      '</div></div></div>';
   }
 
   function screenGames() {
@@ -3826,7 +3992,7 @@ window.STICKERS = [
   function chatSheet() {
     var list = allMsgs(), rec = S.rec;
     return '<div class="sheet" data-t="sheet">' +
-      '<div class="sheethead"><b>الشات</b><span class="tiny">' + (S.solo ? "وضع التجربة · رسايلك مش بتتبعت لحد" : (S.status === "online" ? "متصل" : "بيتصل…")) + '</span>' +
+      '<div class="sheethead"><b>الشات</b><span class="tiny">' + (S.solo ? "وضع التجربة · رسايلك مش بتتبعت لحد" : statusText()) + '</span>' +
       '<button class="sheetclose" data-t="closeinline">✕</button></div>' +
       '<div class="sheetlist" data-t="msglist">' +
       (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة</div>') +
@@ -3849,7 +4015,7 @@ window.STICKERS = [
       '<button class="backbtn" data-t="closechat">→</button>' +
       '<div class="chattitle">' + ART.avatar(players()[other(S.role)] || {}, other(S.role), 28) +
       '<b>' + esc(nameOf(other(S.role))) + '</b></div>' +
-      '<span class="tiny">' + (S.status === "online" ? "متصل" : "بيتصل…") + '</span>' +
+      '<span class="tiny">' + statusText() + '</span>' +
       '</div>' +
       '<div class="msglist" data-t="msglist">' +
       (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة</div>') +
@@ -3887,6 +4053,7 @@ window.STICKERS = [
       if (m2.roundStartedAt && roundNo() < totalRounds()) { S.panel = null; S.renderKey = null; render(); return; }
       S.panel = "lobby"; S.renderKey = null; render(); return;
     }
+    if (p === "pickwait") { leaveRoom(); return; }
     if (p === "lobby") { leaveRoom(); return; }
     if (p === "join") { S.error = null; try { history.replaceState({}, "", location.pathname); } catch (e) {} S.renderKey = null; render(); return; }
   }
@@ -4268,6 +4435,11 @@ window.STICKERS = [
         nameOf("A") + " " + sc2.pts.A + " · " + nameOf("B") + " " + sc2.pts.B + "\n" +
         (wn ? nameOf(wn) + " كسب 🏆" : "تعادل 🤝") + "\nالعبوا انتو كمان: " + location.origin + location.pathname);
     }
+    else if (t === "resync") { if (S.sync && S.sync.resync) S.sync.resync(); }
+    else if (t === "sharecode") {
+      var lk = roomLink(S.code);
+      shareText("يلا نلعب «مين يعرف مين» — افتح اللينك وادخل الغرفة " + (S.code || "") + ":\n" + lk);
+    }
     else if (t === "mute") toggleMute();
     else if (t === "pickgame") {
       var gk = el.getAttribute("data-g"), fam = null;
@@ -4391,7 +4563,7 @@ window.STICKERS = [
         set("ratings/" + r, { by: other(guesserOf(r)), mark: parseInt(el.getAttribute("data-n"), 10), at: Date.now() });
       }
     } else if (t === "copy") {
-      var link = location.origin + location.pathname + "?room=" + S.code;
+      var link = roomLink(S.code);
       var done = function () { el.textContent = "اتنسخ ✓"; setTimeout(function () { el.textContent = "انسخ اللينك"; }, 1800); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, done);
       else { var ta = document.createElement("textarea"); ta.value = link; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (er) {} document.body.removeChild(ta); done(); }
