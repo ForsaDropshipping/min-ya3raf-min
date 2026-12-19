@@ -1032,6 +1032,36 @@ body::after {
 .screen.play .dock, .screen[data-screen="reveal"] .dock { flex: 0 0 auto; max-height: none; }
 .stickergrid { max-height: 46px; overflow-y: auto; }
 
+/* ---------- شريط التنقل الموحد: رجوع + خروج في نفس الركن كل شاشة ---------- */
+.navrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex: 0 0 auto; width: 100%; padding: 0 2px; }
+.navbtn {
+  display: inline-flex; align-items: center; gap: 4px; height: 27px; padding: 0 10px;
+  border-radius: 999px; border: 2.5px solid var(--line); background: #FFFFFF; color: #14142B;
+  font: inherit; font-size: 11.5px; font-weight: 800; box-shadow: 1.5px 1.5px 0 var(--line); cursor: pointer;
+}
+.navbtn svg { width: 14px; height: 14px; transform: scaleX(-1); }
+.navbtn.danger { background: #FFE3E3; border-color: #B23B3B; color: #8E2020; box-shadow: 1.5px 1.5px 0 #B23B3B; }
+.navbtn:active { transform: translate(1.5px, 1.5px); box-shadow: none; }
+.navsp { flex: 1 1 auto; }
+
+/* ---------- الإجابات دايمًا مع السؤال في نفس الشاشة ---------- */
+.screen.play .qrow { flex: 1 1 auto; min-height: 0; }
+.screen.play .artwrap { max-height: 34vh; }
+.screen.play .q-card { max-height: 100%; }
+.screen.play .answerbar { min-height: 56px; }
+@media (max-height: 740px) {
+  .screen.play .dock .sheetlist, .screen[data-screen="reveal"] .dock .sheetlist { min-height: 150px; }
+  .screen.play .artwrap { max-height: 21vh; }
+  .screen.play .q-card .credit { display: none; }
+  .screen.play .q-card .q { font-size: 15px; }
+  .navbtn { height: 25px; font-size: 11px; }
+}
+
+/* الكارت ميتعداش عمودُه */
+.screen.play .q-card, .screen[data-screen="reveal"] .q-card { min-width: 0; width: 100%; }
+.screen.play .artwrap img, .screen[data-screen="reveal"] .artwrap img { width: 100%; max-width: 100%; height: 100%; object-fit: cover; display: block; }
+.screen.play .artwrap { flex: 1 1 auto; min-height: 44px; }
+
 </style>
 </head>
 <body>
@@ -2311,8 +2341,8 @@ window.STICKERS = [
     try { history.pushState({ mq: 1 }, "", location.search || "?"); } catch (e) {}
   }
   window.addEventListener("popstate", function () {
-    try { history.pushState({ mq: 1 }, "", location.search || "?"); } catch (e) {}
-    render();
+    stay();
+    navBack();
   });
   function resumeIfPossible() {
     var sess = loadSession();
@@ -2446,6 +2476,17 @@ window.STICKERS = [
   }
 
   /* ---------------- الواجهة ---------- */
+  function navRow() {
+    var ph0 = S.panel || phase();
+    var inRoom = !!(S.role && (S.code || S.solo));
+    var canBack = inRoom && ph0 !== "home" && ph0 !== "join";
+    var inMatch = canBack;
+    return '<div class="navrow">' +
+      (canBack ? '<button class="navbtn" data-t="navback">' + icon("back", 16) + '<span>رجوع</span></button>' : '<span class="navsp"></span>') +
+      (inMatch ? '<button class="navbtn danger" data-t="navexit"><span>خروج</span></button>' : '') +
+      '</div>';
+  }
+
   function topbar() {
     var sc = score();
     var lead = sc.pts.A === sc.pts.B ? null : (sc.pts.A > sc.pts.B ? "A" : "B");
@@ -2458,7 +2499,7 @@ window.STICKERS = [
         '<b class="pval" data-pts="' + role + '">' + sc.pts[role] + '</b>' +
         (lead === role ? '<span class="crown">' + icon("crown", 13) + '</span>' : '') + '</div>';
     }
-    return '<div class="topbar">' + chip("A") +
+    return navRow() + '<div class="topbar">' + chip("A") +
       '<div class="roundpill">' + icon("timer", 13) + '<b>' + Math.min(roundNo() + 1, totalRounds()) + '</b>/' + totalRounds() + '</div>' +
       chip("B") + '</div>';
   }
@@ -2563,7 +2604,7 @@ window.STICKERS = [
     var link = location.origin + location.pathname + "?room=" + S.code;
     var waiting = !bothIn();
     var me = players()[S.role] || {};
-    return '<div class="screen" data-screen="lobby">' +
+    return '<div class="screen" data-screen="lobby">' + navRow() +
       '<div class="hero"><div class="logo">' + ART.logo() + '</div><h1>' + (waiting ? "الغرفة جاهزة" : "يلا نبدأ") + '</h1>' +
       '<p class="sub">' + (waiting ? "ابعت اللينك لصاحبك، واللعبة هتبدأ لوحدها أول ما يدخل." : "صاحبك معاك. استعد…") + '</p></div>' +
       '<div class="mid center"><div class="card center">' +
@@ -3004,7 +3045,29 @@ window.STICKERS = [
       '</div>';
   }
 
+  function curScreen() { return S.view === "chat" ? "chat" : (S.panel || phase()); }
+  function stay() { try { history.pushState({ mq: 1 }, "", location.search || "?"); } catch (e) {} }
+  function leaveRoom() {
+    S.panel = null; S.view = null; S.solo = false; S.soloDoc = null;
+    try { localStorage.removeItem("mq_session"); } catch (e) {}
+    if (S.sync) { try { S.sync.close(); } catch (e) {} S.sync = null; }
+    S.code = null; S.role = null; S.doc = {}; S.roundSeen = -1; S.renderKey = null; S.view = null;
+    try { history.replaceState({}, "", location.pathname); } catch (e) {}
+    render();
+  }
+  function navBack() {
+    var p = curScreen();
+    if (p === "chat") { S.view = null; S.renderKey = null; render(); return; }
+    if (p === "play" || p === "rate" || p === "reveal" || p === "result" || p === "cats") {
+      S.view = null; S.panel = "games"; S.panelRound = roundNo(); S.panelAt = meta() && meta().roundStartedAt; S.renderKey = null; render(); return;
+    }
+    if (p === "games") { S.panel = "lobby"; S.renderKey = null; render(); return; }
+    if (p === "lobby") { leaveRoom(); return; }
+    if (p === "join") { S.error = null; try { history.replaceState({}, "", location.pathname); } catch (e) {} S.renderKey = null; render(); return; }
+  }
+
   function render() {
+    if (S.panel && (meta() && meta().roundStartedAt) !== (S.panelAt || null)) { S.panel = null; }
     if (S.view === "chat") {
       var key = "chat|" + allMsgs().length + "|" + (S.rec ? "rec" : "") + "|" + (S.playing || "") + "|" + (S.micErr ? 1 : 0);
       if (key === S.renderKey) { update(); return; }
@@ -3015,7 +3078,7 @@ window.STICKERS = [
       if (listEl) listEl.scrollTop = listEl.scrollHeight;
       return;
     }
-    var p = phase();
+    var p = S.panel || phase();
     if (p === "reveal" && S.revealRound !== roundNo()) { S.revealRound = roundNo(); S.revealAt = Date.now(); }
     if (p === "rate" && S.rateRound !== roundNo()) { S.rateRound = roundNo(); S.rateAt = Date.now(); }
     var key = [p, roundNo(), S.submitted ? 1 : 0, meta() && meta().roundStartedAt ? 1 : 0,
@@ -3322,6 +3385,7 @@ window.STICKERS = [
       if (isHost()) {
         var mm = meta() || {}, gsel = GAMES[mm.game] || GAMES.full;
         var rr = mm.rounds || gsel.rounds;
+        S.panel = null; S.panelAt = null;
         set("answers", null); set("ratings", null);
         set("meta/rounds", rr);
         var gk2 = (GAMES[mm.game] || {}).kind || "quiz";
@@ -3376,6 +3440,8 @@ window.STICKERS = [
     else if (t === "togglestk") { S.stkBar = !S.stkBar; S.renderKey = null; render(); }
     else if (t === "closeinline") { S.inline = false; S.renderKey = null; render(); }
     else if (t === "closechat") { S.view = null; render(); }
+    else if (t === "navback") { navBack(); }
+    else if (t === "navexit") { leaveRoom(); }
     else if (t === "sendmsg") {
       var inp = app.querySelector('[data-t="chatt"]');
       var v = inp ? inp.value.trim() : "";
