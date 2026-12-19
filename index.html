@@ -1246,6 +1246,14 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen[data-screen="play"] .mid > .q-card { flex: 1 1 auto; min-height: 0; height: auto; }
 .screen[data-screen="play"] .mid > .solo-input, .screen[data-screen="play"] .mid > .solo-two { flex: 0 0 auto; }
 
+/* الكارت على قد محتواه، ولو ضاقت الشاشة يقصّر هو مش الإجابة */
+.screen[data-screen="play"] .qrow { flex: 0 1 auto; min-height: 0; }
+.screen[data-screen="play"] .q-card { height: auto; max-height: 100%; }
+.screen[data-screen="play"] .dock { flex: 1 1 auto; max-height: 34%; }
+
+.screen[data-screen="play"] .dock { flex: 1 1 auto; max-height: 40%; }
+.screen[data-screen="play"] > .mid { justify-content: flex-start; }
+
 </style>
 </head>
 <body>
