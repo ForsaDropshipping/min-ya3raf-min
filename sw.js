@@ -1,7 +1,7 @@
 /* سيرفس وركر — نسخة 9
    الهدف: اللعبة تفتح من غير نت، وأي تحديث جديد يوصل من غير ما الكاش القديم يمسكه */
 const CACHE = "mq-v10";
-const SHELL = ["./", "./index.html", "./photos.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(

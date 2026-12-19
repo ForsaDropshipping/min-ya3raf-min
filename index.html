@@ -1402,8 +1402,41 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 </head>
 <body>
 <div id="app"></div>
-<script src="photos.js" async onload="window.__photosReady=1;window.dispatchEvent(new Event('photosready'))"></script>
-  <script>
+<script>
+/* photos-loader.js */
+/* تحميل صور الأسئلة على أجزاء: الجزء اللي فيه السؤال الحالي بس هو اللي بينزل الأول */
+(function () {
+  "use strict";
+  window.PHOTO_SRC = window.PHOTO_SRC || {};
+  var N = 6;
+  window.PHOTO_CHUNKS = N;
+  window._phLoaded = {};
+  window.photoChunkOf = function (id) {
+    var x = 0;
+    for (var i = 0; i < id.length; i++) x = (x * 31 + id.charCodeAt(i)) >>> 0;
+    return x % N;
+  };
+  window.needPhoto = function (id) {
+    if (!id || window.__PH_INLINE) return;
+    var c = window.photoChunkOf(id);
+    if (window._phLoaded[c]) return;
+    window._phLoaded[c] = 1;
+    var s = document.createElement("script");
+    s.src = "photos-" + c + ".js";
+    s.async = true;
+    document.head.appendChild(s);
+  };
+  function fill() {
+    var ims = document.querySelectorAll("img.q-photo[data-id]");
+    for (var i = 0; i < ims.length; i++) {
+      var im = ims[i], src = window.PHOTO_SRC[im.getAttribute("data-id")];
+      if (src && im.getAttribute("src") !== src) im.setAttribute("src", src);
+    }
+  }
+  window.__fillPhotos = fill;
+  window.addEventListener("photo-chunk", function () { try { fill(); } catch (e) {} });
+})();
+
 /* credits.js */
 /* credits for question photos (Wikimedia Commons) */
 window.PHOTO_CREDITS = {
@@ -1976,8 +2009,9 @@ window.STICKERS = [
 
   /* ---------- صورة لكل سؤال ---------- */
   function photo(id) {
-    var src = (window.PHOTO_SRC && window.PHOTO_SRC[id]) || ("img/q/" + id + ".webp");
-    return '<span class="ph"><span class="phart">؟</span><img class="q-photo" src="' + src + '" alt="" draggable="false" loading="eager" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add(\'done\')" onerror="this.style.display=\'none\'"></span>';
+    var src = (window.PHOTO_SRC && window.PHOTO_SRC[id]) || "";
+    if (!src && window.needPhoto) { try { window.needPhoto(id); } catch (e) {} }
+    return '<span class="ph"><span class="phart">؟</span><img class="q-photo" data-id="' + id + '"' + (src ? ' src="' + src + '"' : '') + ' alt="" draggable="false" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add(\'done\')" onerror="this.style.display=\'none\'"></span>';
   }
 
   /* ---------- شعار ---------- */
