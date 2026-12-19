@@ -1328,6 +1328,35 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen[data-screen="play"] .mcqbtn { min-height: 46px; }
 .screen[data-screen="play"] .mcqbtn b { font-size: 12.5px; }
 
+/* كارت السؤال من غير صورة: على قد النص بس */
+.screen[data-screen="play"] .qhero > .who-card { padding: 12px 14px !important; }
+.screen[data-screen="play"] .qhero > .who-card .whoart { display: none !important; }
+.screen[data-screen="play"] .qhero > .who-card .q { margin: 0 !important; font-size: 17px; }
+
+/* شاشة كشف الاختيارات تملا الشاشة */
+.screen[data-screen="reveal"] .mid.mcqmid { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; justify-content: flex-start; }
+.screen[data-screen="reveal"] .mcqmid .rq { font-size: 15px; line-height: 1.35; margin: 0; }
+.screen[data-screen="reveal"] .mcqreveal { flex: 1 1 auto; min-height: 0; justify-content: flex-start; }
+.screen[data-screen="reveal"] .mcqmid .verdict { margin-top: auto; }
+.screen[data-screen="reveal"] .mcqmid .mrev { padding: 7px 10px; }
+
+/* سؤال من غير صورة: الكارت على قد النص والباقي للشات */
+.screen.play.noart .qrow { flex: 0 0 auto; }
+.screen.play.noart .q-card { height: auto; }
+.screen.play.noart .dock { flex: 1 1 auto; max-height: 46%; }
+
+.screen[data-screen="play"] .answerbar, .screen.play .answerbar { margin-top: 0 !important; }
+.screen.play.noart .dock { flex: 1 1 auto; max-height: 50%; }
+
+.screen.play.noart .dock { max-height: none; }
+
+/* من غير صورة: السؤال والاختيارات في النص، والشات في الآخر */
+.screen.play.noart .qrow { margin-top: auto; }
+.screen.play.noart .answerbar { margin-bottom: auto; }
+.screen.play.noart .dock { flex: 0 0 auto; max-height: 46%; }
+
+.screen.play.noart .dock { flex: 0 1 auto; min-height: 210px; max-height: 40%; }
+
 </style>
 </head>
 <body>
@@ -3275,7 +3304,7 @@ window.STICKERS = [
           '<input class="input big" data-t="answer" placeholder="' + ph + '" maxlength="70" autocomplete="off" enterkeyhint="send">' +
           '<button class="btn btn-primary big" data-t="submit">' + icon("send", 22) + ' ابعت</button>';
     }
-    return '<div class="screen play" data-screen="play">' + topbar() + timerLine() +
+    return '<div class="screen play' + ((qq && (qq.type === "who" || qq.type === "mcq")) ? " noart" : "") + '" data-screen="play">' + topbar() + timerLine() +
       '<div class="qrow">' + side(other(S.role)) +
         '<div class="qhero">' + card + '</div>' + side(S.role) + '</div>' +
       '<div class="answerbar">' + body + '</div>' +
@@ -3342,6 +3371,7 @@ window.STICKERS = [
       var okA = oa === qq.a, okB = ob === qq.a;
       var v = (!a.A && !a.B) ? "محدش اختار، خدوا بالكم من الإجابة" : (okA && okB ? "الاتنين عرفوها" : okA || okB ? "واحد عرفها" : "الاتنين غلط");
       return '<div class="screen reveal" data-screen="reveal">' + topbar() +
+        '<div class="mid mcqmid">' +
         '<div class="rq">' + esc(qq.q) + '</div>' +
         '<div class="mcqreveal">' + (qq.o || []).map(function (txt, i) {
           var cls = i === qq.a ? "right" : "";
@@ -3354,6 +3384,8 @@ window.STICKERS = [
             '</div>';
         }).join("") + '</div>' +
         '<div class="verdict"><div class="vline">' + esc(v) + '</div></div>' +
+        '</div>' +
+        '<button class="btn btn-primary nextbtn" data-t="nextround">التالي</button>' +
         '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b></div>' + chatBar() + '</div>';
     }
 
