@@ -622,6 +622,12 @@ input, textarea { font-size: 16px; }
 .loserrow .av { width: 38px !important; height: 38px !important; filter: grayscale(.4); }
 .loserrow b { font-size: 13px; }
 .loserrow span { font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-size: 18px; color: var(--muted); }
+.ptchips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+.pchip { display: inline-flex; align-items: center; gap: 6px; font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-weight: 800;
+  font-size: clamp(13px, 3.8vw, 16px); padding: 4px 12px; border-radius: 999px; border: 3px solid var(--line); box-shadow: 3px 3px 0 var(--line); }
+.pchip.a { background: #FFE9AE; color: #7A4A00; }
+.pchip.b { background: #C9F5EA; color: #00564A; }
+.pchip b { font-size: 1.05em; }
 .scorebits { text-align: center; font-size: 10px; color: #6E6AA6; flex: 0 0 auto; }
 
 /* ---------- موبايلات صغيرة ---------- */
@@ -1862,6 +1868,16 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   background: #141225; color: #fff; font-size: 13px; font-weight: 800; padding: 8px 14px; border-radius: 999px;
   z-index: 40; animation: scIn 200ms ease-out both; }
 .sharebig { margin-top: 6px; }
+
+/* ===== الشات: بار ٤٨px في اللعب، وبيتفتح شيت لما تدوس ===== */
+.dock:not(.open) { flex: 0 0 auto !important; max-height: 48px !important; height: 48px !important;
+  border-radius: 999px !important; padding: 0 !important; overflow: hidden; }
+.dock:not(.open) .dockhead { height: 48px; display: flex; align-items: center; gap: 8px; width: 100%;
+  background: transparent; border: 0; padding: 0 12px; font: inherit; }
+.dock:not(.open) .dprev { font-size: 12px; }
+.dock:not(.open) .peek { display: none; }
+.dock.open { max-height: 46% !important; }
+.dock.open .dockhead { height: 34px; }
 
 </style>
 </head>
@@ -3267,13 +3283,36 @@ window.STICKERS = [
     g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
-  function drawCard(fmt) {
+  function crown(g, cx, cy, w) {
+    var h = w * 0.62;
+    g.save();
+    g.fillStyle = "#FFB020"; g.strokeStyle = "#141225"; g.lineWidth = Math.max(5, w * 0.055);
+    g.lineJoin = "round";
+    g.beginPath();
+    g.moveTo(cx - w / 2, cy);
+    g.lineTo(cx - w / 2 + w * 0.10, cy - h);
+    g.lineTo(cx - w * 0.18, cy - h * 0.45);
+    g.lineTo(cx, cy - h * 1.15);
+    g.lineTo(cx + w * 0.18, cy - h * 0.45);
+    g.lineTo(cx + w / 2 - w * 0.10, cy - h);
+    g.lineTo(cx + w / 2, cy);
+    g.closePath(); g.fill(); g.stroke();
+    g.beginPath();
+    g.moveTo(cx - w / 2, cy);
+    g.lineTo(cx + w / 2, cy);
+    g.lineTo(cx + w / 2 - w * 0.04, cy + w * 0.16);
+    g.lineTo(cx - w / 2 + w * 0.04, cy + w * 0.16);
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = "#E8453C";
+    g.beginPath(); g.arc(cx, cy + w * 0.08, w * 0.06, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.restore();
+  }
+  function drawCard(fmt, imgs) {
     var W = 1080, H = fmt === "story" ? 1920 : 1350;
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var g = cv.getContext("2d");
     var sc = score();
     var winner = sc.pts.A === sc.pts.B ? null : (sc.pts.A > sc.pts.B ? "A" : "B");
-    var heroRole = winner || "A";
     var col = winner === "B" ? "#17C3A2" : "#FFB020";
 
     g.fillStyle = "#F7F4EF"; g.fillRect(0, 0, W, H);
@@ -3286,68 +3325,79 @@ window.STICKERS = [
 
     g.direction = "rtl"; g.textAlign = "center";
     g.fillStyle = "#141225";
-    g.font = "800 54px 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif";
-    g.fillText("مين يعرف مين", W / 2, 120);
+    g.font = "800 56px 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif";
+    g.fillText("مين يعرف من مين", W / 2, 118);
 
-    /* الأفاتار في دايرة بلون اللاعب */
-    var img = arguments.length > 1 ? arguments[1] : null;
-    var cx = W / 2, cy = fmt === "story" ? 620 : 520, R = 210;
-    g.save();
-    g.beginPath(); g.arc(cx, cy, R + 16, 0, Math.PI * 2); g.fillStyle = "#FFFFFF"; g.fill();
-    g.lineWidth = 14; g.strokeStyle = col; g.stroke();
-    g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
-    if (img) g.drawImage(img, cx - R, cy - R, R * 2, R * 2);
-    g.restore();
+    var cy = fmt === "story" ? 660 : 505;
+    function face(img, x, y, R, ring) {
+      g.save();
+      g.beginPath(); g.arc(x, y, R + 14, 0, Math.PI * 2); g.fillStyle = "#FFFFFF"; g.fill();
+      g.lineWidth = 12; g.strokeStyle = ring; g.stroke();
+      g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.clip();
+      if (img) g.drawImage(img, x - R, y - R, R * 2, R * 2);
+      g.restore();
+    }
 
-    /* تاج */
-    g.fillStyle = "#FFB020"; g.strokeStyle = "#141225"; g.lineWidth = 8;
-    g.beginPath();
-    g.moveTo(cx - 90, cy - R - 30); g.lineTo(cx - 50, cy - R - 110); g.lineTo(cx, cy - R - 40);
-    g.lineTo(cx + 50, cy - R - 110); g.lineTo(cx + 90, cy - R - 30); g.closePath(); g.fill(); g.stroke();
+    var sentence = resultSentence(winner, winner ? other(winner) : null, sc);
+    var sentenceY;
 
-    var name = winner ? nameOf(winner) : "تعادل";
-    g.fillStyle = "#141225";
-    g.font = "800 92px 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif";
-    g.fillText(name, W / 2, cy + R + 118);
-
-    g.fillStyle = winner ? col : "#6C5CE7";
     if (winner) {
-      g.font = "800 200px 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif";
-      g.fillText(ar(sc.pts[winner]), W / 2, cy + R + 320);
+      var R = fmt === "story" ? 250 : 190;
+      face(imgs && imgs[winner], W / 2, cy, R, winner === "B" ? "#17C3A2" : "#FFB020");
+      crown(g, W / 2, cy - R - 6, fmt === "story" ? 200 : 170);
+      g.fillStyle = "#141225";
+      g.font = "800 " + (fmt === "story" ? 100 : 88) + "px 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif";
+      g.fillText(nameOf(winner), W / 2, cy + R + (fmt === "story" ? 150 : 120));
+      g.fillStyle = col;
+      g.font = "800 " + (fmt === "story" ? 240 : 180) + "px 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif";
+      g.fillText(ar(sc.pts[winner]), W / 2, cy + R + (fmt === "story" ? 430 : 320));
+      sentenceY = cy + R + (fmt === "story" ? 545 : 378);
     } else {
-      /* تعادل: رقمين مع شرطة مرسومة بينهم، مش نقط */
-      g.font = "800 150px 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif";
-      var nA = ar(sc.pts.A), nB = ar(sc.pts.B);
-      var wA = g.measureText(nA).width, wB = g.measureText(nB).width, gap = 70;
-      var total = wA + wB + gap * 2 + 80;
-      var x0 = W / 2 - total / 2;
-      g.textAlign = "left";
-      g.fillText(nA, x0, cy + R + 300);
-      g.fillRect(x0 + wA + gap, cy + R + 262, 80, 16);
-      g.fillText(nB, x0 + wA + gap * 2 + 80, cy + R + 300);
-      g.textAlign = "center";
+      var R2 = 150, dx = 236;
+      face(imgs && imgs.A, W / 2 - dx, cy, R2, "#FFB020");
+      face(imgs && imgs.B, W / 2 + dx, cy, R2, "#17C3A2");
+      g.fillStyle = "#141225";
+      g.font = "800 60px 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif";
+      g.fillText(nameOf("A"), W / 2 - dx, cy + R2 + 96);
+      g.fillText(nameOf("B"), W / 2 + dx, cy + R2 + 96);
+      function scoreWord(n) { return n ? ar(n) : "صفر"; }
+      g.fillStyle = "#FFB020";
+      g.font = "800 72px 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif";
+      g.fillText(scoreWord(sc.pts.A), W / 2 - dx, cy + R2 + 190);
+      g.fillStyle = "#17C3A2";
+      g.fillText(scoreWord(sc.pts.B), W / 2 + dx, cy + R2 + 190);
+      g.fillStyle = "#6C5CE7";
+      g.font = "800 84px 'Baloo Bhaijaan 2', 'Cairo', system-ui, sans-serif";
+      g.fillText("تعادل", W / 2, cy + R2 + 306);
+      sentenceY = cy + R2 + 400;
     }
 
     g.fillStyle = "#5B5876";
     g.font = "700 40px 'Cairo', system-ui, sans-serif";
-    var line = resultSentence(winner, winner ? other(winner) : null, sc);
-    if (g.measureText(line).width > W - 120) g.font = "700 32px 'Cairo', system-ui, sans-serif";
-    g.fillText(line, W / 2, cy + R + (winner ? 400 : 380));
+    if (g.measureText(sentence).width > W - 140) g.font = "700 33px 'Cairo', system-ui, sans-serif";
+    g.fillText(sentence, W / 2, sentenceY);
 
+    g.strokeStyle = "#E7E1D6"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(110, H - 196); g.lineTo(W - 110, H - 196); g.stroke();
     g.fillStyle = "#141225";
-    g.font = "800 50px 'Cairo', system-ui, sans-serif";
-    g.fillText("العبوا انتو كمان", W / 2, H - 116);
+    g.font = "800 54px 'Cairo', system-ui, sans-serif";
+    g.fillText("العبوا انتو كمان", W / 2, H - 118);
     g.fillStyle = "#5B5876";
     g.font = "600 34px 'Cairo', system-ui, sans-serif";
-    g.fillText("min-ya3raf-min", W / 2, H - 62);
+    g.fillText("forsadropshipping.github.io/min-ya3raf-min", W / 2, H - 58);
     return cv;
   }
   function cardPromise(fmt) {
-    var cv = drawCard(fmt);
-    return svgImg(svgOf(winnerRoleOf(), "happy", 400)).then(function (img) {
-      if (img) { drawCard(fmt, img); }
+    var sc = score();
+    var w = sc.pts.A === sc.pts.B ? null : (sc.pts.A > sc.pts.B ? "A" : "B");
+    return Promise.all([
+      svgImg(svgOf("A", w === "B" ? "sad" : "happy", 400)),
+      svgImg(svgOf("B", w === "A" ? "sad" : "happy", 400))
+    ]).then(function (imgs) {
+      var map = { A: imgs[0], B: imgs[1] };
+      var cv = drawCard(fmt, map);
       return new Promise(function (res) {
-        if (cv.toBlob) cv.toBlob(function (b) { res({ cv: drawCard(fmt, img), blob: b }); }, "image/png");
+        if (cv.toBlob) cv.toBlob(function (b) { res({ cv: cv, blob: b }); }, "image/png");
         else res({ cv: cv, blob: null });
       });
     });
@@ -3857,7 +3907,7 @@ window.STICKERS = [
     var prev = last
       ? (last.kind === "sticker" ? "ستيكر" : last.kind === "voice" ? "رسالة صوتية" : String(last.text || ""))
       : (S.solo ? "الشات في وضع التجربة" : "ابعت أول رسالة");
-    var open = (ph === "play" || ph === "reveal") ? true : !!S.chatOpen;
+    var open = !!S.chatOpen;
     return '<div class="dock' + (open ? " open" : "") + (S.solo ? " solo" : "") + '">' +
       '<button class="dockhead" data-t="toggledock">' +
         '<span class="dico">✉</span>' +
@@ -3865,8 +3915,7 @@ window.STICKERS = [
         (n && !open ? '<b class="badge">' + n + '</b>' : '') +
         '<span class="dchev">' + (open ? "▾" : "▴") + '</span>' +
       '</button>' +
-      (open ? chatThread() : chatPeek()) +
-      chatComposer() +
+      (open ? chatThread() + chatComposer() : chatPeek()) +
       '</div>';
   }
 
@@ -3943,8 +3992,18 @@ window.STICKERS = [
   function screenLobby() {
     var m = meta();
     if (S.role === "B" && !m) {
-      return '<div class="screen" data-screen="lobby">' + navRow() + '<div class="hero"><div class="logo pulse">' + ART.logo() + '</div>' +
-        '<h1>بندخل الغرفة…</h1><p class="sub">لو وقفت هنا، اتأكد إن الكود صح وإن صاحبك لسه فاتح الغرفة: <b class="mono">' + esc(S.code) + '</b></p></div></div>';
+      if (!S.joinWaitAt) S.joinWaitAt = Date.now();
+      if (!S.joinSlow) {
+        return '<div class="screen" data-screen="lobby">' + navRow() + '<div class="hero"><div class="logo pulse">' + ART.logo() + '</div>' +
+          '<h1>بندخل الغرفة…</h1><p class="sub">بندور على غرفة <b class="mono">' + esc(S.code) + '</b></p></div></div>';
+      }
+      return '<div class="screen" data-screen="lobby">' + navRow() + '<div class="hero"><div class="logo">' + ART.logo() + '</div>' +
+        '<h1>مش لاقيين الغرفة</h1><p class="sub">اتأكد إن الكود صح وإن صاحبك لسه فاتح الغرفة: <b class="mono">' + esc(S.code) + '</b></p></div>' +
+        '<div class="mid center"><div class="card center">' +
+        '<p class="hint">جرّب تاني، أو خُش تجربة لوحدك لحد ما صاحبك يفتح.</p>' +
+        '<button class="btn btn-primary" data-t="rejoin">حاول تاني</button>' +
+        '<button class="btn btn-ghost small" data-t="solo">العب لوحدك · تجربة</button>' +
+        '</div></div></div>';
     }
     var link = roomLink(S.code);
     var waiting = !bothIn();
@@ -4254,6 +4313,12 @@ window.STICKERS = [
     return '<div class="nextline">أي واحد فيكم يدوس <b>التالي</b> — والسؤال اللي بعده يبدأ عند الاتنين</div>';
   }
 
+  function pchips(pairs) {
+    var out = pairs.filter(function (x) { return x[1] > 0; }).map(function (x) {
+      return '<span class="pchip ' + (x[0] === "A" ? "a" : "b") + '">' + esc(nameOf(x[0])) + ' <b dir="ltr">+' + x[1] + '</b></span>';
+    }).join("");
+    return out ? '<div class="ptchips">' + out + '</div>' : "";
+  }
   function screenReveal() {
     var r = roundNo(), qq = q(), a = answersOf(r);
     var noneLine = (!a.A && !a.B) ? "محدش جاوب" : "";
@@ -4280,7 +4345,8 @@ window.STICKERS = [
         half("B", "اختار", a.B ? nameOf(a.B.pick) : "مجاوبش", a.B ? (same ? "good" : "bad") : "empty") +
         '<div class="stamp ' + (same ? "ok" : "no") + '">' + (same ? "اتفقتم" : "اختلفتم") + '</div>' +
         '</div></div>' +
-        '<div class="verdict"><div class="vline">' + esc(line) + '</div></div>' +
+        '<div class="verdict"><div class="vline">' + esc(line) + '</div>' +
+        pchips([[ "A", same && a.A && a.B ? 2 : 0 ], [ "B", same && a.A && a.B ? 2 : 0 ]]) + '</div>' +
         nextHint() +
         chatBar() + '</div>';
     }
@@ -4303,7 +4369,8 @@ window.STICKERS = [
             (who.length ? '<span class="whotag">' + who.map(function (r) { return esc(nameOf(r)); }).join(" · ") + '</span>' : '') +
             '</div>';
         }).join("") + '</div>' +
-        '<div class="verdict"><div class="vline">' + esc(v) + '</div></div>' +
+        '<div class="verdict"><div class="vline">' + esc(v) + '</div>' +
+        pchips([[ "A", okA ? 2 : 0 ], [ "B", okB ? 2 : 0 ]]) + '</div>' +
         '</div>' +
         nextHint() + chatBar() + '</div>';
     }
@@ -4320,7 +4387,8 @@ window.STICKERS = [
         half("B", "رقمه", nb != null ? String(nb) : "مجاوبش", who2 === "B" ? "good" : "") +
         '<div class="stamp ok">الرقم ' + (sec != null ? sec : "?") + '</div>' +
         '</div></div>' +
-        '<div class="verdict"><div class="vline">' + esc(vline) + '</div></div>' +
+        '<div class="verdict"><div class="vline">' + esc(vline) + '</div>' +
+        pchips([[ "A", who2 === "A" || who2 === "tie" ? 2 : 0 ], [ "B", who2 === "B" || who2 === "tie" ? 2 : 0 ]]) + '</div>' +
         nextHint() + chatBar() + '</div>';
     }
 
@@ -4332,11 +4400,12 @@ window.STICKERS = [
       return '<div class="screen reveal" data-screen="reveal">' + topbar() +
         '<div class="rq">' + esc(qq.q) + '</div>' +
         '<div class="stampwrap"><div class="split">' +
-        half("A", okA ? "+3" : "0", a.A ? a.A.text : "مجاوبش", a.A ? (okA ? "good" : "bad") : "empty") +
-        half("B", okB ? "+3" : "0", a.B ? a.B.text : "مجاوبش", a.B ? (okB ? "good" : "bad") : "empty") +
+        half("A", "إجابته", a.A ? a.A.text : "مجاوبش", a.A ? (okA ? "good" : "bad") : "empty") +
+        half("B", "إجابته", a.B ? a.B.text : "مجاوبش", a.B ? (okB ? "good" : "bad") : "empty") +
         '<div class="stamp ok"><span>الإجابة الصح</span>' + esc(truth) + '</div>' +
         '</div></div>' +
-        '<div class="verdict" data-t="celebrate"><div class="vline">' + esc(vline2) + '</div></div>' +
+        '<div class="verdict" data-t="celebrate"><div class="vline">' + esc(vline2) + '</div>' +
+        pchips([[ "A", okA ? 3 : 0 ], [ "B", okB ? 3 : 0 ]]) + '</div>' +
         '<button class="btn btn-ghost small sharebtn" data-t="sharereveal">' + icon("share", 18) + ' ابعت على واتساب</button>' +
         nextHint() + chatBar() + '</div>';
     }
@@ -4358,7 +4427,10 @@ window.STICKERS = [
       nextHint() + chatBar() + '</div>';
   }
   function resultSentence(winner, loser, sc) {
-    function pts(n) { return ar(n) + (n === 1 ? " نقطة" : n === 2 ? " نقطتين" : " نقاط"); }
+    function pts(n) {
+      if (!n) return "صفر نقاط";
+      return ar(n) + (n === 1 ? " نقطة" : n === 2 ? " نقطتين" : " نقاط");
+    }
     var a = nameOf("A") + " " + pts(sc.pts.A), b = nameOf("B") + " " + pts(sc.pts.B);
     if (!winner) return a + " · " + b + " — تعادل";
     return a + " · " + b + " — " + nameOf(winner) + " كسب بفرق " + pts(Math.abs(sc.pts.A - sc.pts.B));
@@ -4391,18 +4463,17 @@ window.STICKERS = [
     } else {
       hero = '<div class="winhero tie">' +
         '<div class="tieSplit">' +
-          '<div class="tside a">' + ART.avatar(players().A || {}, "A", 104) +
+          '<div class="tside a">' + ART.avatar(players().A || {}, "A", 118) +
             '<div class="tstack"><div class="tname">' + esc(nameOf("A")) + '</div>' +
             '<div class="tpts">' + sc.pts.A + '</div></div></div>' +
           '<div class="tmid">' +
             '<span class="meet">' + icon("who", 30) + '</span>' +
             '<div class="tbadge">تعادل</div>' +
             '<div class="tiepts">' + sc.pts.A + ' : ' + sc.pts.B + '</div></div>' +
-          '<div class="tside b">' + ART.avatar(players().B || {}, "B", 104) +
+          '<div class="tside b">' + ART.avatar(players().B || {}, "B", 118) +
             '<div class="tstack"><div class="tname">' + esc(nameOf("B")) + '</div>' +
             '<div class="tpts">' + sc.pts.B + '</div></div></div>' +
         '</div>' +
-        '<div class="tieline">محدش كسب… ولا حد خسر</div>' +
         '<div class="scorebits">' + esc(resultSentence(winner, loser, sc)) + '</div></div>';
     }
     return '<div class="screen result" data-screen="result">' + navRow() +
@@ -4592,7 +4663,7 @@ window.STICKERS = [
     var key = [p, roundNo(), S.submitted ? 1 : 0, meta() && meta().roundStartedAt ? 1 : 0,
       meta() && meta().game, (meta() && (meta().cats || []).join("-")) || "", meta() && meta().rounds,
       ratingsOf(roundNo()) ? 1 : 0, unread(), S.inline ? 1 : 0, (S.rec ? "r" : ""), allMsgs().length,
-      S.status, (meta() && (meta().qids || []).join(",")) || "", S.confirmExit ? 1 : 0, S.needEdit ? 1 : 0,
+      S.status, (S.joinSlow ? "slow" : ""), (meta() && (meta().qids || []).join(",")) || "", S.confirmExit ? 1 : 0, S.needEdit ? 1 : 0,
       (function () { var a = answersOf(roundNo()) || {}; return (a.A ? (a.A.pick || a.A.text || a.A.num || "1") : "-") + "/" + (a.B ? (a.B.pick || a.B.text || a.B.num || "1") : "-"); })()].join("|");
     if (key === S.renderKey) { update(); return; }
     S.renderKey = key;
@@ -4787,6 +4858,10 @@ window.STICKERS = [
   /* ---------------- الحلقة ---------------- */
   function tick() {
     var now = Date.now(), m = meta();
+    if (S.role === "B") {
+      if (m && S.joinWaitAt) { S.joinWaitAt = 0; S.joinSlow = false; }
+      else if (!m && S.joinWaitAt && !S.joinSlow && now - S.joinWaitAt > 9000) { S.joinSlow = true; S.renderKey = null; }
+    }
     if (m && m.roundStartedAt && roundNo() !== S.roundSeen) {
       S.roundSeen = roundNo(); S.roundSeenAt = Date.now();
       S.revealRound = -1; S.rateRound = -1; S.submitted = false;
@@ -5003,6 +5078,7 @@ window.STICKERS = [
     else if (t === "solo") startSolo();
     else if (t === "solosubmit") submitSolo();
     else if (t === "join") joinRoom();
+    else if (t === "rejoin") { S.joinSlow = false; S.joinWaitAt = Date.now(); S.renderKey = null; try { startSync(); } catch (e) {} set("players/B", { name: nameOf("B") || "عنقود عنب", seen: Date.now() }); render(); }
     else if (t === "submit") submitAnswer();
     else if (t === "avatar") pickAvatar();
     else if (t === "forceupdate") {
