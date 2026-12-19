@@ -1477,6 +1477,36 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .stamp.no { background: var(--red); color: #FFFFFF; border-color: #FFFFFF; box-shadow: 6px 6px 0 #14142B; }
 .stamp.ok { background: #12A06A; color: #FFFFFF; border-color: #FFFFFF; box-shadow: 6px 6px 0 #14142B; }
 .stamp span { color: #EAEAF6; }
+/* الشات رجع في وضع التجربة، بس مضغوط عشان مفيش سكرول */
+.screen[data-screen="play"] .dock.solo,
+.screen[data-screen="reveal"] .dock.solo,
+.screen[data-screen="rate"] .dock.solo { flex: 0 0 auto; min-height: 0; max-height: 34%; }
+.dock.solo .dockbody { max-height: 18vh; }
+.dock.solo .emptychat { padding: 8px 6px; font-size: 11.5px; line-height: 1.5; }
+.dock.solo .docknote { font-size: 10px; }
+.dock.solo .dockhead { padding: 5px 10px; }
+/* في وضع التجربة الشات موجود، فنصغّر الصورة شوية عشان كله يبان */
+.screen[data-screen="play"] .mid { overflow: visible; }
+.screen[data-screen="play"]:has(.dock.solo) .artwrap { max-height: 24vh; }
+.screen[data-screen="play"]:has(.dock.solo) .q-card .q { font-size: 20px; }
+.screen[data-screen="play"] .mid { overflow: hidden; }
+.screen[data-screen="play"]:has(.dock.solo) .artwrap { max-height: 16vh; }
+.screen[data-screen="play"]:has(.dock.solo) .q-card .q { font-size: 18px; }
+.dock.solo .dockbody { max-height: 13vh; }
+@media (max-height: 700px) {
+  .screen[data-screen="play"]:has(.dock.solo) .artwrap { max-height: 11vh; }
+  .screen[data-screen="play"]:has(.dock.solo) .q-card .q { font-size: 16px; }
+  .dock.solo .dockbody { max-height: 9vh; }
+  .dock.solo .docknote { display: none; }
+}
+.dock.solo .bubble { padding: 4px 9px; font-size: 12.5px; }
+.dock.solo .sheetlist { gap: 4px; }
+.dock.solo .bubwrap { margin: 0; }
+@media (max-height: 700px) {
+  .dock.solo .dockbody { max-height: 12vh; }
+  .screen[data-screen="play"]:has(.dock.solo) .artwrap { max-height: 9vh; }
+  .screen[data-screen="play"]:has(.dock.solo) .q-card .q { font-size: 15px; }
+}
 
 </style>
 </head>
@@ -3195,13 +3225,12 @@ window.STICKERS = [
   function chatBar() {
     var ph = phase();
     if (ph !== "play" && ph !== "reveal" && ph !== "rate" && ph !== "result") return "";
-    if (S.solo) return "";
     var n = unread(), list = allMsgs(), last = list.length ? list[list.length - 1] : null;
     var prev = last
       ? (last.kind === "sticker" ? "ستيكر" : last.kind === "voice" ? "رسالة صوتية" : String(last.text || ""))
       : (S.solo ? "الشات في وضع التجربة" : "ابعت أول رسالة");
     var open = (ph === "play" || ph === "reveal") ? true : !!S.chatOpen;
-    return '<div class="dock' + (open ? " open" : "") + '">' +
+    return '<div class="dock' + (open ? " open" : "") + (S.solo ? " solo" : "") + '">' +
       '<button class="dockhead" data-t="toggledock">' +
         '<span class="dico">✉</span>' +
         '<span class="dprev">' + esc(String(prev).slice(0, 64)) + '</span>' +
