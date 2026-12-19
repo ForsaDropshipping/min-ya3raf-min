@@ -1799,6 +1799,45 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
   padding: 0 !important; display: inline-block !important; }
 .timerline .secs.low { color: #8C1D18 !important; }
 
+/* ===== الحركة: إحساس اللعبة ===== */
+:root { --e-out: cubic-bezier(.2,.8,.2,1); --e-spring: cubic-bezier(.2,1.4,.4,1); }
+
+.btn, .optbtn, .gcard, .whobtn, .mcqbtn, .navbtn, .sendbtn, .micbtn, .stk, .ansfield,
+.linkbtn, .savelink, .avatarpick, .cattile, .ratebtn, .sharebtn, .solo-mini, .joinbtn {
+  transition: transform 120ms var(--e-out), box-shadow 120ms var(--e-out), background 160ms var(--e-out), border-color 160ms var(--e-out);
+}
+.btn:active, .optbtn:active, .gcard:active, .whobtn:active, .mcqbtn:active, .navbtn:active,
+.sendbtn:active, .micbtn:active, .stk:active, .ratebtn:active, .sharebtn:active, .cattile:active, .solo-mini:active {
+  transform: translateY(2px) scale(.99);
+  box-shadow: 0 1px 0 rgba(20,18,37,.35) !important;
+}
+
+.screen.enter > * { animation: scIn 240ms var(--e-out) both; }
+@keyframes scIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.q-card { animation: cardIn 240ms var(--e-out) both; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.qband { animation: bandIn 260ms var(--e-out) both; }
+@keyframes bandIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+.half.a { animation: halfA 220ms var(--e-out) both; }
+.half.b { animation: halfB 220ms var(--e-out) 60ms both; }
+@keyframes halfA { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+@keyframes halfB { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+.stamp { animation: stampIn 260ms var(--e-spring) both; }
+@keyframes stampIn { from { opacity: 0; transform: scale(1.5) rotate(-14deg); } to { opacity: 1; transform: scale(1) rotate(-6deg); } }
+
+.pval.pop { animation: popNum 260ms var(--e-spring); }
+@keyframes popNum { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+
+.optbtn.on { animation: optIn 180ms var(--e-spring); }
+@keyframes optIn { from { transform: scale(.97); } to { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .12s !important; animation-iteration-count: 1 !important; transition-duration: .12s !important; }
+  .burstbit { display: none !important; }
+}
+
 </style>
 </head>
 <body>
