@@ -1136,6 +1136,11 @@ body::after {
 .artwrap { aspect-ratio: 3 / 2; background: #EFE9F7; }
 .artwrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
+/* نفس مساحة الشات في وضع التجربة (الشاشة مش .play) */
+.screen[data-screen="play"] .dock { flex: 0 0 auto; max-height: none; }
+.screen[data-screen="play"] .dock .sheetlist { min-height: 208px; }
+.screen[data-screen="play"] .dock .dockhead { display: none; }
+
 </style>
 </head>
 <body>
