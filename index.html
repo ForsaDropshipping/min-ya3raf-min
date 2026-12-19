@@ -1765,6 +1765,12 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .optbtn.on .optl { background: #FFFFFF !important; }
 .screen[data-screen="play"]:not(:has(.solo-two)) .mid { justify-content: space-between; }
 
+/* ===== مقياس الخطوط: مفيش حاجة تحت ١٢px ===== */
+.nextline, .statusline, .glast, .hint, .foot, .emptychat, .rp-l, .youtag, .pname,
+.credit, .cat-chip, .vsub, .hlabel, .ratebtn small, .ans small, .hwho, .tstamp,
+.docknote, .sheetlist .ts, .nextline b, .statusline b { font-size: 12px !important; }
+.screen[data-screen="reveal"] .nextline, .screen[data-screen="play"] .statusline { font-size: 12px !important; }
+
 </style>
 </head>
 <body>
@@ -3030,6 +3036,9 @@ window.STICKERS = [
   };
 
   /* ---------------- أدوات ---------------- */
+  function ar(n) {
+    return String(n == null ? "" : n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
+  }
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -3589,17 +3598,17 @@ window.STICKERS = [
       var myTurn = role === S.role && phase() === "play" && !answersOf(roundNo())[S.role];
       return '<div class="pchip' + (role === S.role ? " me" : "") + (thinking ? " thinking" : "") + (myTurn ? " turn" : "") + '" data-p="' + role + '">' +
         ART.avatar(p, role, 26) +
-        '<b class="pval" data-pts="' + role + '">' + sc.pts[role] + '</b>' +
+        '<b class="pval" data-pts="' + role + '">' + ar(sc.pts[role]) + '</b>' +
         (role === S.role ? '<span class="youtag">إنت</span>' : '') +
         (lead === role ? '<span class="crown">' + icon("crown", 13) + '</span>' : '') + '</div>';
     }
     return navRow() + '<div class="topbar">' + chip("A") +
-      '<div class="roundpill"><span class="rp-l">سؤال</span> <b>' + Math.min(roundNo() + 1, totalRounds()) + '</b>/' + totalRounds() + '</div>' +
+      '<div class="roundpill"><span class="rp-l">سؤال</span> <b>' + ar(Math.min(roundNo() + 1, totalRounds())) + '</b>/' + ar(totalRounds()) + '</div>' +
       chip("B") + '</div>';
   }
 
   function timerLine() {
-    return '<div class="timerline"><span class="secs" data-t="secs">--</span><div class="timerbar"><i data-t="bar"></i></div></div>';
+    return '<div class="timerline"><span class="secs" data-t="secs">٦٠</span><div class="timerbar"><i data-t="bar"></i></div></div>';
   }
   function chatBar() {
     var ph = phase();
@@ -4490,8 +4499,8 @@ window.STICKERS = [
     ["A", "B"].forEach(function (rl) {
       var el2 = app.querySelector('[data-pts="' + rl + '"]');
       if (!el2) return;
-      if (el2.textContent !== String(scn.pts[rl])) {
-        el2.textContent = scn.pts[rl];
+      if (el2.textContent !== ar(scn.pts[rl])) {
+        el2.textContent = ar(scn.pts[rl]);
         el2.classList.remove("pop"); void el2.offsetWidth; el2.classList.add("pop");
         if (rl === S.role) sfx("rate");
       }
@@ -4502,7 +4511,7 @@ window.STICKERS = [
       if (bar) { bar.style.width = (rem / limitOf() * 100).toFixed(1) + "%"; bar.className = rem < 12000 ? "low" : ""; }
       var sEl = app.querySelector('[data-t="secs"]');
       if (sEl) {
-        var sVal = String(Math.ceil(rem / 1000));
+        var sVal = ar(Math.ceil(rem / 1000));
         if (sEl.textContent !== sVal) sEl.textContent = sVal;
         sEl.className = "secs" + (rem < 10000 ? " low" : "");
       }
