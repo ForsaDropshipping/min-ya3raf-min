@@ -1452,6 +1452,20 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 /* اختيار من أربعة في وضع التجربة */
 .mcqopts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .mcqopts .mcqbtn { min-height: 40px; font-size: 13px; }
+/* شاشة النتيجة: بانل كبير يستاهل سكرين شوت */
+.screen.result { padding-bottom: 10px; }
+.screen.result .rgroup {
+  flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; gap: 12px;
+  background: linear-gradient(165deg, #FFF9E8 0%, #F2EDFF 100%);
+  border: 3px solid var(--line); border-radius: 28px;
+  box-shadow: 0 8px 0 var(--line), 0 18px 34px rgba(20,20,43,.12);
+  padding: 16px 12px 14px; margin: 4px 0 10px;
+}
+.screen.result .winhero { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.screen.result .tieSplit { width: 100%; }
+.rtitle { display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; font-weight: 900; color: #6A5ACD; letter-spacing: .2px; }
+.screen.result .winhero.tie { background: transparent; border: 0; box-shadow: none; padding: 0; }
+.screen.result .tieSplit { background: transparent; border: 0; box-shadow: none; }
 
 </style>
 </head>
@@ -3683,9 +3697,9 @@ window.STICKERS = [
         '<div class="scorebits">' + esc(resultSentence(winner, loser, sc)) + '</div></div>';
     }
     return '<div class="screen result" data-screen="result">' + navRow() +
-      '<div class="rgroup">' + hero +
+      '<div class="rgroup"><div class="rtitle">' + icon("trophy", 20) + ' النتيجة النهائية</div>' + hero +
       '<button class="btn btn-primary big" data-t="again">' + icon("rematch", 22) + ' ماتش تاني</button>' +
-      (S.solo ? '' : '<button class="btn btn-ghost small" data-t="shareresult">' + icon("share", 18) + ' ابعت النتيجة</button>') +
+      '<button class="btn btn-ghost small" data-t="shareresult">' + icon("share", 18) + ' ابعت النتيجة على واتساب</button>' +
       '</div>' + chatBar() + '</div>';
   }
   function bubble(m, i, arr) {
