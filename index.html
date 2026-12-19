@@ -1229,6 +1229,23 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen[data-screen="play"] .qhero { flex: 0 0 auto; }
 .screen[data-screen="play"] .qrow { grid-template-rows: auto; }
 
+/* إيموجي بدل الستيكرز */
+.stickergrid .stk.emoji { font-size: 22px; line-height: 1; display: grid; place-items: center; }
+.stickergrid { grid-template-columns: repeat(10, minmax(0,1fr)); }
+.composer { display: flex; align-items: center; gap: 6px; }
+.composer .sendbtn { order: -1; }
+
+/* ضمان: خانة الإجابة دايمًا ظاهرة — الكارت هو اللي بيتنازل */
+.screen[data-screen="play"] .qrow { flex: 1 1 auto; min-height: 0; align-items: stretch; }
+.screen[data-screen="play"] .q-card { height: 100%; max-height: 100%; }
+.screen[data-screen="play"] .answerbar { flex: 0 0 auto; }
+.screen[data-screen="play"] .dock { flex: 0 0 auto; max-height: 34%; }
+
+/* وضع التجربة: الكارت بيتنازل عشان خانات الإجابة تفضل ظاهرة */
+.screen[data-screen="play"] .mid { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.screen[data-screen="play"] .mid > .q-card { flex: 1 1 auto; min-height: 0; height: auto; }
+.screen[data-screen="play"] .mid > .solo-input, .screen[data-screen="play"] .mid > .solo-two { flex: 0 0 auto; }
+
 </style>
 </head>
 <body>
@@ -2641,6 +2658,10 @@ window.STICKERS = [
   }
   window.addEventListener("popstate", function () {
     stay();
+    var ph = phase();
+    if (meta() && meta().roundStartedAt && (ph === "play" || ph === "rate" || ph === "reveal" || ph === "result")) {
+      S.confirmExit = true; S.renderKey = null; render(); return;
+    }
     navBack();
   });
   function resumeIfPossible() {
@@ -2677,9 +2698,10 @@ window.STICKERS = [
   }
 
   /* ---------------- الشات ---------- */
+  var EMOJIS = ["😀","😂","🙂","😍","😎","🤔","😴","😢","😡","🥳","👍","👎","❤️","🔥","⭐","✅","❌","💯","🎉","👏"];
   function sendSticker(emo) {
     var id = S.role + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
-    set("msgs/" + id, { by: S.role, kind: "sticker", text: emo, at: Date.now() });
+    set("msgs/" + id, { by: S.role, kind: "text", text: emo, at: Date.now() });
     S.chatSeen = Date.now();
   }
   function sendText(text) {
@@ -2778,14 +2800,15 @@ window.STICKERS = [
   function navRow() {
     var ph0 = S.panel || phase();
     var inRoom = !!(S.role && (S.code || S.solo));
-    var canBack = inRoom && ph0 !== "home" && ph0 !== "join";
-    var inMatch = canBack;
+    if (!inRoom || ph0 === "home" || ph0 === "join") return '<div class="navrow"><span class="navsp"></span></div>';
+    var running = !!(meta() && meta().roundStartedAt) && (ph0 === "play" || ph0 === "rate" || ph0 === "reveal" || ph0 === "result");
+    if (running) {
+      return '<div class="navrow"><span class="navsp"></span>' +
+        '<button class="navbtn danger" data-t="navexit"><span>خروج</span></button></div>';
+    }
     return '<div class="navrow">' +
-      (canBack ? '<button class="navbtn" data-t="navback">' + icon("back", 16) + '<span>رجوع</span></button>' : '<span class="navsp"></span>') +
-      (inMatch ? '<span class="navsp"></span>' : '') +
-      (inMatch ? '<button class="navbtn" data-t="restart">' + icon("rematch", 14) + '<span>من الأول</span></button>' : '') +
-      (inMatch ? '<button class="navbtn danger" data-t="navexit"><span>خروج</span></button>' : '') +
-      '</div>';
+      '<button class="navbtn" data-t="navback">' + icon("back", 16) + '<span>رجوع</span></button>' +
+      '<span class="navsp"></span></div>';
   }
 
   function topbar() {
@@ -2859,9 +2882,9 @@ window.STICKERS = [
         '<button class="btn btn-primary small" data-t="stoprec">ابعت</button></div>';
     }
     return '<div class="composer">' +
-      '<button class="stkbtn" data-t="togglestk" aria-label="ستيكرز">😊</button>' +
-      '<input class="input chatin" data-t="chatt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="send">' +
       '<button class="sendbtn" data-t="sendmsg">إرسال</button>' +
+      '<input class="input chatin" data-t="chatt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="send">' +
+      '<button class="stkbtn" data-t="togglestk" aria-label="إيموجي">😊</button>' +
       '<button class="micbtn" data-t="mic" aria-label="رسالة صوتية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E22" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>' +
       '</div>' + (S.stkBar ? stickerBar() : '');
   }
@@ -3312,9 +3335,8 @@ window.STICKERS = [
 
 
   function stickerBar() {
-    return '<div class="stickergrid">' + STICKERS.slice(0, 20).map(function (src, i) {
-      var names = ["وش مبتسم", "وش بيضحك", "وش زعلان", "وش غضبان", "وش بيحب", "وش مستغرب", "وش بيغمز", "وش مبسوط", "وش بيفكر", "وش نايم", "نجمة", "قلبين", "إكس", "صح", "١٠٠", "قلب", "نجمة دهبي", "نار", "وش بيبكي", "وش بيصفر"];
-      return '<button class="stk" data-t="sticker" data-i="' + i + '" aria-label="ستيكر: ' + (names[i] || "ستيكر") + '"><img src="' + src + '" alt=""></button>';
+    return '<div class="stickergrid">' + EMOJIS.map(function (e, i) {
+      return '<button class="stk emoji" data-t="sticker" data-i="' + i + '" aria-label="إيموجي">' + e + '</button>';
     }).join("") + '</div>';
   }
 
@@ -3683,7 +3705,7 @@ window.STICKERS = [
       }
     }
     else if (t === "sticker") {
-      sendSticker(STICKERS[parseInt(el.getAttribute("data-i"), 10)] || "");
+      sendSticker(EMOJIS[parseInt(el.getAttribute("data-i"), 10)] || "😀");
       S.inline = true; S.stkBar = false; S.chatOpen = false; S.renderKey = null; render();
     }
     else if (t === "numsubmit") {
