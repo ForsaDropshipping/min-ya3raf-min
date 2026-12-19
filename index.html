@@ -411,6 +411,15 @@ h1 { font-size: 30px; line-height: 1.3; margin: 0 0 6px; font-weight: 800; lette
 .truthbox { background: #EAF8F1; border: 2px solid #9BDCC0; border-radius: 16px; padding: 12px 14px; margin: 10px 0 6px; text-align: center; }
 .truthbox .tlab { display: block; font-size: 12px; color: #2C8C69; margin-bottom: 4px; }
 .truthbox b { font-size: 20px; color: #14624A; }
+.sheet { position: fixed; inset-inline: 0; bottom: 0; height: 46vh; background: #fff; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 30px rgba(90,70,40,.18); display: flex; flex-direction: column; z-index: 80; }
+.sheethead { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1.5px solid var(--line); }
+.sheethead b { font-size: 14px; }
+.sheetclose { margin-inline-start: auto; background: #fff; border: 1.5px solid var(--line2); border-radius: 10px; width: 30px; height: 30px; cursor: pointer; }
+.sheetlist { flex: 1; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.stickers { display: flex; gap: 4px; overflow-x: auto; padding: 6px 10px; border-top: 1.5px solid var(--line); background: #FFFDF9; }
+.stk { font-size: 22px; line-height: 1; background: none; border: 0; padding: 4px 6px; cursor: pointer; border-radius: 10px; }
+.stk:active { background: var(--gold-soft); }
+.sticker { font-size: 40px; line-height: 1.1; }
 
 </style>
 </head>
@@ -1119,7 +1128,7 @@ window.WHO = [
     quick:    { name: "جولة سريعة",    desc: "٦ أسئلة · ٣٠ ثانية للسؤال",  rounds: 6,  limitMs: 30000, dot: "#FF9F1C" },
     full:     { name: "اللعبة الكاملة", desc: "١٢ سؤال · ٦٠ ثانية للسؤال", rounds: 12, limitMs: 60000, dot: "#5E4BE0" },
     marathon: { name: "ماراثون",        desc: "١٨ سؤال · ٤٥ ثانية للسؤال", rounds: 18, limitMs: 45000, dot: "#1FA97C" },
-    who:      { name: "مين فينا؟",       desc: "١٢ جملة · تختاروا نفس الإجابة وتكسبوا", rounds: 12, limitMs: 25000, dot: "#FF7AC6", kind: "who" }
+    who:      { name: "مين فينا؟",       desc: "١٢ جملة · تختاروا نفس الإجابة وتكسبوا", rounds: 12, limitMs: 25000, dot: "#FF7AC6", kind: "who" },
   };
 
   var urlRoom = (params.get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -1135,7 +1144,7 @@ window.WHO = [
     revealRound: -1, revealAt: 0, rateRound: -1, rateAt: 0,
     themTypingAt: 0, lastThemTyping: 0, lastBeat: 0, lastTyping: 0,
     submitted: false, error: "", celebrated: -1,
-    view: null, chatSeen: 0, chatInput: "",
+    view: null, inline: false, chatSeen: 0, chatInput: "",
     rec: null, recStart: 0, playing: null, audio: null, micErr: "", sfxRound: -1,
     solo: params.get("solo") === "1"
   };
@@ -1224,6 +1233,7 @@ window.WHO = [
     try { localStorage.setItem("mq_mute", MUTED ? "1" : "0"); } catch (e) {}
     render();
   }
+  var STICKERS = ["😂","🤣","😅","😭","😱","🤪","😎","🥳","😴","🤔","😡","🤯","🙈","💀","👻","🔥","💯","👏","🙏","❤️","😜","🫣","😇","🤡"];
   var LINES = {
     bothRight: ["الاتنين عارفين! إنتو بتغشوا من نفس الكتاب ولا إيه 😄", "إجابة صح من الاتنين… واضح إنكم بتفكروا بنفس المخ 🧠", "الاتنين جابوها. طب ما تلعبوا حاجة أصعب 😎"],
     oneRight: ["واحد جابها والتاني كان بيكتب من الخيال 😂", "نص انتصار ونص نكتة 😅", "واحد صح… والتاني كان قريب من كوكب تاني 🚀"],
@@ -1308,7 +1318,14 @@ window.WHO = [
   function players() { return S.doc.players || {}; }
   function roundNo() { var m = meta(); return m ? (m.round || 0) : 0; }
   function totalRounds() { var m = meta(); return m ? (m.rounds || ROUNDS) : ROUNDS; }
-  function qAt(r) { var m = meta(); return m && m.qids ? BYID[m.qids[r]] : null; }
+  var NUMBER_Q = { id: "num", type: "number", q: "خمّن الرقم السري من ١ لـ ١٠٠" };
+  function gameKind() { var m = meta(); return (m && m.gameKind) || (GAMES[(m && m.game) || "full"] || {}).kind || "quiz"; }
+  function secretAt(r) { var m = meta(); return m && m.secrets ? m.secrets[r] : null; }
+  function qAt(r) {
+    var m = meta(); if (!m) return null;
+    if (gameKind() === "number") return (r < totalRounds()) ? NUMBER_Q : null;
+    return m.qids ? BYID[m.qids[r]] : null;
+  }
   function q() { return qAt(roundNo()); }
   function answersOf(r) { return (S.doc.answers || {})[r] || {}; }
   function ratingsOf(r) { return (S.doc.ratings || {})[r] || null; }
@@ -1333,7 +1350,29 @@ window.WHO = [
     for (var r = 0; r < totalRounds(); r++) {
       var qq = qAt(r); if (!qq) continue;
       var a = answersOf(r);
-      if (qq.type === "who") {
+      if (qq.type === "number") {
+        var sec0 = secretAt(r), ga = a.A && a.A.num, gb = a.B && a.B.num;
+        if (sec0 != null && ga != null && gb != null) {
+          var da = Math.abs(ga - sec0), db = Math.abs(gb - sec0);
+          if (da === db) { out.pts.A += 2; out.pts.B += 2; }
+          else if (da < db) { out.pts.A += (da === 0 ? 5 : 3); }
+          else { out.pts.B += (db === 0 ? 5 : 3); }
+        }
+        continue;
+      }
+      if (qq.type === "number") {
+      function nin(role) {
+        return '<div class="solo-input"><label class="lbl">رقم ' + esc(nameOf(role)) + '</label>' +
+          '<input class="input" type="number" inputmode="numeric" min="1" max="100" data-t="solonum" data-role="' + role + '" value="' + (a[role] && a[role].num != null ? a[role].num : "") + '"></div>';
+      }
+      return '<div class="screen" data-screen="play">' + topbar() +
+        '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' +
+        '<div class="card q-card who-card"><div class="whoart">#</div><h2 class="q">' + esc(qq.q) + '</h2></div>' +
+        '<div class="role-tag">اكتب رقمين من ١ لـ ١٠٠</div>' + nin("A") + nin("B") +
+        '<button class="btn btn-primary" data-t="solonumsubmit">ابعت الأرقام</button></div>' +
+        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين بعتوا" : "اكتب الرقمين وابعت") + '</div></div>';
+    }
+    if (qq.type === "who") {
         if (a.A && a.B && a.A.pick && a.B.pick && a.A.pick === a.B.pick) { out.pts.A += 2; out.pts.B += 2; out.know.A += 2; out.know.B += 2; }
         continue;
       }
@@ -1363,7 +1402,7 @@ window.WHO = [
     if (!qq) return "lobby";
     var both = a[S.role] && a[other(S.role)];
     var timedOut = Date.now() - S.roundSeenAt >= limitOf();
-    if (qq.type === "who") return (both || timedOut) ? "reveal" : "play";
+    if (qq.type === "who" || qq.type === "number") return (both || timedOut) ? "reveal" : "play";
     if (qq.type === "personal") {
       var g = guesserOf(roundNo()), t = other(g);
       if (both) return ratingsOf(roundNo()) ? "reveal" : "rate";
@@ -1479,6 +1518,11 @@ window.WHO = [
   }
 
   /* ---------------- الشات ---------- */
+  function sendSticker(emo) {
+    var id = S.role + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+    set("msgs/" + id, { by: S.role, kind: "sticker", text: emo, at: Date.now() });
+    S.chatSeen = Date.now();
+  }
   function sendText(text) {
     if (!text) return;
     var id = S.role + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
@@ -1735,6 +1779,18 @@ window.WHO = [
 
   function screenPlaySolo() {
     var r = roundNo(), qq = q(), a = answersOf(r);
+    if (qq.type === "number") {
+      function nin(role) {
+        return '<div class="solo-input"><label class="lbl">رقم ' + esc(nameOf(role)) + '</label>' +
+          '<input class="input" type="number" inputmode="numeric" min="1" max="100" data-t="solonum" data-role="' + role + '" value="' + (a[role] && a[role].num != null ? a[role].num : "") + '"></div>';
+      }
+      return '<div class="screen" data-screen="play">' + topbar() +
+        '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' +
+        '<div class="card q-card who-card"><div class="whoart">#</div><h2 class="q">' + esc(qq.q) + '</h2></div>' +
+        '<div class="role-tag">اكتب رقمين من ١ لـ ١٠٠</div>' + nin("A") + nin("B") +
+        '<button class="btn btn-primary" data-t="solonumsubmit">ابعت الأرقام</button></div>' +
+        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين بعتوا" : "اكتب الرقمين وابعت") + '</div></div>';
+    }
     if (qq.type === "who") {
       function pick(role) {
         var opts = ["A", "B"].map(function (who2) {
@@ -1785,6 +1841,16 @@ window.WHO = [
   function screenPlay() {
     if (S.solo) return screenPlaySolo();
     var r0 = roundNo(), qq0 = q(), a0 = answersOf(r0);
+    if (qq0 && qq0.type === "number") {
+      return '<div class="screen" data-screen="play">' + topbar() +
+        '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' +
+        '<div class="card q-card who-card"><div class="whoart">#</div><h2 class="q">' + esc(qq0.q) + '</h2></div>' +
+        '<div class="role-tag">اكتب رقمك من ١ لـ ١٠٠</div>' +
+        (a0[S.role] ? '<div class="sent"><span class="tick">✓</span><span>رقمك ' + a0[S.role].num + '</span></div>'
+          : '<input class="input big" type="number" inputmode="numeric" min="1" max="100" data-t="numin" placeholder="رقم من ١ لـ ١٠٠">' +
+            '<button class="btn btn-primary" data-t="numsubmit">ابعت الرقم</button>') +
+        '</div><div class="statusline" data-t="status"></div>' + chatBar() + '</div>';
+    }
     if (qq0 && qq0.type === "who") {
       return '<div class="screen" data-screen="play">' + topbar() +
         '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' + whoCard(qq0) +
@@ -1850,6 +1916,31 @@ window.WHO = [
 
   function screenReveal() {
     var r = roundNo(), qq = q(), a = answersOf(r);
+    if (qq.type === "number") {
+      function nin(role) {
+        return '<div class="solo-input"><label class="lbl">رقم ' + esc(nameOf(role)) + '</label>' +
+          '<input class="input" type="number" inputmode="numeric" min="1" max="100" data-t="solonum" data-role="' + role + '" value="' + (a[role] && a[role].num != null ? a[role].num : "") + '"></div>';
+      }
+      return '<div class="screen" data-screen="play">' + topbar() +
+        '<div class="mid"><div class="timerbar"><i data-t="bar"></i></div>' +
+        '<div class="card q-card who-card"><div class="whoart">#</div><h2 class="q">' + esc(qq.q) + '</h2></div>' +
+        '<div class="role-tag">اكتب رقمين من ١ لـ ١٠٠</div>' + nin("A") + nin("B") +
+        '<button class="btn btn-primary" data-t="solonumsubmit">ابعت الأرقام</button></div>' +
+        '<div class="statusline" data-t="status">' + (a.A && a.B ? "الاتنين بعتوا" : "اكتب الرقمين وابعت") + '</div></div>';
+    }
+    if (qq.type === "number") {
+      var sec = secretAt(r), na = a.A && a.A.num, nb = a.B && a.B.num;
+      var da2 = na != null && sec != null ? Math.abs(na - sec) : null, db2 = nb != null && sec != null ? Math.abs(nb - sec) : null;
+      var who2 = (da2 == null || db2 == null) ? null : da2 === db2 ? "tie" : da2 < db2 ? "A" : "B";
+      var vline = who2 === "tie" ? "قريبين زي بعض! +2 لكل واحد" : who2 === "A" ? nameOf("A") + " كان أقرب" : who2 === "B" ? nameOf("B") + " كان أقرب" : "مجاوبتوش";
+      return '<div class="screen" data-screen="reveal">' + topbar() +
+        '<div class="mid"><div class="card q-card who-card"><div class="whoart">' + (sec != null ? sec : "?") + '</div><h2 class="q">الرقم السري</h2></div>' +
+        '<div class="reveal-grid">' +
+        '<div class="ans ' + (who2 === "A" ? "good" : "") + '"><div class="anshead"><span class="tag">' + esc(nameOf("A")) + '</span></div><b>' + (na != null ? na : "—") + '</b></div>' +
+        '<div class="ans ' + (who2 === "B" ? "good" : "") + '"><div class="anshead"><span class="tag">' + esc(nameOf("B")) + '</span></div><b>' + (nb != null ? nb : "—") + '</b></div>' +
+        '</div><div class="verdict"><div class="vline">' + esc(vline) + '</div></div>' +
+        '<div class="nextline">الجولة الجاية خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b> ثانية</div>' + chatBar() + '</div>';
+    }
     if (qq.type === "who") {
       var same = a.A && a.B && a.A.pick === a.B.pick;
       var line2 = !a.A || !a.B ? "واحد مجاوبش" : same ? "اتفقتم! +2 لكل واحد" : "مش متفقين… صفر للاتنين";
@@ -1928,7 +2019,9 @@ window.WHO = [
   function bubble(m) {
     var mine = m.by === S.role;
     var who = players()[m.by] || {};
-    var inner = m.kind === "voice"
+    var inner = m.kind === "sticker"
+      ? '<div class="sticker">' + esc(m.text) + '</div>'
+      : m.kind === "voice"
       ? '<button class="voice" data-t="playvoice" data-id="' + esc(m._id) + '">' +
         '<span class="play">' + (S.playing === m._id ? "❚❚" : "▶") + '</span>' +
         '<span class="wave">' + Array.from({ length: 12 }).map(function (_, i) {
@@ -1939,6 +2032,30 @@ window.WHO = [
     return '<div class="msgrow' + (mine ? " mine" : "") + '"><div class="msg' + (mine ? " mine" : "") + '">' +
       ART.avatar(who, m.by, 26) +
       '<div class="bub">' + inner + '<span class="t">' + new Date(m.at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) + '</span></div></div></div>';
+  }
+
+  function stickerBar() {
+    return '<div class="stickers">' + STICKERS.map(function (e) {
+      return '<button class="stk" data-t="sticker" data-e="' + e + '">' + e + '</button>';
+    }).join("") + '</div>';
+  }
+
+  function chatSheet() {
+    var list = allMsgs(), rec = S.rec;
+    return '<div class="sheet" data-t="sheet">' +
+      '<div class="sheethead"><b>الشات</b><span class="tiny">' + (S.status === "online" ? "متصل" : "بيتصل…") + '</span>' +
+      '<button class="sheetclose" data-t="closeinline">✕</button></div>' +
+      '<div class="sheetlist" data-t="msglist">' +
+      (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة 👋</div>') +
+      '</div>' +
+      (rec
+        ? '<div class="recbar"><span class="recdot"></span><b>بسجّل</b><span class="rectime" data-t="rectime">0:00</span>' +
+          '<button class="btn btn-ghost small" data-t="cancelrec">إلغاء</button>' +
+          '<button class="btn btn-primary small" data-t="stoprec">ابعت</button></div>'
+        : stickerBar() + '<div class="chatin"><input class="input" data-t="chatt" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off">' +
+          '<button class="sendbtn" data-t="sendmsg">إرسال</button>' +
+          '<button class="micbtn" data-t="mic" aria-label="رسالة صوتية">🎤</button></div>') +
+      '</div>';
   }
 
   function screenChat() {
@@ -1982,14 +2099,17 @@ window.WHO = [
     if (p === "rate" && S.rateRound !== roundNo()) { S.rateRound = roundNo(); S.rateAt = Date.now(); }
     var key = [p, roundNo(), S.submitted ? 1 : 0, meta() && meta().roundStartedAt ? 1 : 0,
       meta() && meta().game, (meta() && (meta().cats || []).join("-")) || "", meta() && meta().rounds,
-      ratingsOf(roundNo()) ? 1 : 0, unread()].join("|");
+      ratingsOf(roundNo()) ? 1 : 0, unread(), S.inline ? 1 : 0, (S.rec ? "r" : ""), allMsgs().length].join("|");
     if (key === S.renderKey) { update(); return; }
     S.renderKey = key;
     S.screen = p;
     var html = p === "home" ? screenHome() : p === "join" ? screenJoin() : p === "lobby" ? screenLobby() :
       p === "games" ? screenGames() : p === "cats" ? screenCats() :
       p === "play" ? screenPlay() : p === "rate" ? screenRate() : p === "reveal" ? screenReveal() : screenResult();
+    if (S.inline && !S.solo && (p === "play" || p === "reveal" || p === "rate")) html += chatSheet();
     app.innerHTML = html;
+    var sl = app.querySelector('[data-t="msglist"]');
+    if (sl) sl.scrollTop = sl.scrollHeight;
     if (p === "play" && !("ontouchstart" in window)) {
       var inp = app.querySelector('[data-t="answer"]');
       if (inp) inp.focus();
@@ -2131,7 +2251,32 @@ window.WHO = [
     var el = e.target.closest("[data-t]");
     if (!el) return;
     var t = el.getAttribute("data-t");
-    if (t === "whopick") {
+    if (t === "sticker") {
+      sendSticker(el.getAttribute("data-e"));
+      S.inline = true; render();
+    }
+    else if (t === "numsubmit") {
+      var nv = app.querySelector('[data-t="numin"]');
+      var nnum = nv ? parseInt(nv.value, 10) : NaN;
+      if (!(nnum >= 1 && nnum <= 100)) { if (nv) { nv.classList.add("shake"); setTimeout(function(){ nv.classList.remove("shake"); }, 420); } return; }
+      if (navigator.vibrate) navigator.vibrate(10);
+      sfx("half");
+      set("answers/" + roundNo() + "/" + S.role, { num: nnum, at: Date.now() });
+      render();
+    }
+    else if (t === "solonumsubmit") {
+      var inputs = app.querySelectorAll('[data-t="solonum"]');
+      var vals = {};
+      for (var ii = 0; ii < inputs.length; ii++) {
+        var rr3 = inputs[ii].getAttribute("data-role"), vv3 = parseInt(inputs[ii].value, 10);
+        if (vv3 >= 1 && vv3 <= 100) vals[rr3] = vv3;
+      }
+      if (vals.A == null || vals.B == null) return;
+      set("answers/" + roundNo() + "/A", { num: vals.A, at: Date.now() });
+      set("answers/" + roundNo() + "/B", { num: vals.B, at: Date.now() });
+      render();
+    }
+    else if (t === "whopick") {
       var pickR = el.getAttribute("data-r");
       if (!answersOf(roundNo())[S.role]) {
         if (navigator.vibrate) navigator.vibrate(10);
@@ -2185,7 +2330,13 @@ window.WHO = [
         var rr = mm.rounds || gsel.rounds;
         set("answers", null); set("ratings", null);
         set("meta/rounds", rr);
-        var pickedIds = pickQuestions(rr, mm.cats || [], (GAMES[mm.game] || {}).kind);
+        var gk2 = (GAMES[mm.game] || {}).kind || "quiz";
+        var pickedIds = pickQuestions(rr, mm.cats || [], gk2);
+        set("meta/gameKind", gk2);
+        if (gk2 === "number") {
+          var sec = []; for (var si = 0; si < rr; si++) sec.push(1 + Math.floor(Math.random() * 100));
+          set("meta/secrets", sec);
+        }
         set("meta/qids", pickedIds);
         set("meta/exhausted", !!S.exhausted);
         set("meta/round", 0);
@@ -2201,7 +2352,8 @@ window.WHO = [
     else if (t === "join") joinRoom();
     else if (t === "submit") submitAnswer();
     else if (t === "avatar") pickAvatar();
-    else if (t === "openchat") { S.view = "chat"; S.chatSeen = Date.now(); render(); }
+    else if (t === "openchat") { S.inline = !S.inline; S.chatSeen = Date.now(); S.renderKey = null; render(); }
+    else if (t === "closeinline") { S.inline = false; S.renderKey = null; render(); }
     else if (t === "closechat") { S.view = null; render(); }
     else if (t === "sendmsg") {
       var inp = app.querySelector('[data-t="chatt"]');
