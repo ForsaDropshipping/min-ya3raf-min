@@ -1630,6 +1630,15 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .artwrap { display: flex; align-items: center; justify-content: center; background: #E9ECFB; }
 .artwrap img, .artwrap .phart { width: 100%; height: 100%; object-fit: cover; display: block; margin: 0 auto; }
 
+/* شاشات الغرفة: الكارت يستخدم العرض بدل ما يبقى مزنوق */
+.screen[data-screen="lobby"] .card, .screen[data-screen="pickwait"] .card { width: min(100%, 340px); }
+.codelbl { text-align: center; font-size: 12px; color: #6E6AA6; margin: 14px 0 6px; }
+.joinline { justify-content: center; }
+
+/* سطر كود الغرفة في الرئيسية: الزر ملزوق في المربع */
+.joinline { width: 100%; gap: 8px; }
+.joinline .code-input { flex: 1 1 auto; min-width: 0; }
+
 </style>
 </head>
 <body>
@@ -3661,6 +3670,7 @@ window.STICKERS = [
           '<span class="namein static">عنقود عنب</span></div>' +
       '</div>' +
       '<button class="btn btn-primary big" data-t="create">' + icon("create", 26) + ' اعمل غرفة</button>' +
+      '<p class="codelbl">أو اكتب كود غرفة صاحبك</p>' +
       '<div class="joinline">' +
         '<input class="code-input" data-t="code" placeholder="كود الغرفة" maxlength="4" autocapitalize="characters" autocomplete="off" aria-label="كود الغرفة">' +
         '<button class="joinbtn" data-t="join" aria-label="ادخل الغرفة">' + icon("join", 24) + '</button>' +
