@@ -859,6 +859,122 @@ body::after {
 .games { justify-content: center; gap: clamp(12px, 2.4vh, 20px); }
 .games .gamecard { flex: 0 0 auto; height: clamp(116px, 22vh, 188px); align-items: center; }
 
+
+/* قائمة الألعاب: صفوف قصيرة مرصوصة من فوق */
+.games { justify-content: flex-start; gap: clamp(8px, 1.4vh, 12px); }
+.grow {
+  flex: 0 0 auto; width: 100%; height: clamp(84px, 12vh, 108px);
+  display: flex; align-items: center; gap: 10px; text-align: right;
+  background: #FFFFFF; border: 3px solid var(--line); border-radius: 20px;
+  box-shadow: var(--sh-1); padding: 10px 14px; cursor: pointer; font: inherit; color: inherit;
+}
+.grow .gicon { flex: 0 0 auto; display: grid; place-items: center; width: 46px; height: 46px; }
+.grow .gtxt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.grow .gtxt b { font-family: "Baloo Bhaijaan 2", "Cairo", sans-serif; font-size: clamp(16px, 4.6vw, 20px); font-weight: 800; line-height: 1.15; }
+.grow .gtxt i {
+  font-style: normal; font-size: clamp(10.5px, 3vw, 12.5px); color: #5B5F87; line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.grow.on { border-color: var(--a); box-shadow: 0 0 0 3px rgba(255,177,0,.25), var(--sh-1); }
+.grow .gcheck { flex: 0 0 auto; color: var(--a); font-size: 20px; font-weight: 900; }
+.grow.solo { background: #F4F1FF; }
+.grow.ghost { background: #F7F8FE; border-style: dashed; box-shadow: none; cursor: default; }
+.grow.ghost .gtxt b { color: #4B4E76; }
+
+
+/* تحت صفوف الألعاب: إزاي اللعبة بتمشي */
+.gsteps {
+  margin-top: clamp(10px, 2vh, 18px); flex: 0 0 auto; width: 100%; display: flex; flex-direction: column; gap: 8px;
+  background: #FFFFFF; border: 3px dashed var(--line2); border-radius: 20px; padding: 12px 14px;
+}
+.gsteps div { display: flex; align-items: center; gap: 10px; padding: 2px 0; }
+.gsteps b {
+  flex: 0 0 auto; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--a); border: 2.5px solid var(--line); font-size: 12px; font-weight: 800;
+}
+.gsteps span { font-size: clamp(11.5px, 3.2vw, 13.5px); color: #4B4E76; line-height: 1.45; }
+
+
+/* كارت الدعوة تحت قائمة الألعاب */
+.screen[data-screen="games"] .games { flex: 0 0 auto; }
+.invitecard {
+  margin-top: auto; flex: 0 0 auto; width: 100%; display: flex; align-items: center; gap: 10px;
+  background: #E9FBF4; border: 3px solid var(--line); border-radius: 20px; padding: 12px 14px;
+  box-shadow: var(--sh-1); text-decoration: none; color: inherit;
+}
+.invitecard .gtxt b { font-size: clamp(14px, 4vw, 17px); }
+.invitecard .gtxt i { font-size: clamp(10.5px, 3vw, 12.5px); }
+
+
+/* ---------- شات جديد: دوك محدود الارتفاع + فقاعات ---------- */
+.dock.open { display: flex; flex-direction: column; max-height: clamp(170px, 33vh, 300px); }
+.dock .dockbody { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.dock .docknote { flex: 0 0 auto; padding: 3px 10px; font-size: 9.5px; }
+.dock .sheetlist { flex: 1 1 auto; min-height: 0; max-height: none; overflow-y: auto; padding: 8px 10px; gap: 6px; }
+.dock.open .peek { display: none; }
+
+.msgrow { display: flex; align-items: flex-end; gap: 6px; }
+.msgrow.mine { flex-direction: row-reverse; }
+.msgrow .avslot { width: 24px; flex: 0 0 auto; }
+.mcol { display: flex; flex-direction: column; max-width: 74%; min-width: 0; }
+.msgrow.mine .mcol { align-items: flex-start; }
+.mname { font-size: 9.5px; color: #6E739B; font-weight: 700; margin: 0 5px 2px; }
+.bub {
+  position: relative; border: 2px solid var(--line); border-radius: 14px;
+  padding: 6px 10px 15px; box-shadow: 1.5px 1.5px 0 #14142B;
+}
+.msgrow.mine .bub { background: #FFF4D6; border-color: #D9A200; border-end-end-radius: 5px; }
+.msgrow.other .bub { background: #DFFBF4; border-color: #00A88F; border-end-start-radius: 5px; }
+.bub .tx { display: block; font-size: 13.5px; line-height: 1.45; color: #14142B; word-break: break-word; }
+.bub .t { position: absolute; bottom: 2px; inset-inline-start: 9px; font-size: 9px; color: #7A7EA8; }
+.bub .sticker { display: block; width: 88px; height: 88px; object-fit: contain; }
+.bub .bigemoji { display: block; font-size: 30px; line-height: 1.1; }
+
+.stickergrid {
+  flex: 0 0 auto; display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px;
+  padding: 8px 10px; border-top: 3px solid var(--line); max-height: 118px; overflow-y: auto;
+}
+.stickergrid .stk {
+  width: 100%; aspect-ratio: 1 / 1; padding: 2px; border-radius: 9px;
+  border: 2px solid var(--line); background: #FFFFFF; display: grid; place-items: center; cursor: pointer;
+}
+.stickergrid .stk img { width: 100%; height: 100%; object-fit: contain; }
+
+.composer { gap: 6px; padding: 7px 8px; }
+.composer .chatin { min-height: 40px; height: 40px; font-size: 14px; padding: 6px 12px; }
+.composer .stkbtn { width: 40px; height: 40px; font-size: 17px; }
+.composer .sendbtn { height: 40px; font-size: 13px; padding: 0 12px; }
+.composer .micbtn { width: 40px; height: 40px; }
+.screen .mid { min-height: 0; }
+
+
+/* ---------- تقسيمة ثابتة: نص علوي للسؤال والنص التاني للشات ---------- */
+.screen.play, .screen[data-screen="reveal"] { display: flex; flex-direction: column; gap: 6px; overflow: hidden; }
+.screen.play .qrow, .screen[data-screen="reveal"] .mid {
+  flex: 1 1 auto; min-height: 0; overflow: hidden; margin-bottom: 0;
+}
+.screen.play .answerbar { flex: 0 0 auto; }
+.screen.play .statusline, .screen[data-screen="reveal"] .nextline { flex: 0 0 auto; font-size: 10.5px; padding: 0; }
+.screen.play .dock, .screen[data-screen="reveal"] .dock { flex: 0 0 46%; min-height: 0; display: flex; flex-direction: column; }
+.screen.play .dock .dockbody, .screen[data-screen="reveal"] .dock .dockbody { flex: 1 1 auto; min-height: 0; }
+.screen.play .dock .sheetlist, .screen[data-screen="reveal"] .dock .sheetlist { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.screen.play .dock .dockhead, .screen[data-screen="reveal"] .dock .dockhead { padding: 5px 10px; }
+.screen.play .dock .dockhead .dchev { display: none; }
+.screen[data-screen="reveal"] .dock .dockhead .dchev { display: none; }
+.screen.play .qhero, .screen[data-screen="reveal"] .qhero { min-height: 0; }
+.screen.play .q-card, .screen[data-screen="reveal"] .q-card { height: 100%; }
+.screen.play .artwrap { flex: 1 1 auto; min-height: 0; }
+.screen.play .q-card .q, .screen[data-screen="reveal"] .q-card .q { font-size: clamp(14px, 4.2vw, 18px); }
+.screen[data-screen="reveal"] .reveal-grid { height: 100%; }
+
+
+/* الشات في التقسيمة: هيدر مخفي، بيكر 10 أعمدة 32px من غير قص */
+.screen.play .dock .dockhead, .screen[data-screen="reveal"] .dock .dockhead { display: none; }
+.screen.play .dock .docknote, .screen[data-screen="reveal"] .dock .docknote { padding: 2px 10px 0; font-size: 9px; }
+.stickergrid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; padding: 7px 8px; max-height: none; overflow: hidden; }
+.stickergrid .stk { min-width: 0; min-height: 0; height: 32px; aspect-ratio: auto; padding: 1px; border-radius: 8px; border-width: 2px; }
+.stickergrid .stk img { min-width: 0; min-height: 0; }
+
 </style>
 </head>
 <body>
@@ -1911,7 +2027,7 @@ window.STICKERS = [
     lowRate: ["التقييم ده يقول إنه لسه بيتعرف عليك 😬", "مش عارفك أوي… الجولة الجاية ممكن تصلّح 🫣"]
   };
   function clean(t) { return String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim(); }
-  function pickLine(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function pickLine(arr) { return clean(arr[Math.floor(Math.random() * arr.length)]); }
 
   /* مشاركة: share sheet على الموبايل، ولو مش موجودة wa.me */
   function shareText(text) {
@@ -2300,7 +2416,7 @@ window.STICKERS = [
     var prev = last
       ? (last.kind === "sticker" ? "ستيكر" : last.kind === "voice" ? "رسالة صوتية" : String(last.text || ""))
       : (S.solo ? "الشات في وضع التجربة" : "ابعت أول رسالة");
-    var open = !!S.chatOpen;
+    var open = (ph === "play" || ph === "reveal") ? true : !!S.chatOpen;
     return '<div class="dock' + (open ? " open" : "") + '">' +
       '<button class="dockhead" data-t="toggledock">' +
         '<span class="dico">✉</span>' +
@@ -2331,7 +2447,7 @@ window.STICKERS = [
     return '<div class="dockbody">' +
       '<div class="docknote">' + (S.solo ? "وضع التجربة · رسايلك مش بتتبعت لحد" : (S.status === "online" ? "متصل" : "بيتصل…")) + '</div>' +
       '<div class="sheetlist" data-t="msglist">' +
-      (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة 👋</div>') +
+      (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة</div>') +
       '</div></div>';
   }
 
@@ -2458,14 +2574,33 @@ window.STICKERS = [
     var curGame = (m && m.game) || "full";
     var cards = FAMILIES.map(function (f) {
       var on = f.game === curGame;
-      return '<button class="gamecard' + (on ? " on" : "") + '" data-t="pickgame" data-g="' + f.id + '">' +
-        '<span class="gicon">' + icon(f.id === "who" ? "who" : "quiz", 52) + '</span>' +
-        '<span class="gname">' + esc(f.name) + '</span>' +
+      return '<button class="grow' + (on ? " on" : "") + '" data-t="pickgame" data-g="' + f.id + '">' +
+        '<span class="gicon">' + icon(f.id === "who" ? "who" : "quiz", 40) + '</span>' +
+        '<span class="gtxt"><b>' + esc(f.name) + '</b><i>' + esc(f.desc) + '</i></span>' +
         (on ? '<span class="gcheck">✓</span>' : '') + '</button>';
     }).join("");
+    var last = null;
+    try { last = JSON.parse(localStorage.getItem("mq_last") || "null"); } catch (e) { last = null; }
+    var lastRow = last
+      ? '<div class="grow ghost"><span class="gicon">' + icon("trophy", 34) + '</span>' +
+        '<span class="gtxt"><b>آخر ماتش</b><i>' + esc(last.t) + '</i></span></div>'
+      : '';
+    var soloRow = S.solo ? '' :
+      '<button class="grow solo" data-t="solo"><span class="gicon">' + icon("who", 34) + '</span>' +
+      '<span class="gtxt"><b>العب لوحدك</b><i>جرّب اللعبة من غير ما تستنى حد.</i></span></button>';
     return '<div class="screen" data-screen="games">' +
       '<h1 class="screentitle">اختار لعبة</h1>' +
-      '<div class="mid"><div class="games">' + cards + '</div></div>' +
+      '<div class="mid"><div class="games">' + cards + soloRow + lastRow + '</div>' +
+      '<div class="gsteps">' +
+        '<div><b>1</b><span>سؤال واحد بيوصل الاتنين في نفس اللحظة</span></div>' +
+        '<div><b>2</b><span>كل واحد يجاوب لوحده، والإجابة مستخبية</span></div>' +
+        '<div><b>3</b><span>في الآخر تعرفوا مين يعرف مين أكتر</span></div>' +
+      '</div>' +
+      (S.solo ? '' :
+        '<a class="invitecard" target="_blank" rel="noopener" href="https://wa.me/?text=' +
+        encodeURIComponent("يلا نلعب «مين يعرف مين»\nافتح اللينك ده على موبايلك:\n" + location.origin + location.pathname + "?room=" + S.code) + '">' +
+        '<span class="gicon">' + icon("share", 24) + '</span>' +
+        '<span class="gtxt"><b>ابعت اللينك لصاحبك</b><i>هيدخل نفس الغرفة على طول.</i></span></a>') +
       (S.solo ? '<p class="foot">وضع التجربة</p>' : '') + '</div>';
   }
   function screenCats() {
@@ -2690,6 +2825,16 @@ window.STICKERS = [
 
   function screenResult() {
     var sc = score();
+    try {
+      var key = (S.code || "solo") + "|" + totalRounds() + "|" + sc.pts.A + "|" + sc.pts.B;
+      if (S.lastSaved !== key) {
+        S.lastSaved = key;
+        var w = sc.pts.A === sc.pts.B ? null : (sc.pts.A > sc.pts.B ? "A" : "B");
+        localStorage.setItem("mq_last", JSON.stringify({
+          t: nameOf("A") + " " + sc.pts.A + " – " + sc.pts.B + " " + nameOf("B") + (w ? " · " + nameOf(w) + " كسب" : " · تعادل")
+        }));
+      }
+    } catch (e) {}
     var winner = sc.pts.A === sc.pts.B ? null : (sc.pts.A > sc.pts.B ? "A" : "B");
     var loser = winner ? other(winner) : null;
     var hero, rest;
@@ -2725,27 +2870,36 @@ window.STICKERS = [
       (S.solo ? '' : '<button class="btn btn-ghost small" data-t="shareresult">' + icon("share", 18) + ' ابعت النتيجة</button>') +
       '</div>' + chatBar() + '</div>';
   }
-  function bubble(m) {
+  function bubble(m, i, arr) {
     var mine = m.by === S.role;
     var who = players()[m.by] || {};
+    var prev = (i && arr) ? arr[i - 1] : null;
+    var run = !!(prev && prev.by === m.by && m.kind !== "sticker" && prev.kind !== "sticker");
+    var time = new Date(m.at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
     var inner = m.kind === "sticker"
-      ? '<img class="sticker" src="' + esc(m.text) + '" alt="sticker">'
+      ? (/^data:image/.test(String(m.text))
+          ? '<img class="sticker" src="' + esc(m.text) + '" alt="">'
+          : '<span class="bigemoji">' + esc(m.text) + '</span>')
       : m.kind === "voice"
       ? '<button class="voice" data-t="playvoice" data-id="' + esc(m._id) + '">' +
         '<span class="play">' + (S.playing === m._id ? "❚❚" : "▶") + '</span>' +
-        '<span class="wave">' + Array.from({ length: 12 }).map(function (_, i) {
-          return '<i style="height:' + (6 + ((i * 7 + (m.dur || 1000)) % 14)) + 'px"></i>';
+        '<span class="wave">' + Array.from({ length: 12 }).map(function (_, k) {
+          return '<i style="height:' + (6 + ((k * 7 + (m.dur || 1000)) % 14)) + 'px"></i>';
         }).join("") + '</span>' +
         '<span class="dur">' + fmtDur(m.dur || 0) + '</span></button>'
-      : '<div class="txt">' + esc(m.text) + '</div>';
-    return '<div class="msgrow' + (mine ? " mine" : "") + '"><div class="msg' + (mine ? " mine" : "") + '">' +
-      ART.avatar(who, m.by, 26) +
-      '<div class="bub">' + inner + '<span class="t">' + new Date(m.at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) + '</span></div></div></div>';
+      : '<span class="tx">' + esc(m.text) + '</span>';
+    return '<div class="msgrow ' + (mine ? "mine" : "other") + (run ? " run" : "") + '">' +
+      (run ? '<span class="avslot"></span>' : ART.avatar(who, m.by, 24)) +
+      '<div class="mcol">' +
+        (run ? '' : '<span class="mname">' + esc(nameOf(m.by)) + '</span>') +
+        '<div class="bub">' + inner + '<span class="t">' + time + '</span></div>' +
+      '</div></div>';
   }
 
+
   function stickerBar() {
-    return '<div class="stickers">' + STICKERS.map(function (src, i) {
-      return '<button class="stk" data-t="sticker" data-i="' + i + '"><img src="' + src + '" alt=""></button>';
+    return '<div class="stickergrid">' + STICKERS.slice(0, 20).map(function (src, i) {
+      return '<button class="stk" data-t="sticker" data-i="' + i + '" aria-label="ستيكر"><img src="' + src + '" alt=""></button>';
     }).join("") + '</div>';
   }
 
@@ -2755,7 +2909,7 @@ window.STICKERS = [
       '<div class="sheethead"><b>الشات</b><span class="tiny">' + (S.solo ? "وضع التجربة · رسايلك مش بتتبعت لحد" : (S.status === "online" ? "متصل" : "بيتصل…")) + '</span>' +
       '<button class="sheetclose" data-t="closeinline">✕</button></div>' +
       '<div class="sheetlist" data-t="msglist">' +
-      (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة 👋</div>') +
+      (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة</div>') +
       '</div>' +
       (rec
         ? '<div class="recbar"><span class="recdot"></span><b>بسجّل</b><span class="rectime" data-t="rectime">0:00</span>' +
@@ -2778,7 +2932,7 @@ window.STICKERS = [
       '<span class="tiny">' + (S.status === "online" ? "متصل" : "بيتصل…") + '</span>' +
       '</div>' +
       '<div class="msglist" data-t="msglist">' +
-      (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة 👋</div>') +
+      (list.length ? list.map(bubble).join("") : '<div class="emptychat">مفيش رسايل لسه.<br>ابعت أول واحدة</div>') +
       '</div>' +
       (rec
         ? '<div class="recbar"><span class="recdot"></span><b>بسجّل</b><span class="rectime" data-t="rectime">0:00</span>' +
@@ -3018,7 +3172,7 @@ window.STICKERS = [
     }
     else if (t === "sticker") {
       sendSticker(STICKERS[parseInt(el.getAttribute("data-i"), 10)] || "");
-      S.inline = true; render();
+      S.inline = true; S.stkBar = false; S.chatOpen = false; S.renderKey = null; render();
     }
     else if (t === "numsubmit") {
       var nv = app.querySelector('[data-t="numin"]');
@@ -3165,6 +3319,7 @@ window.STICKERS = [
       if (!v) return;
       sendText(v);
       if (inp) inp.value = "";
+      S.stkBar = false; S.chatOpen = false; S.renderKey = null;
       render();
     }
     else if (t === "mic") startRecording();
