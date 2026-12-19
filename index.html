@@ -1657,6 +1657,29 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .q-card.mini .qbandwrap { height: 64px; }
 .q-card.mini .qbandwrap svg { height: 46px; }
 
+/* ===== شريط الفئة: بيحمل الفئة بلونها وستيكرها، مش شيب صغير ===== */
+.qbandwrap { height: auto !important; background: transparent !important; border: 0 !important; margin-bottom: 12px; }
+.qband { width: 100%; min-height: 96px; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 10px 18px; border-radius: 24px; box-sizing: border-box;
+  background: var(--band); border: 2.5px solid var(--line); box-shadow: inset 0 -6px 0 rgba(20,18,37,.08); }
+.qband-name { font-size: 20px; font-weight: 900; color: #141225; letter-spacing: 0; }
+.qband-art { height: 66px; width: auto; flex: 0 0 auto; }
+.q-card.mini .qband { min-height: 76px; padding: 6px 14px; }
+.q-card.mini .qband-name { font-size: 17px; }
+.q-card.mini .qband-art { height: 50px; }
+@media (max-height: 700px) {
+  .screen[data-screen="play"]:has(.dock.solo) .qband { min-height: 64px; padding: 4px 12px; border-radius: 16px; }
+  .screen[data-screen="play"]:has(.dock.solo) .qband-name { font-size: 16px; }
+  .screen[data-screen="play"]:has(.dock.solo) .qband-art { height: 44px; }
+  .screen[data-screen="play"]:has(.dock.solo) .qbandwrap { grid-area: band; margin: 8px 8px 0; }
+}
+
+/* الشخصيات في الكشف أكبر شوية عشان التعبير يبان */
+.half .hwho .av { width: 44px !important; height: 44px !important; border-width: 3px !important; }
+@media (max-height: 700px) {
+  .screen[data-screen="reveal"] .half .hwho .av { width: 36px !important; height: 36px !important; }
+}
+
 </style>
 </head>
 <body>
@@ -2202,38 +2225,76 @@ window.STICKERS = [
     }
   }
 
-  /* ---------- اللاعبين: شخصيتين مرسومتين، لون لكل واحد ---------- */
-  var PCOL = { A: { fill: "#FFB020", shade: "#E8960C", ink: "#141225" },
-               B: { fill: "#17C3A2", shade: "#0E9B80", ink: "#141225" } };
+  /* ---------- اللاعبين: شخصيتين مختلفتين فعلاً، لكل واحدة شكل وتعبيرات ---------- */
+  var INKC = "#141225";
+  var PCOL = {
+    A: { hair: "#FFB020", hair2: "#E8960C", skin: "#FFE3C7", shirt: "#FFD98A", blush: "#FF8E8E" },
+    B: { hair: "#17C3A2", hair2: "#0E9B80", skin: "#FFE3C7", shirt: "#A9EFE2", blush: "#FF8E8E" }
+  };
 
-  function face(role, expr) {
-    var c = PCOL[role] || PCOL.A;
-    var eyes, mouth;
-    if (expr === "think") {
-      eyes = '<circle cx="27" cy="34" r="2.6" fill="' + c.ink + '"/><circle cx="45" cy="34" r="2.6" fill="' + c.ink + '"/>' +
-             '<path d="M33 30q3-2 6 0" stroke="' + c.ink + '" stroke-width="2" fill="none" stroke-linecap="round"/>';
-      mouth = '<path d="M32 46q4 1 8 0" stroke="' + c.ink + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
-    } else if (expr === "happy") {
-      eyes = '<path d="M23 35q4-5 8 0M41 35q4-5 8 0" stroke="' + c.ink + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-      mouth = '<path d="M29 43q7 7 14 0" stroke="' + c.ink + '" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
-    } else if (expr === "sad") {
-      eyes = '<circle cx="27" cy="35" r="2.6" fill="' + c.ink + '"/><circle cx="45" cy="35" r="2.6" fill="' + c.ink + '"/>' +
-             '<path d="M22 29l7 3M50 29l-7 3" stroke="' + c.ink + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
-      mouth = '<path d="M30 47q6-5 12 0" stroke="' + c.ink + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
-    } else {
-      eyes = '<circle cx="27" cy="34" r="2.8" fill="' + c.ink + '"/><circle cx="45" cy="34" r="2.8" fill="' + c.ink + '"/>';
-      mouth = '<path d="M30 44q6 4 12 0" stroke="' + c.ink + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  function mouth(expr) {
+    if (expr === "happy") return '<path d="M40 66q10 11 20 0" fill="#7A2E2E" stroke="' + INKC + '" stroke-width="2.4" stroke-linejoin="round"/>';
+    if (expr === "sad") return '<path d="M42 71q8-7 16 0" fill="none" stroke="' + INKC + '" stroke-width="2.6" stroke-linecap="round"/>';
+    if (expr === "think") return '<path d="M44 68h12" stroke="' + INKC + '" stroke-width="2.6" stroke-linecap="round"/>';
+    return '<path d="M43 67q7 5 14 0" fill="none" stroke="' + INKC + '" stroke-width="2.6" stroke-linecap="round"/>';
+  }
+
+  function eyesPlain(expr, lx, rx, y) {
+    if (expr === "happy") {
+      return '<path d="M' + (lx - 5) + ' ' + y + 'q5-6 10 0" fill="none" stroke="' + INKC + '" stroke-width="2.8" stroke-linecap="round"/>' +
+             '<path d="M' + (rx - 5) + ' ' + y + 'q5-6 10 0" fill="none" stroke="' + INKC + '" stroke-width="2.8" stroke-linecap="round"/>';
     }
-    return '<circle cx="36" cy="36" r="22" fill="' + c.fill + '" stroke="' + c.ink + '" stroke-width="2.6"/>' +
-      '<path d="M14 36a22 22 0 0 1 44 0z" fill="' + c.shade + '" opacity=".22"/>' +
-      '<path d="M18 26q6-10 18-10t18 10" stroke="' + c.ink + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
-      eyes + mouth;
+    var dy = expr === "think" ? -3 : 0;
+    var dr = expr === "sad" ? 2.2 : 2.6;
+    return '<circle cx="' + lx + '" cy="' + (y + dy) + '" r="' + dr + '" fill="' + INKC + '"/>' +
+           '<circle cx="' + rx + '" cy="' + (y + dy) + '" r="' + dr + '" fill="' + INKC + '"/>' +
+           (expr === "sad" ? '<path d="M' + (lx - 7) + ' ' + (y - 8) + 'l6 3M' + (rx + 7) + ' ' + (y - 8) + 'l-6 3" stroke="' + INKC + '" stroke-width="2.2" stroke-linecap="round"/>' : '');
+  }
+
+  function charA(expr) {
+    var c = PCOL.A;
+    return '<g>' +
+      '<path d="M14 100c4-16 16-23 36-23s32 7 36 23" fill="' + c.shirt + '" stroke="' + INKC + '" stroke-width="2.8"/>' +
+      '<circle cx="21" cy="56" r="6" fill="' + c.skin + '" stroke="' + INKC + '" stroke-width="2.4"/>' +
+      '<circle cx="79" cy="56" r="6" fill="' + c.skin + '" stroke="' + INKC + '" stroke-width="2.4"/>' +
+      '<ellipse cx="50" cy="54" rx="28" ry="29" fill="' + c.skin + '" stroke="' + INKC + '" stroke-width="2.8"/>' +
+      '<path d="M22 44c-4-16 6-30 22-31 15-1 26 7 30 17-7-3-12 0-14 5-3-8-9-11-16-9-7 2-10 9-8 16-7-4-12-3-14 2z" fill="' + c.hair + '" stroke="' + INKC + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="M40 18c6-6 16-7 22-2" fill="none" stroke="' + c.hair2 + '" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<ellipse cx="33" cy="62" rx="6.5" ry="4" fill="' + c.blush + '" opacity=".5"/>' +
+      '<ellipse cx="67" cy="62" rx="6.5" ry="4" fill="' + c.blush + '" opacity=".5"/>' +
+      eyesPlain(expr, 40, 60, 50) + mouth(expr) +
+      (expr === "sad" ? '<path d="M74 44c3 4 3 8 0 10" fill="#8ED4FF" stroke="' + INKC + '" stroke-width="2"/>' : '') +
+      (expr === "happy" ? '<path d="M84 30l3 6 6 3-6 3-3 6-3-6-6-3 6-3z" fill="' + c.hair + '" stroke="' + INKC + '" stroke-width="2"/>' : '') +
+      '</g>';
+  }
+
+  function charB(expr) {
+    var c = PCOL.B;
+    return '<g>' +
+      '<path d="M14 100c4-16 16-23 36-23s32 7 36 23" fill="' + c.shirt + '" stroke="' + INKC + '" stroke-width="2.8"/>' +
+      '<g fill="' + c.hair + '" stroke="' + INKC + '" stroke-width="2.4">' +
+      '<circle cx="30" cy="34" r="12"/><circle cx="50" cy="25" r="13"/><circle cx="70" cy="34" r="12"/>' +
+      '<circle cx="38" cy="20" r="9"/><circle cx="62" cy="20" r="9"/>' +
+      '</g>' +
+      '<path d="M50 12c-2-5 0-8 3-9" fill="none" stroke="' + c.hair2 + '" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<ellipse cx="50" cy="58" rx="24" ry="26" fill="' + c.skin + '" stroke="' + INKC + '" stroke-width="2.8"/>' +
+      '<circle cx="41" cy="55" r="9.5" fill="#FFFFFF" fill-opacity=".85" stroke="' + INKC + '" stroke-width="2.4"/>' +
+      '<circle cx="60" cy="55" r="9.5" fill="#FFFFFF" fill-opacity=".85" stroke="' + INKC + '" stroke-width="2.4"/>' +
+      '<path d="M50.5 55h0.5" stroke="' + INKC + '" stroke-width="2.4" stroke-linecap="round"/>' +
+      eyesPlain(expr, 41, 60, 55) +
+      '<ellipse cx="32" cy="66" rx="5.5" ry="3.4" fill="' + c.blush + '" opacity=".45"/>' +
+      '<ellipse cx="69" cy="66" rx="5.5" ry="3.4" fill="' + c.blush + '" opacity=".45"/>' +
+      mouth(expr) +
+      (expr === "think" ? '<path d="M78 26c4-2 6 1 4 4-1 2-4 2-4 5" fill="none" stroke="' + INKC + '" stroke-width="2.2" stroke-linecap="round"/><circle cx="78" cy="40" r="1.6" fill="' + INKC + '"/>' : '') +
+      '</g>';
   }
 
   function playerArt(role, expr, size) {
     var s = size || 40;
+    var e = expr || "idle";
     return '<span class="av drawn" style="width:' + s + 'px;height:' + s + 'px">' +
-      '<svg viewBox="0 0 72 72" width="' + s + '" height="' + s + '" aria-hidden="true">' + face(role, expr) + '</svg></span>';
+      '<svg viewBox="0 0 100 100" width="' + s + '" height="' + s + '" aria-hidden="true">' +
+      (role === "B" ? charB(e) : charA(e)) + '</svg></span>';
   }
 
   /* ---------- شريط فئة السؤال: ستيكر مرسوم بدل الصور ---------- */
@@ -2245,9 +2306,13 @@ window.STICKERS = [
     arts:     '<rect x="30" y="22" width="44" height="32" rx="6" fill="#FFE3F2" stroke="#141225" stroke-width="2.6"/><path d="M30 46l12-10 8 7 8-6 16 9" fill="none" stroke="#E0459B" stroke-width="2.4"/><circle cx="62" cy="30" r="3.4" fill="#E0459B"/>',
     personal: '<circle cx="46" cy="32" r="11" fill="#FFD9CB" stroke="#141225" stroke-width="2.6"/><path d="M26 58c3-11 10-15 20-15s17 4 20 15" fill="#FFD9CB" stroke="#141225" stroke-width="2.6" stroke-linecap="round"/><path d="M74 24l4 4 8-8" stroke="#12A06A" stroke-width="3" fill="none" stroke-linecap="round"/>'
   };
+  function esc2(t) { return String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
   function band(cat) {
-    return '<div class="qband"><svg viewBox="0 0 140 64" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
-      (BAND[cat] || BAND.riddles) + '</svg></div>';
+    var c = (window.CATS || {})[cat] || { name: "", color: "#FFC857", color2: "#FF9F1C" };
+    return '<div class="qband" style="--band:' + c.color + ';--band2:' + (c.color2 || c.color) + '">' +
+      '<span class="qband-name">' + esc2(c.name) + '</span>' +
+      '<svg class="qband-art" viewBox="0 0 140 64" aria-hidden="true">' + (BAND[cat] || BAND.riddles) + '</svg>' +
+      '</div>';
   }
 
   window.ART = { photo: photo, avatar: avatar, player: playerArt, band: band, burst: burst, logo: logo, trophy: trophy, crown: crown };
@@ -3574,8 +3639,7 @@ window.STICKERS = [
     if (qq.type === "who" || qq.type === "number" || qq.type === "mcq") return whoCard(qq, small);
     var c = catOf(qq);
     return '<div class="card q-card' + (small ? " mini" : "") + '" style="--c1:' + c.color + '">' +
-      '<div class="qbandwrap">' + ART.band(qq.cat) +
-      '<span class="cat-chip">' + esc(c.name) + '</span></div>' +
+      '<div class="qbandwrap">' + ART.band(qq.cat) + '</div>' +
       '<h2 class="q">' + esc(qq.q) + '</h2></div>';
   }
 
@@ -3807,8 +3871,9 @@ window.STICKERS = [
     var noneLine = (!a.A && !a.B) ? "محدش جاوب" : "";
 
     function half(role, label, val, state) {
+      var expr = state === "good" ? "happy" : state === "bad" ? "sad" : state === "empty" ? "think" : "idle";
       return '<div class="half ' + (role === "A" ? "a" : "b") + ' ' + (state || "") + '">' +
-        '<div class="hwho">' + ART.avatar(players()[role] || {}, role, 26) + '<b>' + esc(nameOf(role)) + '</b></div>' +
+        '<div class="hwho">' + ART.avatar(players()[role] || {}, role, 42, expr) + '<b>' + esc(nameOf(role)) + '</b></div>' +
         '<div class="hlabel">' + esc(label) + '</div>' +
         '<div class="hval">' + esc(val) + '</div>' +
         '</div>';
@@ -3928,11 +3993,11 @@ window.STICKERS = [
     if (winner) {
       hero = '<div class="winhero ' + (winner === "A" ? "a" : "b") + '">' +
         '<div class="crownbig">' + icon("crown", 40) + '</div>' +
-        ART.avatar(players()[winner] || {}, winner, 132) +
+        ART.avatar(players()[winner] || {}, winner, 132, "happy") +
         '<div class="wname">' + esc(nameOf(winner)) + '</div>' +
         '<div class="wpts">' + sc.pts[winner] + '</div>' +
         '<div class="scorebits">' + esc(resultSentence(winner, loser, sc)) + '</div></div>' +
-        '<div class="loserrow">' + ART.avatar(players()[loser] || {}, loser, 44) +
+        '<div class="loserrow">' + ART.avatar(players()[loser] || {}, loser, 44, "sad") +
         '<b>' + esc(nameOf(loser)) + '</b><span>' + sc.pts[loser] + '</span></div>';
     } else {
       hero = '<div class="winhero tie">' +
