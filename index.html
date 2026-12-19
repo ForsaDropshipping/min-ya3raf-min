@@ -1157,6 +1157,60 @@ body::after {
   .screen[data-screen="play"] .q-card .artwrap { min-height: 48px; }
 }
 
+/* ================= تمريرة «كل حاجة في شاشة واحدة» ================= */
+:root { --f-body: "Cairo", "Noto Naskh Arabic", "Geeza Pro", system-ui, sans-serif; }
+body, .screen, input, button, .bub .tx, .msgrow, .docknote { font-family: var(--f-body); }
+.q-card .q, .screentitle, .winhero .wname { font-family: "Baloo Bhaijaan 2", var(--f-body); }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+.screen[data-screen="play"], .screen.play, .screen[data-screen="reveal"] { overflow: hidden; }
+.screen[data-screen="play"] .mid { overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+
+/* الشات تلت الشاشة بالكتير */
+.screen[data-screen="play"] .dock, .screen.play .dock, .screen[data-screen="reveal"] .dock {
+  flex: 0 0 auto; max-height: 33%; min-height: 0;
+}
+.screen[data-screen="play"] .dock .sheetlist,
+.screen.play .dock .sheetlist,
+.screen[data-screen="reveal"] .dock .sheetlist { min-height: 96px; max-height: none; }
+
+/* الصورة أصغر */
+.screen[data-screen="play"] .artwrap, .screen.play .artwrap, .screen[data-screen="reveal"] .artwrap { max-height: 19vh; min-height: 46px; }
+.screen[data-screen="play"] .q-card .q { font-size: 16.5px; line-height: 1.35; margin-top: 8px; }
+.screen.play .q-card .q { font-size: 17px; line-height: 1.35; }
+
+/* الإجابة أصغر وأنضف */
+.screen[data-screen="play"] .answerbar .input.big, .screen.play .answerbar .input.big { height: 40px; min-height: 40px; font-size: 14px; padding: 6px 12px; }
+.screen[data-screen="play"] .answerbar .btn.big, .screen.play .answerbar .btn.big { height: 44px; min-height: 44px; font-size: 15px; }
+.screen[data-screen="play"] .answerbar, .screen.play .answerbar { gap: 6px; }
+.whobtn { min-height: 46px; font-size: 13px; }
+.sent { padding: 8px 10px; }
+
+/* ستيكرز أوضح: أكبر في الفقاعة والمنتقي */
+.bub .sticker { height: clamp(52px, 6.6vh, 66px); }
+.stickergrid .stk { height: 36px; }
+.stickergrid { max-height: 52px; }
+.bub .tx { font-size: 13px; line-height: 1.5; }
+.bub { border-width: 2px; }
+
+/* خطوط أوضح في الشات */
+.docknote { font-size: 10px; }
+.mname { font-size: 10px; }
+.bub .t { font-size: 9.5px; }
+
+/* تصغير كمان: الصورة والسؤال */
+.screen[data-screen="play"] .artwrap, .screen.play .artwrap, .screen[data-screen="reveal"] .artwrap { max-height: 15vh; }
+.screen[data-screen="play"] .q-card .q { font-size: 15.5px; }
+.screen.play .q-card .q { font-size: 16px; }
+.q-card { border-radius: 18px; }
+.screen[data-screen="play"] .qrow { gap: 4px; }
+.screen[data-screen="play"] .statusline { font-size: 10px; }
+
+/* وقت الرسالة مايركبش على الستيكر */
+.bub:has(.sticker) { padding: 6px 8px 16px; }
+.bub:has(.sticker) .t { bottom: 2px; background: rgba(255,255,255,.82); border-radius: 6px; padding: 0 3px; }
+.bub .sticker { border-radius: 8px; }
+
 </style>
 </head>
 <body>
@@ -3360,6 +3414,7 @@ window.STICKERS = [
       if (inp) inp.focus();
     }
     if (p === "play" || p === "rate" || p === "reveal") fitQuestion();
+    if (p === "play" || p === "reveal") { try { fitScreen(); } catch (e) {} }
     if (p === "reveal") { revealSfx(); celebrateReveal(); }
     celebrate(p);
     update();
@@ -3459,6 +3514,24 @@ window.STICKERS = [
       if (steps === 10 && art) art.style.maxHeight = "9vh";
     }
     if (over() && art) { art.style.display = "none"; }
+  }
+
+  /* لو أي حاجة عدّت حدود الشاشة، صغّر الصورة الأول وبعدها الخط */
+  function fitScreen() {
+    var sc = app.querySelector(".screen");
+    var art = app.querySelector(".artwrap");
+    if (!sc || !art) return;
+    art.style.maxHeight = "";
+    var guard = 0;
+    function overflow() { return sc.scrollHeight > sc.clientHeight + 1; }
+    while (overflow() && guard < 10) {
+      guard++;
+      var h = parseFloat(getComputedStyle(art).maxHeight) || 0;
+      var px = art.getBoundingClientRect().height;
+      var next = Math.max(40, Math.round(px * 0.82));
+      art.style.maxHeight = next + "px";
+      if (next <= 40) break;
+    }
   }
 
   function update() {
