@@ -1,6 +1,6 @@
-/* سيرفس وركر — نسخة 7
+/* سيرفس وركر — نسخة 8
    الهدف: اللعبة تفتح من غير نت، وأي تحديث جديد يوصل من غير ما الكاش القديم يمسكه */
-const CACHE = "mq-v7";
+const CACHE = "mq-v8";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
