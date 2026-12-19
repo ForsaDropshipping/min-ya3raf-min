@@ -394,6 +394,8 @@ h1 { font-size: 30px; line-height: 1.3; margin: 0 0 6px; font-weight: 800; lette
 
 .exh { background: #FFF3DC; border: 1.5px solid #EBD2A6; color: #8A6A2F; font-size: 11.5px; border-radius: 10px; padding: 6px 10px; margin: 0 0 6px; text-align: center; }
 
+.sharebtn { width: 100%; margin: 10px 0 4px; }
+
 </style>
 </head>
 <body>
@@ -1063,6 +1065,30 @@ window.BANK = [
   };
   function pickLine(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
+  /* مشاركة: share sheet على الموبايل، ولو مش موجودة wa.me */
+  function shareText(text) {
+    try {
+      if (navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
+    } catch (e) {}
+    var u = "https://wa.me/?text=" + encodeURIComponent(text);
+    try { window.open(u, "_blank"); } catch (e) { location.href = u; }
+  }
+  function revealShareText(qq, a) {
+    var truth = (qq.a && qq.a[0]) || "";
+    var lines = ["سؤال من «مين يعرف مين»: " + qq.q];
+    if (qq.type === "known") {
+      lines.push(nameOf("A") + ": " + (a.A ? a.A.text : "مجاوبش"));
+      lines.push(nameOf("B") + ": " + (a.B ? a.B.text : "مجاوبش"));
+      lines.push("الإجابة الصح: " + truth);
+    } else {
+      var g = guesserOf(roundNo()), t = other(g);
+      lines.push("الحقيقة: " + (a[t] ? a[t].text : "مجاوبش"));
+      lines.push("تخمين " + nameOf(g) + ": " + (a[g] ? a[g].text : "مجاوبش"));
+    }
+    lines.push("العبوا انتو كمان: " + location.origin + location.pathname);
+    return lines.join("\n");
+  }
+
   function fmtDur(ms) {
     var s = Math.max(0, Math.round(ms / 1000));
     return "0:" + (s < 10 ? "0" + s : s);
@@ -1622,6 +1648,7 @@ window.BANK = [
         '<div class="verdict" data-t="celebrate"><div class="vline">' +
         (!okA && !okB ? pickLine(LINES.noneRight) : (okA && okB ? pickLine(LINES.bothRight) : pickLine(LINES.oneRight))) + '</div></div>' +
         '</div>' +
+        '<button class="btn btn-ghost sharebtn" data-t="sharereveal">ابعت السؤال على واتساب</button>' +
         '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b> ثانية</div>' + chatBar() + '</div>';
     }
     var g = guesserOf(r), t = other(g), rt = ratingsOf(r);
@@ -1637,6 +1664,7 @@ window.BANK = [
       '<div class="vline">' + esc(line) + '</div>' +
       '<div class="vsub">' + esc(mark >= 4 ? pickLine(LINES.highRate) : mark >= 3 ? pickLine(LINES.midRate) : pickLine(LINES.lowRate)) + '</div>' +
       (mark ? '<div class="vsub">' + esc(nameOf(g)) + ' خد <b dir="ltr">+' + mark + '</b> نقط</div>' : "") + '</div>' +
+      '<button class="btn btn-ghost sharebtn" data-t="sharereveal">ابعت السؤال على واتساب</button>' +
       '</div>' +
       '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b> ثانية</div>' + chatBar() + '</div>';
   }
@@ -1661,9 +1689,8 @@ window.BANK = [
       '<div class="hero"><div class="logo">' + ART.trophy() + '</div><h1>' + title + '</h1><p class="sub">' + esc(line) + '</p></div>' +
       '<div class="mid center"><div class="card">' + bar("A") + bar("B") +
       '<button class="btn btn-primary" data-t="again">العب تاني</button>' +
-      (S.solo ? '' : '<a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/?text=' +
-      encodeURIComponent("نتيجة مين يعرف مين: " + nameOf("A") + " " + sc.pts.A + " - " + sc.pts.B + " " + nameOf("B")) +
-      '">ابعت النتيجة</a>') + '</div></div>' + chatBar() + '</div>';
+      (S.solo ? '' : '<button class="btn btn-ghost" data-t="shareresult">ابعت النتيجة على واتساب</button>') +
+      '' + '</div></div>' + chatBar() + '</div>';
   }
 
   function bubble(m) {
@@ -1855,7 +1882,16 @@ window.BANK = [
     var el = e.target.closest("[data-t]");
     if (!el) return;
     var t = el.getAttribute("data-t");
-    if (t === "mute") toggleMute();
+    if (t === "sharereveal") {
+      var qs = q(); if (qs) shareText(revealShareText(qs, answersOf(roundNo())));
+    }
+    else if (t === "shareresult") {
+      var sc2 = score(), gname = gameOf().name, wn = sc2.pts.A === sc2.pts.B ? null : (sc2.pts.A > sc2.pts.B ? "A" : "B");
+      shareText("لعبنا «مين يعرف مين» (" + gname + ") — " + totalRounds() + " سؤال.\n" +
+        nameOf("A") + " " + sc2.pts.A + " · " + nameOf("B") + " " + sc2.pts.B + "\n" +
+        (wn ? nameOf(wn) + " كسب 🏆" : "تعادل 🤝") + "\nالعبوا انتو كمان: " + location.origin + location.pathname);
+    }
+    else if (t === "mute") toggleMute();
     else if (t === "pickgame") {
       var gk = el.getAttribute("data-g");
       if (GAMES[gk] && isHost()) { set("meta/game", gk); set("meta/rounds", GAMES[gk].rounds); set("meta/limitMs", GAMES[gk].limitMs); render(); }
