@@ -1398,6 +1398,53 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen[data-screen="games"] .gcard.hero b { grid-column: 2; align-self: end; font-size: 19px; }
 .screen[data-screen="games"] .gcard.hero i { grid-column: 2; align-self: start; font-size: 12px; }
 
+/* ===== رفع التصميم: حركة وانتقالات ===== */
+@keyframes scrIn { from { opacity: 0; transform: translateY(14px) scale(.982); } to { opacity: 1; transform: none; } }
+@keyframes popIn { 0% { opacity: 0; transform: translateY(10px) scale(.96); } 70% { transform: translateY(0) scale(1.012); } 100% { opacity: 1; transform: none; } }
+.screen.enter { animation: scrIn .28s cubic-bezier(.2,.85,.3,1) both; }
+.screen.enter .gcard, .screen.enter .cattile, .screen.enter .lenpill { animation: popIn .34s cubic-bezier(.2,.85,.3,1) both; }
+.screen.enter .gcard:nth-child(2), .screen.enter .cattile:nth-child(2) { animation-delay: .035s; }
+.screen.enter .gcard:nth-child(3), .screen.enter .cattile:nth-child(3) { animation-delay: .07s; }
+.screen.enter .gcard:nth-child(4), .screen.enter .cattile:nth-child(4) { animation-delay: .105s; }
+.screen.enter .gcard:nth-child(5), .screen.enter .cattile:nth-child(5) { animation-delay: .14s; }
+.screen.enter .cattile:nth-child(6) { animation-delay: .175s; }
+
+/* الرئيسية: لوحة المبارزة بدل الفراغ */
+.screen.home .duel {
+  background: linear-gradient(170deg, #FFFDF6 0%, #F4F1FF 100%);
+  border: 3px solid var(--line); border-radius: 26px;
+  box-shadow: 0 7px 0 var(--line), 0 14px 26px rgba(20,20,43,.10);
+  padding: 10px 8px; margin: 2px 0 12px; max-height: 46vh;
+}
+.screen.home .vs { filter: drop-shadow(0 3px 0 rgba(20,20,43,.16)); }
+.screen.home .tagline i { box-shadow: 0 3px 0 rgba(20,20,43,.14); }
+.linkbtn.quiet { color: #A9ADCB; font-size: 10px; text-decoration: none; }
+
+/* لعبة بلا فئات: كارت واحد يشرح اللعبة */
+.singleinfo { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 16px; }
+.singleinfo .sic { width: 74px; height: 74px; border-radius: 22px; display: grid; place-items: center;
+  background: #fff; border: 3px solid var(--line); box-shadow: 0 5px 0 var(--line); }
+.singleinfo b { font-size: 19px; font-weight: 900; }
+.singleinfo .hint { margin: 0; text-align: center; line-height: 1.6; }
+
+/* الرئيسية: من غير صندوق فاضي كبير */
+.screen.home { justify-content: space-between; }
+.screen.home .duel { flex: 0 0 auto; max-height: none; padding: 16px 8px 12px; }
+/* الفئات: أيقونات أكبر تملأ الكارت */
+.screen[data-screen="cats"] .catgrid { gap: 12px; }
+.screen[data-screen="cats"] .cattile { gap: 12px; }
+.screen[data-screen="cats"] .cico svg { width: 54px; height: 54px; }
+.screen[data-screen="cats"] .cattile b { font-size: 17px; }
+/* كارت السؤال ما يتمددش ويسيب فراغ جواه */
+.screen.play .mid > .q-card, .screen.play .qhero > .q-card { align-self: flex-start; }
+.screen.play .mid { justify-content: center; }
+.screen.play .mid > .q-card, .screen.play .qhero > .q-card { flex: 0 0 auto; align-self: stretch; }
+.screen[data-screen="play"] .mid { justify-content: center; }
+.screen[data-screen="play"] .mid > .q-card, .screen[data-screen="play"] .qhero > .q-card { flex: 0 0 auto; }
+/* شيل الشريط الفاضي بين الصورة والسؤال */
+.artwrap .ph { display: block; line-height: 0; }
+.artwrap img.q-photo { display: block; width: 100%; height: auto; }
+
 </style>
 </head>
 <body>
@@ -1923,7 +1970,7 @@ window.BANK = (window.BANK || []).concat([
   { id: "x15", type: "mcq", cat: "mcq", q: "أكتر عملة منتشرة في تداول العالم؟", o: ["اليورو", "الدولار", "الين", "الجنيه"], a: 1 },
   { id: "x16", type: "mcq", cat: "mcq", q: "إيه البلد اللي فيه أكبر صحراء؟", o: ["مصر", "الجزائر", "الصين", "أستراليا"], a: 0 }
 ]);
-if (window.CATS) window.CATS.mcq = { name: "اختار من أربعة", color: "#FF9F1C", color2: "#E07B00", art: "think" };
+if (window.CATS) window.CATS.mcq = { name: "اختار من أربعة", color: "#FF9F1C", color2: "#E07B00", art: "think", hidden: true };
 
 /* لعبة «صح ولا غلط»: جملة وقرارين */
 window.BANK = (window.BANK || []).concat([
@@ -1944,7 +1991,7 @@ window.BANK = (window.BANK || []).concat([
   { id: "t15", type: "mcq", cat: "tf", q: "الإنترنت اخترعوه قبل التليفون.", o: ["صح", "غلط"], a: 1 },
   { id: "t16", type: "mcq", cat: "tf", q: "المصريين القدام أول من عملوا التقويم الشمسي.", o: ["صح", "غلط"], a: 0 }
 ]);
-if (window.CATS) window.CATS.tf = { name: "صح ولا غلط", color: "#FF6FB5", color2: "#D62E8C", art: "think" };
+if (window.CATS) window.CATS.tf = { name: "صح ولا غلط", color: "#FF6FB5", color2: "#D62E8C", art: "think", hidden: true };
 
 /* لعبة «الأقرب يكسب»: رقم مخفي واللي يقرب منه ياخد النقط */
 window.BANK = (window.BANK || []).concat([
@@ -1965,7 +2012,7 @@ window.BANK = (window.BANK || []).concat([
   { id: "n15", type: "number", cat: "num", q: "كام ساعة في الأسبوع؟", a: 168 },
   { id: "n16", type: "number", cat: "num", q: "كام ولاية في أمريكا؟", a: 50 }
 ]);
-if (window.CATS) window.CATS.num = { name: "الأقرب يكسب", color: "#4CD7A5", color2: "#1FA97C", art: "science" };
+if (window.CATS) window.CATS.num = { name: "الأقرب يكسب", color: "#4CD7A5", color2: "#1FA97C", art: "science", hidden: true };
 
 /* stickers.js */
 /* ستيكرز مرسومة (SVG) علشان تظهر زي بعضها على أي موبايل */
@@ -3115,6 +3162,7 @@ window.STICKERS = [
   function chatBar() {
     var ph = phase();
     if (ph !== "play" && ph !== "reveal" && ph !== "rate" && ph !== "result") return "";
+    if (S.solo) return "";
     var n = unread(), list = allMsgs(), last = list.length ? list[list.length - 1] : null;
     var prev = last
       ? (last.kind === "sticker" ? "ستيكر" : last.kind === "voice" ? "رسالة صوتية" : String(last.text || ""))
@@ -3187,7 +3235,7 @@ window.STICKERS = [
       '</div>' +
       '<p class="err" data-t="err">' + esc(S.error) + '</p>' +
       '<button class="sololink" data-t="solo">العب لوحدك · تجربة</button>' +
-      '<p class="foot"><button class="linkbtn" data-t="forceupdate">نسخة ' + BUILD + '</button></p>' +
+      '<p class="foot"><button class="linkbtn quiet" data-t="forceupdate">تحديث النسخة</button></p>' +
       '</div>';
   }
   function screenJoin() {
@@ -3310,8 +3358,10 @@ window.STICKERS = [
     var g = gameOf();
     if (!isHost()) return waitingBox("صاحبك بيختار", "اللعبة: " + g.name);
     var sel = m.cats || [];
-    var isWho = gameOf().kind === "who";
-    var tiles = Object.keys(CATS).map(function (c) {
+    var kind = gameOf().kind;
+    var isWho = kind === "who";
+    var isSingle = kind === "mcq" || kind === "tf" || kind === "number";
+    var tiles = Object.keys(CATS).filter(function (c) { return !CATS[c].hidden; }).map(function (c) {
       var on = sel.indexOf(c) >= 0;
       return '<button class="cattile' + (on ? " on" : "") + '" data-t="pickcat" data-c="' + c + '" style="--cc:' + CATS[c].color + '">' +
         '<span class="cico">' + icon(c, 38) + '</span>' +
@@ -3326,6 +3376,7 @@ window.STICKERS = [
       '<h1 class="screentitle">' + (isWho ? 'مين فينا؟' : 'اختار الفئة') + '</h1>' +
       '<div class="mid">' +
       (isWho ? '<div class="card center"><p class="hint">مش محتاجة فئات: الاتنين بيختاروا واحد منكم في كل جملة.</p></div>' :
+        isSingle ? '<div class="card center singleinfo"><div class="sic">' + icon(kind === "number" ? "number" : kind === "tf" ? "kawd" : "iq", 46) + '</div><b>' + esc(gameOf().name) + '</b><p class="hint">' + esc(gameOf().desc) + '</p></div>' :
         '<div class="catgrid">' + tiles + '</div>') +
       '<div class="lenrow">' + rounds + '</div>' +
       '</div>' +
@@ -3756,6 +3807,11 @@ window.STICKERS = [
     if (S.confirmExit) html += confirmExitBox();
     app.innerHTML = html;
     if (S.chatOpen) { var scr0 = app.querySelector(".screen"); if (scr0) scr0.classList.add("chat-open"); }
+    var _scr = app.querySelector(".screen");
+    if (_scr) {
+      var _nm = _scr.getAttribute("data-screen") || "";
+      if (_nm !== S._lastScr) { S._lastScr = _nm; _scr.classList.add("enter"); setTimeout(function () { try { _scr.classList.remove("enter"); } catch (e) {} }, 420); }
+    }
     var sl = app.querySelector('[data-t="msglist"]');
     if (sl) sl.scrollTop = sl.scrollHeight;
     if (p === "play") preloadNext();
