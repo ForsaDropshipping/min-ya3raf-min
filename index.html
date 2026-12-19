@@ -3982,6 +3982,11 @@ window.STICKERS = [
       '</div>' + chatBar() + '</div>';
   }
 
+  function nextHint() {
+    if (S.solo) return '<div class="nextline">لما تكون جاهز، دوس <b>التالي</b></div>';
+    return '<div class="nextline">أي واحد فيكم يدوس <b>التالي</b> — والسؤال اللي بعده يبدأ عند الاتنين</div>';
+  }
+
   function screenReveal() {
     var r = roundNo(), qq = q(), a = answersOf(r);
     var noneLine = (!a.A && !a.B) ? "محدش جاوب" : "";
@@ -4005,7 +4010,7 @@ window.STICKERS = [
         '<div class="stamp ' + (same ? "ok" : "no") + '">' + (same ? "اتفقتم" : "اختلفتم") + '</div>' +
         '</div></div>' +
         '<div class="verdict"><div class="vline">' + esc(line) + '</div></div>' +
-        '<div class="nextline">الجملة الجاية خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b></div>' +
+        nextHint() +
         chatBar() + '</div>';
     }
 
@@ -4029,7 +4034,7 @@ window.STICKERS = [
         }).join("") + '</div>' +
         '<div class="verdict"><div class="vline">' + esc(v) + '</div></div>' +
         '</div>' +
-        '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b></div>' + chatBar() + '</div>';
+        nextHint() + chatBar() + '</div>';
     }
 
     if (qq.type === "number") {
@@ -4045,7 +4050,7 @@ window.STICKERS = [
         '<div class="stamp ok">الرقم ' + (sec != null ? sec : "?") + '</div>' +
         '</div></div>' +
         '<div class="verdict"><div class="vline">' + esc(vline) + '</div></div>' +
-        '<div class="nextline">الجولة الجاية خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b> ثانية</div>' + chatBar() + '</div>';
+        nextHint() + chatBar() + '</div>';
     }
 
     if (qq.type === "known") {
@@ -4062,7 +4067,7 @@ window.STICKERS = [
         '</div></div>' +
         '<div class="verdict" data-t="celebrate"><div class="vline">' + esc(vline2) + '</div></div>' +
         '<button class="btn btn-ghost small sharebtn" data-t="sharereveal">' + icon("share", 18) + ' ابعت على واتساب</button>' +
-        '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b></div>' + chatBar() + '</div>';
+        nextHint() + chatBar() + '</div>';
     }
 
     var g = guesserOf(r), t = other(g), rt = ratingsOf(r);
@@ -4079,7 +4084,7 @@ window.STICKERS = [
       '<div class="vline">' + esc(line2) + '</div>' +
       (mark ? '<div class="vsub">' + esc(nameOf(g)) + ' خد <b dir="ltr">+' + mark + '</b></div>' : "") + '</div>' +
       '<button class="btn btn-ghost small sharebtn" data-t="sharereveal">' + icon("share", 18) + ' ابعت على واتساب</button>' +
-      '<div class="nextline">السؤال الجاي خلال <b data-t="next">' + Math.ceil(REVEAL_MS / 1000) + '</b></div>' + chatBar() + '</div>';
+      nextHint() + chatBar() + '</div>';
   }
   function resultSentence(winner, loser, sc) {
     function line(role) {
@@ -4503,10 +4508,6 @@ window.STICKERS = [
         else st.innerHTML = '<span class="dot"></span> الاتنين بيفكروا';
       }
     }
-    if (p === "reveal") {
-      var nx = app.querySelector('[data-t="next"]');
-      if (nx) nx.textContent = Math.ceil(Math.max(0, REVEAL_MS - (Date.now() - S.revealAt)) / 1000);
-    }
     if (p === "rate") {
       var rl = app.querySelector('[data-t="ratel"]');
       if (rl) rl.textContent = "لو مجاش تقييم خلال " + Math.ceil(Math.max(0, RATE_MS - (Date.now() - S.rateAt)) / 1000) + " ثانية، هيتحسب ٣ نجوم تلقائي";
@@ -4541,20 +4542,7 @@ window.STICKERS = [
         set("ratings/" + mr.r, { by: other(guesserOf(mr.r)), mark: mr.mark, at: Date.now() });
       }
     }
-    if (p === "reveal") {
-      var sharedReveal = meta() && meta().revealAt;
-      if ((isHost() || S.solo) && (!sharedReveal || meta().revealRound !== roundNo())) {
-        set("meta/revealAt", Date.now()); set("meta/revealRound", roundNo());
-      }
-      if (S.revealRound !== roundNo() || !S.revealAt) { S.revealRound = roundNo(); S.revealAt = sharedReveal || Date.now(); }
-      if (sharedReveal && Math.abs(Date.now() - S.revealAt) > 400) S.revealAt = sharedReveal;
-      if (Date.now() - S.revealAt >= REVEAL_MS && (isHost() || S.solo)) {
-        set("meta/round", roundNo() + 1);
-        set("meta/roundStartedAt", Date.now());
-        set("meta/revealAt", null);
-        S.revealRound = -1; S.rateRound = -1; S.submitted = false;
-      }
-    }
+    /* الكشف بيفضل زي ما هو لحد ما حد يدوس «التالي» — مفيش انتقال أوتوماتيك */
     render();
   }
   setInterval(tick, 400);
@@ -4803,7 +4791,7 @@ window.STICKERS = [
         S.renderKey = null; render();
       }
     }
-    else if (t === "nextround") { if (isHost() || S.solo) { set("meta/round", roundNo() + 1); set("meta/roundStartedAt", Date.now()); set("meta/revealAt", null); S.revealRound = -1; S.rateRound = -1; S.submitted = false; S.renderKey = null; render(); } }
+    else if (t === "nextround") { if (isHost() || S.solo || S.role) { set("meta/round", roundNo() + 1); set("meta/roundStartedAt", Date.now()); set("meta/revealAt", null); S.revealRound = -1; S.rateRound = -1; S.submitted = false; S.renderKey = null; render(); } }
     else if (t === "sendmsg") {
       var inp = app.querySelector('[data-t="chatt"]');
       var v = inp ? inp.value.trim() : "";
