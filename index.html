@@ -1913,7 +1913,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .cw .cwin { width: 100%; }
 .cw .cwpopb { display: flex; gap: 6px; margin-top: 6px; }
 .cw .cwtrying { font-size: 12px; opacity: .75; margin: 4px 2px; }
-.chatfab { position: fixed; left: 14px; bottom: 14px; z-index: 40; width: 52px; height: 52px; border-radius: 50%;
+.chatfab { position: fixed; left: 10px; bottom: 84px; z-index: 40; width: 46px; height: 46px; border-radius: 50%;
   border: 3px solid var(--line, #14142B); background: #FFC53D; color: #201500; font-size: 22px; line-height: 1;
   display: grid; place-items: center; box-shadow: 3px 3px 0 #14142B; cursor: pointer; }
 .chatfab:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #14142B; }
@@ -3716,7 +3716,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     }
     return '<div class="composer">' +
       '<button class="sendbtn" data-t="sendmsg" tabindex="-1" onmousedown="event.preventDefault()">إرسال</button>' +
-      '<textarea class="input chatin" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
+      '<textarea class="input chatin" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
       '<button class="stkbtn" data-t="togglestk" tabindex="-1" onmousedown="event.preventDefault()" aria-label="إيموجي">😊</button>' +
       '<button class="micbtn" data-t="mic" aria-label="رسالة صوتية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E22" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>' +
       '</div>' + (S.stkBar ? stickerBar() : '');
@@ -4040,7 +4040,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         ? '<div class="sent"><span class="tick">✓</span><span class="sent-text">' + esc(a[S.role].text) + '</span>' +
           '<button class="linkbtn" data-t="editans">عدّل إجابتك</button></div>'
         : askwho +
-          '<input class="input big" data-t="answer" placeholder="' + ph + '" maxlength="70" autocomplete="off" enterkeyhint="send" inputmode="text" dir="auto" spellcheck="false">' +
+          '<input class="input big" data-t="answer" placeholder="' + ph + '" maxlength="70" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send" inputmode="text" dir="auto">' +
           '<button class="btn btn-primary big" data-t="submit">' + icon("send", 22) + ' ابعت</button>';
     }
     return '<div class="screen play' + ((qq && (qq.type === "who" || qq.type === "mcq")) ? " noart" : "") + '" data-screen="play">' + topbar() + timerLine() +
@@ -4301,7 +4301,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         ? '<div class="recbar"><span class="recdot"></span><b>بسجّل</b><span class="rectime" data-t="rectime">0:00</span>' +
           '<button class="btn btn-ghost small" data-t="cancelrec">إلغاء</button>' +
           '<button class="btn btn-primary small" data-t="stoprec">ابعت</button></div>'
-        : stickerBar() + '<div class="chatin"><textarea class="input" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
+        : stickerBar() + '<div class="chatin"><textarea class="input" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
           '<button class="sendbtn" data-t="sendmsg" tabindex="-1" onmousedown="event.preventDefault()">إرسال</button>' +
           '<button class="micbtn" data-t="mic" aria-label="رسالة صوتية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E22" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button></div>') +
       '</div>';
@@ -4325,7 +4325,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
           '<button class="btn btn-ghost small" data-t="cancelrec">إلغاء</button>' +
           '<button class="btn btn-primary small" data-t="stoprec">ابعت</button></div>'
         : '<div class="chatin">' +
-          '<textarea class="input" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
+          '<textarea class="input" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
           '<button class="sendbtn" data-t="sendmsg" tabindex="-1" onmousedown="event.preventDefault()">إرسال</button>' +
           '<button class="micbtn" data-t="mic" tabindex="-1" onmousedown="event.preventDefault()" title="رسالة صوتية">🎙</button></div>') +
       (S.micErr ? '<p class="err">' + esc(S.micErr) + '</p>' : "") +
@@ -4374,7 +4374,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     var cells = cwCells(), solved = cwWordOk(w, cells);
     return '<div class="cwpop">' +
       '<div class="cwpopq"><b>' + w.n + ".</b> " + esc(w.clue) + ' <i>(' + w.answer.length + ")</i></div>" +
-      '<input class="input cwin" data-t="cwin" value="' + esc(S.cwDraft || "") + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="اكتب الكلمة كلها">' +
+      '<input class="input cwin" data-t="cwin" value="' + esc(S.cwDraft || "") + '" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="اكتب الكلمة كلها">' +
       '<p class="err" data-t="cwerr">' + esc(S.cwErr || "") + '</p>' +
       '<div class="cwpopb">' +
       '<button class="btn btn-primary small" data-t="cwcheck">تحقّق</button>' +
@@ -4535,7 +4535,12 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
   function navBack() {
     var p = curScreen();
     if (p === "chat") { S.view = null; S.renderKey = null; render(); return; }
-    if (p === "play" || p === "rate" || p === "reveal" || p === "result" || p === "cats") {
+    if (p === "cats") {
+      S.view = null;
+      try { set("meta/game", null); set("meta/cats", null); set("meta/gameKind", null); } catch (e) {}
+      S.panel = "games"; S.panelAt = null; S.renderKey = null; render(); return;
+    }
+    if (p === "play" || p === "rate" || p === "reveal" || p === "result") {
       S.view = null; S.panel = "games"; S.panelRound = roundNo(); S.panelAt = meta() && meta().roundStartedAt; S.renderKey = null; render(); return;
     }
     if (p === "games") {
@@ -5105,6 +5110,13 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         S.panel = null; S.panelAt = (meta() && meta().roundStartedAt) || null;
         S.renderKey = null;
         render();
+        var gkOne = (GAMES[fam.game] || {}).kind || "quiz";
+        if (isHost() && (gkOne === "mcq" || gkOne === "number" || gkOne === "who")) {
+          setTimeout(function () {
+            var b = app.querySelector('[data-t="startgame"]');
+            if (b && curScreen() === "cats") b.click();
+          }, 80);
+        }
       }
     }
     else if (t === "pickcat") {
