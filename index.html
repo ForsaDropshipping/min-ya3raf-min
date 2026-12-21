@@ -3894,8 +3894,9 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     try { history.replaceState({}, "", "?room=" + S.code + "&r=A"); } catch (e) {}
     saveSession(); stayInGame();
     startSync();
-    set("meta", { code: S.code, rounds: GAMES.full.rounds, limitMs: GAMES.full.limitMs, round: 0, qids: null, roundStartedAt: null, created: Date.now(), v: 4 });
-    set("players/A", { name: (el && el.value.trim()) || "بامبينو", seen: Date.now() });
+    var mySide = S.pickSide === "B" ? "B" : "A";
+    set("meta", { code: S.code, rounds: GAMES.full.rounds, limitMs: GAMES.full.limitMs, round: 0, qids: null, roundStartedAt: null, created: Date.now(), v: 4, hostSide: mySide });
+    set("players/A", { name: (el && el.value.trim()) || (mySide === "B" ? "عنقود عنب" : "بامبينو"), side: mySide, seen: Date.now() });
   }
   function joinRoom() {
     var nameEl = document.querySelector('[data-t="name"]');
@@ -3907,7 +3908,11 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     try { history.replaceState({}, "", "?room=" + S.code + "&r=" + S.role); } catch (e) {}
     saveSession(); stayInGame();
     startSync();
-    set("players/" + S.role, { name: (nameEl && nameEl.value.trim()) || (S.role === "A" ? "بامبينو" : "عنقود عنب"), seen: Date.now() });
+    /* الضيف بياخد الناحية التانية من اللي عمل الغرفة، مش الناحية حسب ترتيب الدخول */
+    /* الناحية التانية بتيجي من الغرفة نفسها (meta.hostSide)، مش من ترتيب الدخول */
+    var hostSide = (meta() && meta().hostSide) || ((players() || {}).A || {}).side || "A";
+    var mySide2 = hostSide === "A" ? "B" : "A";
+    set("players/" + S.role, { name: (nameEl && nameEl.value.trim()) || (mySide2 === "B" ? "عنقود عنب" : "بامبينو"), side: mySide2, seen: Date.now() });
   }
 
   /* ---------------- الشات ---------- */
@@ -4136,10 +4141,11 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       '<p class="howto">اعمل غرفة ← ابعت اللينك لصاحبك ← اختاروا لعبة</p>' +
       '<div class="duel">' +
         '<div class="duelP a">' + ART.avatar({}, "A", 92) +
-          '<input class="namein" data-t="name" value="بامبينو" maxlength="16" autocomplete="off" aria-label="اسمك"></div>' +
+          '<input class="namein" data-t="name" value="' + (S.pickSide === "B" ? "عنقود عنب" : "بامبينو") + '" maxlength="16" autocomplete="off" aria-label="اسمك"></div>' +
         '<div class="vs">' + icon("quiz", 44) + '</div>' +
-        '<div class="duelP b">' + ART.avatar({}, "B", 92) +
-          '<span class="namein static">عنقود عنب</span></div>' +
+        '<div class="duelP b" data-t="swapname">' + ART.avatar({}, "B", 92) +
+          '<span class="namein static">' + (S.pickSide === "B" ? "بامبينو" : "عنقود عنب") + '</span>' +
+          '<span class="tiny">بدّل</span></div>' +
       '</div>' +
       '<button class="btn btn-primary big" data-t="create">' + icon("create", 26) + ' اعمل غرفة</button>' +
       '<p class="codelbl">أو اكتب كود غرفة صاحبك</p>' +
@@ -4835,7 +4841,10 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     }
     var solved = cwSolvedCount(pz, cells), total = pz.words.length;
     var done = solved === total;
-    var mine = S.role === "B" ? "down" : "across";
+    /* ناحيتي: المسجلة، وإلا عكس ناحية صاحبي، وإلا الافتراضي */
+    var _me3 = players()[S.role] || {}, _them3 = players()[other(S.role)] || {};
+    var mySide3 = _me3.side || (_them3.side === "B" ? "A" : _them3.side === "A" ? "B" : (S.role === "B" ? "B" : "A"));
+    var mine = mySide3 === "B" ? "down" : "across";
     var grid = '<div class="cwgrid" style="grid-template-columns:repeat(' + cols + ',1fr)">';
     for (r = 0; r < rows; r++) {
       for (c = 0; c < cols; c++) {
@@ -5332,6 +5341,8 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       S.revealRound = -1; S.rateRound = -1; S.submitted = false;
     }
     if (S.role && m) {
+      var _ms = (players()[S.role] || {}).side, _ts = (players()[other(S.role)] || {}).side;
+      if (_ms && _ts && _ms === _ts && S.role === "B") { set("players/" + S.role + "/side", _ts === "B" ? "A" : "B"); }
       if (now - S.lastBeat > 4000) { S.lastBeat = now; set("players/" + S.role + "/seen", now); }
       /* البداية بقت من شاشة الاختيار، مش أوتوماتيك */
     }
@@ -5612,6 +5623,10 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       S.cwWord = null; S.cwDraft = ""; S.cwErr = ""; S.renderKey = null;
       try { set("cw/try", null); } catch (e) {}
       render();
+    }
+    else if (t === "swapname") {
+      S.pickSide = S.pickSide === "B" ? "A" : "B";
+      S.renderKey = null; render();
     }
     else if (t === "create") createRoom();
     else if (t === "solo") startSolo();
