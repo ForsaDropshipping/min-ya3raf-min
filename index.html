@@ -1399,7 +1399,9 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 
 .screen[data-screen="games"] .mid { display: flex; flex-direction: column; justify-content: stretch; gap: 0; padding-bottom: 4px; }
 .screen[data-screen="games"] .ggrid { flex: 1 1 auto; align-content: stretch; grid-template-rows: 0.72fr 1fr 1fr; }
-.screen[data-screen="games"] .gcard { min-height: 0; justify-content: center; }
+.screen[data-screen="games"] .gcard { min-height: 0; height: 168px; justify-content: center; }
+.screen[data-screen="games"] .gcard i { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.screen[data-screen="games"] .gcard b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .screen[data-screen="games"] .gcard.hero { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-content: center; align-items: center; }
 .screen[data-screen="games"] .gcard.hero .gcard-ico { grid-row: 1 / 3; width: 58px; height: 58px; border-radius: 18px; margin: 0; }
 .screen[data-screen="games"] .gcard.hero .gcard-ico svg { width: 32px; height: 32px; }
@@ -1892,7 +1894,6 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen.home .duelP .av img { object-fit: contain; }
 .screen.home .duelP { padding-bottom: 4px; }
 
-.netnote { margin:0 0 6px; text-align:center; font-size:11px; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -2969,17 +2970,8 @@ window.WHO = (window.WHO || []).concat([
      الرسائل كلها JSON على توبيك الغرفة، واللي بعتها بيتجاهلها. */
   var MQ_BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
 
-  /* الوسيط بيتحدد من كود الغرفة: الطرفين بيوصلوا لنفس الوسيط بالحساب،
-     مش بالترتيب اللي كل واحد بدأ بيه. قبل كده كان brokerIdx بيبدأ من صفر
-     عند الكل وبيتزحزح مع أول فشل، فأي فشل عند طرف لوحده كان بيفرّق الغرفة
-     على وسيطين مختلفين ومحدش بيتلاقى. */
-  function brokerFor(room) {
-    var h = 5381, s = String(room || "").toUpperCase();
-    for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
-    return h % MQ_BROKERS.length;
-  }
   function MqttSync(room, role, onDoc, onStatus, onFail) {
-    var doc = {}, pending = [], client = null, ready = false, brokerBase = brokerFor(room), hop = 0, triesHere = 0, brokerIdx = brokerBase, destroyed = false, fails = 0, everReady = false, dirty = true, askStep = 0, askedMsgs = false;
+    var doc = {}, pending = [], client = null, ready = false, brokerIdx = 0, destroyed = false, fails = 0, everReady = false, dirty = true, askStep = 0, askedMsgs = false;
     var me = role + "-" + Math.random().toString(36).slice(2, 9);
     var topic = "mqgame/" + String(room).toLowerCase();
     var isHost = role === "A";
@@ -3012,7 +3004,7 @@ window.WHO = (window.WHO || []).concat([
       if (!isHost) return;
       if (!force && !dirty) return;
       dirty = false;
-      pub({ t: "doc", doc: docNoMsgs() }, { qos: 1, retain: true });
+      pub({ t: "doc", doc: docNoMsgs() });
     }
     /* الضيف بيسأل عن الحالة لحد ما تيجي — مش مرة واحدة وبس */
     function askDoc() {
@@ -3056,12 +3048,10 @@ window.WHO = (window.WHO || []).concat([
       try { m = JSON.parse(payload); } catch (e) { return; }
       if (!m || !m.t || m.from === me) return;
       if (m.to && m.to !== me && m.to !== role) return;
-      if (m.t === "hi") { if (isHost) { pub({ t: "doc", doc: docNoMsgs(), to: m.from }, { qos: 1, retain: true }); pub({ t: "msgs", msgs: doc.msgs || {}, to: m.from }); } return; }
+      if (m.t === "hi") { if (isHost) { pub({ t: "doc", doc: docNoMsgs(), to: m.from }); pub({ t: "msgs", msgs: doc.msgs || {}, to: m.from }); } return; }
       if (m.t === "msgs?") { if (isHost) pub({ t: "msgs", msgs: doc.msgs || {}, to: m.from }); return; }
       if (m.t === "msgs") { if (!isHost) { doc.msgs = m.msgs || {}; save(); onDoc(clone(doc)); } return; }
       if (m.t === "doc") {
-        var md = (m.doc && m.doc.meta) || null;
-        if (md && md.created && Date.now() - md.created > 6 * 3600 * 1000) return;
         var keptMsgs = doc.msgs || null;
         doc = m.doc || {};
         if (keptMsgs && !doc.msgs) doc.msgs = keptMsgs;
@@ -3118,9 +3108,8 @@ window.WHO = (window.WHO || []).concat([
         fails++;
         onStatus(everReady ? "offline" : "failed");
         if (!everReady && fails >= 3 && typeof onFail === "function") { destroyed = true; onFail(); return; }
-        triesHere++;
-        if (triesHere >= 2) { triesHere = 0; hop = (hop + 1) % MQ_BROKERS.length; brokerIdx = brokerBase + hop; }
-        setTimeout(connect, 900);
+        brokerIdx++;
+        setTimeout(connect, 1200);
       });
       setTimeout(function () {
         if (destroyed || ready) return;
@@ -3128,10 +3117,9 @@ window.WHO = (window.WHO || []).concat([
         onStatus(everReady ? "offline" : "failed");
         if (!everReady && fails >= 3 && typeof onFail === "function") { destroyed = true; try { c.end(true); } catch (e) {} onFail(); return; }
         try { c.end(true); } catch (e) {}
-        triesHere++;
-        if (triesHere >= 2) { triesHere = 0; hop = (hop + 1) % MQ_BROKERS.length; brokerIdx = brokerBase + hop; }
+        brokerIdx++;
         connect();
-      }, 4000);
+      }, 5500);
     }
 
     loadLib(function (ok) {
@@ -3776,74 +3764,32 @@ window.WHO = (window.WHO || []).concat([
   function startSync(kind) {
     kind = kind || SYNC_KIND;
     if (S.sync) { try { S.sync.close(); } catch (e) {} }
-    /* الغرفة مش بتختار وسيلة واحدة لكل واحد: الطرفين بيفتحوا الاتنين مع بعض،
-       وأول واحدة توصل بحالة الغرفة هي اللي تكسب والتانية تتقفل. كده جهاز
-       الـ mqtt بتاعه بيفشل مش بيقعد لوحده على peer والتاني على mqtt. */
-    var primaryKind = kind;
-    var shadowKind = kind === "mqtt" ? "peer" : "mqtt";
-    var gotDoc = false, shadowUp = false, shadow = null, builtAt = Date.now();
-
-    function applyDoc(doc) {
-      var prevTyping = (players()[other(S.role)] || {}).typing;
-      var prevRound = roundNo();
-      S.doc = doc || {};
-      var nowTyping = (players()[other(S.role)] || {}).typing;
-      if (nowTyping !== prevTyping) S.themTypingAt = Date.now();
-      var r = roundNo();
-      if (meta() && meta().roundStartedAt && r !== S.roundSeen) {
-        S.roundSeen = r; S.roundSeenAt = Date.now();
-        S.revealRound = -1; S.rateRound = -1;
-        S.submitted = !!(answersOf(r)[S.role]);
-        if (S.view === "chat" && prevRound !== r) S.view = null;
-      }
-      render();
-    }
-
-    function announce(via) {
-      try { S.sync.set("net", { via: via, at: Date.now() }); } catch (e) {}
-    }
-
-    var primary = window.createSync({
-      kind: primaryKind, url: WS_URL, room: S.code, role: S.role,
+    S.sync = window.createSync({
+      kind: kind, url: WS_URL, room: S.code, role: S.role,
       onFail: function () {
-        /* الوسيلة الأساسية فشلت قبل ما توصل أي حاجة: بنسيب الظل شغال
-           وبنقول للاعب إننا بنحاول، بدل ما نقلب الوسيلة في صمت */
-        if (primaryKind !== "mqtt" || gotDoc) { if (!gotDoc) { S.status = "failed"; update(); } return; }
+        if (kind !== "mqtt") { S.status = "failed"; update(); return; }
+        RELAY = "peer";
+        try { history.replaceState({}, "", "?room=" + S.code + "&r=" + S.role + "&relay=peer"); } catch (e) {}
         S.status = "peer";
-        update();
+        startSync("peer");
       },
       onDoc: function (doc) {
-        if (shadow && S.sync === shadow) return;
-        gotDoc = true;
-        applyDoc(doc);
+        var prevTyping = (players()[other(S.role)] || {}).typing;
+        var prevRound = roundNo();
+        S.doc = doc || {};
+        var nowTyping = (players()[other(S.role)] || {}).typing;
+        if (nowTyping !== prevTyping) S.themTypingAt = Date.now();
+        var r = roundNo();
+        if (meta() && meta().roundStartedAt && r !== S.roundSeen) {
+          S.roundSeen = r; S.roundSeenAt = Date.now();
+          S.revealRound = -1; S.rateRound = -1;
+          S.submitted = !!(answersOf(r)[S.role]);
+          if (S.view === "chat" && prevRound !== r) S.view = null;
+        }
+        render();
       },
-      onStatus: function (st) {
-        if (S.sync === shadow && gotDoc) return;
-        S.status = st; update();
-      }
+      onStatus: function (st) { S.status = st; update(); }
     });
-    S.sync = primary;
-
-    shadow = window.createSync({
-      kind: shadowKind, url: WS_URL, room: S.code, role: S.role,
-      onFail: function () {},
-      onStatus: function (st) { if (st === "online") shadowUp = true; },
-      onDoc: function (doc) {
-        /* الظل مبياخدش الغرفة غير لو الأساسية لسه مجابتش حاجة،
-           ولازم يكون متصل فعلاً — الحالة المحفوظة محلياً مش دليل اتصال */
-        if (gotDoc || S.sync === shadow) return;
-        /* أول ٤٠٠ مللي الحالة بتيجي من الذاكرة المحلية مش من اتصال */
-        if (Date.now() - builtAt < 400) return;
-        gotDoc = true;
-        try { primary.close(); } catch (e) {}
-        S.sync = shadow;
-        S.status = "online";
-        applyDoc(doc);
-        announce(shadowKind);
-        update();
-      }
-    });
-    window.__shadow = shadow;
   }
   function set(path, value) { if (S.sync) S.sync.set(path, value); }
 
@@ -4159,32 +4105,16 @@ window.WHO = (window.WHO || []).concat([
       '<p class="err" data-t="err">' + esc(S.error) + '</p></div></div></div>';
   }
 
-  /* الغرفة اللي مش بترد: الضيف بيفضل يسأل، ومش بيعلن إن الغرفة مش موجودة
-     لمجرد إنه لسه مجاش رد — الصاحب ممكن يكون على نت بطيء. */
-  function joinStage() {
-    if (S.role !== "B" || meta()) return 0;
-    if (!S.joinSince) S.joinSince = Date.now();
-    var w = Date.now() - S.joinSince;
-    return w > 22000 ? 2 : (w > 9000 ? 1 : 0);
-  }
-
   function screenLobby() {
     var m = meta();
     if (S.role === "B" && !m) {
-      var jst = joinStage();
-      if (jst === 0) {
+      if (!S.joinWaitAt) S.joinWaitAt = Date.now();
+      if (!S.joinSlow) {
         return '<div class="screen" data-screen="lobby">' + navRow() + '<div class="hero"><div class="logo pulse">' + ART.logo() + '</div>' +
           '<h1>بندخل الغرفة…</h1><p class="sub">بندور على غرفة <b class="mono">' + esc(S.code) + '</b></p></div></div>';
       }
-      var onl = S.status === "online";
       return '<div class="screen" data-screen="lobby">' + navRow() + '<div class="hero"><div class="logo">' + ART.logo() + '</div>' +
-        '<h1>' + (!onl ? "النت مش راضي يوصل" : (jst === 2 ? "الغرفة مش بترد" : "لسه بندور على الغرفة")) + '</h1>' +
-        '<p class="sub">' + (!onl
-          ? "الاتصال بالسيرفر مش مظبوط عندك. جرّب الشبكة تاني: "
-          : (jst === 2
-            ? "مفيش رد من غرفة بالكود ده. اتأكد إن الكود صح وإن صاحبك لسه فاتح الغرفة: "
-            : "إحنا متصلين ومستنيين صاحبك يرد. ممكن يكون على نت بطيء، استحمل ثانية: ")) +
-        '<b class="mono">' + esc(S.code) + '</b></p></div>' +
+        '<h1>مش لاقيين الغرفة</h1><p class="sub">اتأكد إن الكود صح وإن صاحبك لسه فاتح الغرفة: <b class="mono">' + esc(S.code) + '</b></p></div>' +
         '<div class="mid center"><div class="card center">' +
         '<p class="hint">جرّب تاني، أو خُش تجربة لوحدك لحد ما صاحبك يفتح.</p>' +
         '<button class="btn btn-primary" data-t="rejoin">حاول تاني</button>' +
@@ -4289,8 +4219,8 @@ window.WHO = (window.WHO || []).concat([
     var icons = { quiz: "quiz", who: "who", mcq: "iq", tf: "kawd", num: "number" };
     var cards = FAMILIES.map(function (f) {
       var on = f.game === curGame;
-      var hero = (f.id === "quiz" || f.game === "full");
-      return '<button class="gcard' + (hero ? " hero" : "") + (on ? " on" : "") + '" data-t="pickgame" data-g="' + f.id + '" style="--g:' + f.dot + '">' +
+      /* كل الكروت بنفس المقاس والشكل: مفيش كارت مميز أكبر من الباقي */
+      return '<button class="gcard' + (on ? " on" : "") + '" data-t="pickgame" data-g="' + f.id + '" style="--g:' + f.dot + '">' +
         '<span class="gcard-ico">' + icon(icons[f.id] || "quiz", 30) + '</span>' +
         '<b>' + esc(f.name) + '</b>' +
         '<i>' + esc(f.desc) + '</i>' +
@@ -4423,11 +4353,6 @@ window.WHO = (window.WHO || []).concat([
     }).join("") + '</div>';
   }
 
-  function netNote() {
-    var n = S.doc && S.doc.net;
-    if (!n || !n.at || Date.now() - n.at > 120000) return "";
-    return '<p class="netnote">الاتصال اتنقل على مسار تاني عشان الغرفة تفضل شغالة.</p>';
-  }
   function screenPlay() {
     if (S.solo) return screenPlaySolo();
     var r = roundNo(), qq = q(), a = answersOf(r);
@@ -4464,7 +4389,7 @@ window.WHO = (window.WHO || []).concat([
           '<input class="input big" data-t="answer" placeholder="' + ph + '" maxlength="70" autocomplete="off" enterkeyhint="send" inputmode="text" dir="auto" spellcheck="false">' +
           '<button class="btn btn-primary big" data-t="submit">' + icon("send", 22) + ' ابعت</button>';
     }
-    return '<div class="screen play' + ((qq && (qq.type === "who" || qq.type === "mcq")) ? " noart" : "") + '" data-screen="play">' + topbar() + timerLine() + netNote() +
+    return '<div class="screen play' + ((qq && (qq.type === "who" || qq.type === "mcq")) ? " noart" : "") + '" data-screen="play">' + topbar() + timerLine() +
       '<div class="qrow">' + side(other(S.role)) +
         '<div class="qhero">' + card + '</div>' + side(S.role) + '</div>' +
       '<div class="answerbar">' + body + '</div>' +
@@ -4841,6 +4766,27 @@ window.WHO = (window.WHO || []).concat([
     if (S.view === "chat") {
       var key = "chat|" + allMsgs().length + "|" + (S.rec ? "rec" : "") + "|" + (S.playing || "") + "|" + (S.micErr ? 1 : 0);
       if (key === S.renderKey) { update(); return; }
+      /* لو اللي اتغير هو عدد الرسايل بس، بنضيف الجديدة في آخر القايمة.
+         إعادة بناء الشاشة بتشيل مربع الكتابة من الصفحة والكيبورد بيتقفل معاها. */
+      var _pk = String(S.renderKey || "");
+      if (_pk.indexOf("chat|") === 0) {
+        var _pa = _pk.split("|"), _pb = key.split("|");
+        if (_pa.length === _pb.length && _pa.slice(2).join("|") === _pb.slice(2).join("|") && (+_pb[1]) > (+_pa[1])) {
+          var _listEl = app.querySelector('[data-t="msglist"]');
+          if (_listEl) {
+            var _all = allMsgs(), _from = +_pa[1], _to = +_pb[1];
+            var _empty = _listEl.querySelector(".emptychat");
+            if (_empty) _listEl.innerHTML = "";
+            _listEl.insertAdjacentHTML("beforeend", _all.slice(_from, _to).map(bubble).join(""));
+            _listEl.scrollTop = _listEl.scrollHeight;
+            S.renderKey = key;
+            var _inp = app.querySelector('[data-t="chatt"]');
+            if (_inp) { _inp.value = ""; }
+            S.chatDraft = "";
+            return;
+          }
+        }
+      }
       S.renderKey = key;
       S.screen = "chat";
       var cs = captureChatState();
@@ -4854,7 +4800,7 @@ window.WHO = (window.WHO || []).concat([
     var key = [p, roundNo(), S.submitted ? 1 : 0, meta() && meta().roundStartedAt ? 1 : 0,
       meta() && meta().game, (meta() && (meta().cats || []).join("-")) || "", meta() && meta().rounds,
       ratingsOf(roundNo()) ? 1 : 0, unread(), S.inline ? 1 : 0, (S.rec ? "r" : ""), allMsgs().length,
-      S.status, String(S.joinStage || 0), (S.askName ? "ask" : ""), (meta() && (meta().qids || []).join(",")) || "", S.confirmExit ? 1 : 0, S.needEdit ? 1 : 0,
+      S.status, (S.joinSlow ? "slow" : ""), (S.askName ? "ask" : ""), (meta() && (meta().qids || []).join(",")) || "", S.confirmExit ? 1 : 0, S.needEdit ? 1 : 0,
       (function () { var a = answersOf(roundNo()) || {}; return (a.A ? (a.A.pick || a.A.text || a.A.num || "1") : "-") + "/" + (a.B ? (a.B.pick || a.B.text || a.B.num || "1") : "-"); })()].join("|");
     if (key === S.renderKey) { update(); return; }
     S.renderKey = key;
@@ -5053,8 +4999,10 @@ window.WHO = (window.WHO || []).concat([
   /* ---------------- الحلقة ---------------- */
   function tick() {
     var now = Date.now(), m = meta();
-    var jstage = joinStage();
-    if (jstage !== (S.joinStage || 0)) { S.joinStage = jstage; S.renderKey = null; }
+    if (S.role === "B") {
+      if (m && S.joinWaitAt) { S.joinWaitAt = 0; S.joinSlow = false; }
+      else if (!m && S.joinWaitAt && !S.joinSlow && now - S.joinWaitAt > 9000) { S.joinSlow = true; S.renderKey = null; }
+    }
     if (m && m.roundStartedAt && roundNo() !== S.roundSeen) {
       S.roundSeen = roundNo(); S.roundSeenAt = Date.now();
       S.revealRound = -1; S.rateRound = -1; S.submitted = false;
@@ -5271,7 +5219,7 @@ window.WHO = (window.WHO || []).concat([
     else if (t === "solo") startSolo();
     else if (t === "solosubmit") submitSolo();
     else if (t === "join") joinRoom();
-    else if (t === "rejoin") { S.joinSince = Date.now(); S.joinStage = 0; S.renderKey = null; try { startSync(); } catch (e) {} set("players/B", { name: nameOf("B") || "عنقود عنب", seen: Date.now() }); render(); }
+    else if (t === "rejoin") { S.joinSlow = false; S.joinWaitAt = Date.now(); S.renderKey = null; try { startSync(); } catch (e) {} set("players/B", { name: nameOf("B") || "عنقود عنب", seen: Date.now() }); render(); }
     else if (t === "submit") submitAnswer();
     else if (t === "avatar") pickAvatar();
     else if (t === "forceupdate") {
@@ -5343,7 +5291,7 @@ window.WHO = (window.WHO || []).concat([
       var nInp = app.querySelector('[data-t="chatt"]');
       if (nInp) { nInp.value = ""; try { nInp.focus(); } catch (e) {} }
       S.chatJustSent = false;
-      S.stkBar = false; S.chatOpen = false; S.renderKey = null;
+      S.stkBar = false; S.chatOpen = false;
       render();
     }
     else if (t === "mic") startRecording();
