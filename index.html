@@ -4253,7 +4253,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
 
   function screenGames() {
     var m = meta() || {};
-    if (!isHost()) return waitingBox("صاحبك بيختار", "هيبدأ على طول.");
+
     var curGame = (m && m.game) || "full";
     var icons = { quiz: "quiz", who: "who", mcq: "iq", tf: "kawd", num: "number" };
     var cards = FAMILIES.map(function (f) {
@@ -4283,7 +4283,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
   function screenCats() {
     var m = meta() || {};
     var g = gameOf();
-    if (!isHost()) return waitingBox("صاحبك بيختار", "اللعبة: " + g.name);
+
     var sel = m.cats || [];
     var kind = gameOf().kind;
     var isWho = kind === "who";
@@ -4852,7 +4852,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       '<div class="cwhead"><b>كلمات متقاطعة</b><span class="cwprog">' + solved + " / " + total + "</span></div>" +
       (done
         ? '<div class="cwdone"><b>خلصتوها كلها 🎉</b><span>اللوحة اتكملت. جامدين.</span>' +
-          '<button class="btn btn-primary" data-t="cwback">لعبة تانية</button></div>'
+          '<button class="btn btn-primary" data-t="cwnew">لعبة تانية</button></div>'
         : "") +
       grid +
       (!done && S.cwTry && S.cwTry.by && S.cwTry.by !== S.role && Date.now() - (S.cwTry.at || 0) < 20000
@@ -5098,7 +5098,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     var key = [p, roundNo(), S.submitted ? 1 : 0, meta() && meta().roundStartedAt ? 1 : 0,
       meta() && meta().game, (meta() && (meta().cats || []).join("-")) || "", meta() && meta().rounds,
       ratingsOf(roundNo()) ? 1 : 0, unread(), S.inline ? 1 : 0, (S.rec ? "r" : ""), allMsgs().length,
-      S.status, (S.joinSlow ? "slow" : ""), (S.askName ? "ask" : ""), (meta() && (meta().qids || []).join(",")) || "", cwFilled(), (meta() && meta().cw) || "", S.confirmExit ? 1 : 0, S.needEdit ? 1 : 0,
+      (meta() && meta().cw) || "", S.status, (S.joinSlow ? "slow" : ""), (S.askName ? "ask" : ""), (meta() && (meta().qids || []).join(",")) || "", cwFilled(), (meta() && meta().cw) || "", S.confirmExit ? 1 : 0, S.needEdit ? 1 : 0,
       (function () { var a = answersOf(roundNo()) || {}; return (a.A ? (a.A.pick || a.A.text || a.A.num || "1") : "-") + "/" + (a.B ? (a.B.pick || a.B.text || a.B.num || "1") : "-"); })()].join("|");
     if (key === S.renderKey) { update(); return; }
     S.renderKey = key;
@@ -5460,7 +5460,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     else if (t === "pickgame") {
       var gk = el.getAttribute("data-g"), fam = null;
       FAMILIES.forEach(function (f) { if (f.id === gk) fam = f; });
-      if (fam && isHost()) {
+      if (fam) {
         var gg = GAMES[fam.game];
         set("meta/game", fam.game);
         set("meta/rounds", gg.rounds);
@@ -5472,8 +5472,11 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
           set("meta/qids", []);
           set("meta/round", 0);
           set("meta/roundStartedAt", Date.now());
-          S.roundSeen = 0; S.roundSeenAt = Date.now(); S.renderKey = null;
+          S.roundSeen = 0; S.roundSeenAt = Date.now();
         }
+        /* اللي اختار برضه بيروح لنفس شاشة التاني: محدش يقعد على شاشة مختلفة */
+        S.panel = null; S.panelAt = (meta() && meta().roundStartedAt) || null;
+        S.renderKey = null;
         render();
       }
     }
@@ -5536,7 +5539,19 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         render();
       }
     }
-    else if (t === "cwback") { S.panel = "games"; S.cwWord = null; S.renderKey = null; render(); }
+    else if (t === "cwback") { S.panel = "games"; S.panelAt = (meta() && meta().roundStartedAt) || null; S.cwWord = null; S.renderKey = null; render(); }
+    else if (t === "cwnew") {
+      /* لعبة تانية = لغز جديد لنفس الغرفة، مش غرفة جديدة: بنكتب اللغز الجديد
+         والخلايا الفاضية في نفس المستند، فالطرف التاني بيتحرك معانا. */
+      var list2 = cwList(), cur2 = cwPuzzle(), pool = [], i5;
+      for (i5 = 0; i5 < list2.length; i5++) if (!cur2 || list2[i5].id !== cur2.id) pool.push(list2[i5]);
+      if (!pool.length) return;
+      var nxt = pool[Math.floor(Math.random() * pool.length)];
+      set("meta/cw", nxt.id);
+      set("cw/cells", {});
+      try { set("cw/try", null); } catch (e) {}
+      S.cwWord = null; S.cwDraft = ""; S.cwErr = ""; S.renderKey = null; render();
+    }
     else if (t === "cwcheck") {
       var w = S.cwWord; if (!w) return;
       var inp2 = app.querySelector('[data-t="cwin"]');
