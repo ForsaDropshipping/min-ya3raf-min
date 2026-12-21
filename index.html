@@ -1918,6 +1918,20 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .chatfab .cbadge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px;
   border-radius: 10px; background: #E23B3B; color: #fff; font: 800 12px/20px "Cairo", system-ui, sans-serif;
   text-align: center; box-shadow: 0 0 0 2px #FFFDF6; }
+.screen.chat { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.screen.chat .chathead { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 3px solid var(--line, #14142B); }
+.screen.chat .backbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
+  border-radius: 14px; border: 3px solid var(--line, #14142B); background: #FFFDF6; font: 800 15px/1 "Cairo", system-ui, sans-serif; box-shadow: 2px 2px 0 #14142B; }
+.screen.chat .backbtn span { font-size: 13px; }
+.screen.chat .backbtn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #14142B; }
+.screen.chat .msglist { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px 12px; gap: 10px; }
+.screen.chat .msg { border-radius: 18px; padding: 9px 13px; max-width: 80%; box-shadow: 2px 2px 0 rgba(20,20,43,.18); }
+.screen.chat .emptychat { text-align: center; opacity: .72; padding: 30px 18px; font-size: 14px; line-height: 1.7; }
+.screen.chat .chatin { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 10px; border-top: 3px solid var(--line, #14142B); background: #FFFDF6; }
+.screen.chat .chatin textarea { flex: 1 1 auto; min-height: 44px; border-radius: 14px; border: 3px solid var(--line, #14142B); padding: 10px 12px; font: 600 15px/1.3 "Cairo", system-ui, sans-serif; }
+.screen.chat .sendbtn { min-width: 74px; min-height: 44px; border-radius: 14px; border: 3px solid var(--line, #14142B);
+  background: #FFC53D; color: #201500; font: 800 15px/1 "Cairo", system-ui, sans-serif; box-shadow: 2px 2px 0 #14142B; }
+.screen.chat .sendbtn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #14142B; }
 .cw .cwcell input { width:100%; height:100%; border:0; background:transparent; text-align:center; font:800 17px/1 "Cairo",system-ui,sans-serif; color:#10102A; outline:none; padding:0; }
 .cw .cwnum { position:absolute; top:0; inset-inline-start:3px; font-size:8px; font-weight:800; color:#8A6A1E; }
 .cw .cwlegend { display:flex; gap:8px; justify-content:center; margin:0 0 8px; }
@@ -4086,15 +4100,15 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     var prev = last
       ? (last.kind === "sticker" ? "ستيكر" : last.kind === "voice" ? "رسالة صوتية" : String(last.text || ""))
       : (S.solo ? "الشات في وضع التجربة" : "ابعت أول رسالة");
-    var open = !!S.chatOpen;
-    return '<div class="dock' + (open ? " open" : "") + (S.solo ? " solo" : "") + '">' +
+    var open = false;
+    return '<div class="dock' + (S.solo ? " solo" : "") + '">' +
       '<button class="dockhead" data-t="toggledock">' +
         '<span class="dico">✉</span>' +
         '<span class="dprev">' + esc(String(prev).slice(0, 64)) + '</span>' +
         (n && !open ? '<b class="badge">' + n + '</b>' : '') +
         '<span class="dchev">' + (open ? "▾" : "▴") + '</span>' +
       '</button>' +
-      (open ? chatThread() + chatComposer() : chatPeek()) +
+      chatPeek() +
       '</div>';
   }
 
@@ -4127,9 +4141,9 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         '<button class="btn btn-primary small" data-t="stoprec">ابعت</button></div>';
     }
     return '<div class="composer">' +
-      '<button class="sendbtn" data-t="sendmsg" tabindex="-1" onpointerdown="event.preventDefault()">إرسال</button>' +
+      '<button class="sendbtn" data-t="sendmsg" tabindex="-1" onmousedown="event.preventDefault()">إرسال</button>' +
       '<textarea class="input chatin" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
-      '<button class="stkbtn" data-t="togglestk" tabindex="-1" onpointerdown="event.preventDefault()" aria-label="إيموجي">😊</button>' +
+      '<button class="stkbtn" data-t="togglestk" tabindex="-1" onmousedown="event.preventDefault()" aria-label="إيموجي">😊</button>' +
       '<button class="micbtn" data-t="mic" aria-label="رسالة صوتية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E22" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>' +
       '</div>' + (S.stkBar ? stickerBar() : '');
   }
@@ -4711,7 +4725,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
           '<button class="btn btn-ghost small" data-t="cancelrec">إلغاء</button>' +
           '<button class="btn btn-primary small" data-t="stoprec">ابعت</button></div>'
         : stickerBar() + '<div class="chatin"><textarea class="input" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
-          '<button class="sendbtn" data-t="sendmsg" tabindex="-1" onpointerdown="event.preventDefault()">إرسال</button>' +
+          '<button class="sendbtn" data-t="sendmsg" tabindex="-1" onmousedown="event.preventDefault()">إرسال</button>' +
           '<button class="micbtn" data-t="mic" aria-label="رسالة صوتية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E22" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button></div>') +
       '</div>';
   }
@@ -4721,7 +4735,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     var rec = S.rec;
     return '<div class="screen chat" data-screen="chat">' +
       '<div class="chathead">' +
-      '<button class="backbtn" data-t="closechat">→</button>' +
+      '<button class="backbtn" data-t="closechat" aria-label="اقفل الشات">→<span>رجوع</span></button>' +
       '<div class="chattitle">' + ART.avatar(players()[other(S.role)] || {}, other(S.role), 28) +
       '<b>' + esc(nameOf(other(S.role))) + '</b></div>' +
       '<span class="tiny">' + statusText() + '</span>' +
@@ -4735,8 +4749,8 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
           '<button class="btn btn-primary small" data-t="stoprec">ابعت</button></div>'
         : '<div class="chatin">' +
           '<textarea class="input" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
-          '<button class="sendbtn" data-t="sendmsg" tabindex="-1" onpointerdown="event.preventDefault()">إرسال</button>' +
-          '<button class="micbtn" data-t="mic" tabindex="-1" onpointerdown="event.preventDefault()" title="رسالة صوتية">🎙</button></div>') +
+          '<button class="sendbtn" data-t="sendmsg" tabindex="-1" onmousedown="event.preventDefault()">إرسال</button>' +
+          '<button class="micbtn" data-t="mic" tabindex="-1" onmousedown="event.preventDefault()" title="رسالة صوتية">🎙</button></div>') +
       (S.micErr ? '<p class="err">' + esc(S.micErr) + '</p>' : "") +
       '</div>';
   }
@@ -5659,7 +5673,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       S.renderKey = null; render();
     }
     else if (t === "toggledock" || t === "openchat") {
-      S.chatOpen = !S.chatOpen; S.chatSeen = Date.now(); S.renderKey = null; render();
+      S.view = "chat"; S.chatOpen = false; S.chatSeen = Date.now(); markSeen(); S.renderKey = null; render();
       var ml = app.querySelector('[data-t="msglist"]'); if (ml) ml.scrollTop = ml.scrollHeight;
     }
     else if (t === "togglestk") { S.stkBar = !S.stkBar; S.renderKey = null; render(); }
