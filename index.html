@@ -1894,6 +1894,30 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen.home .duelP .av img { object-fit: contain; }
 .screen.home .duelP { padding-bottom: 4px; }
 
+
+/* ---------- كلمات متقاطعة ---------- */
+.cw .cwhead { display:flex; align-items:center; justify-content:space-between; padding:0 4px 8px; }
+.cw .cwhead b { font-size:16px; }
+.cw .cwprog { direction:ltr; font-size:12px; color:var(--muted); background:var(--panel); border:2px solid var(--line); border-radius:999px; padding:2px 10px; }
+.cw .cwgrid { display:grid; gap:3px; background:var(--panel); border:3px solid var(--line); border-radius:14px; padding:7px; margin:0 auto 10px; width:min(94vw,420px); }
+.cw .cwcell { position:relative; aspect-ratio:1/1; border-radius:6px; background:#F7F3E8; display:flex; align-items:center; justify-content:center; }
+.cw .cwcell.block { background:#0C0C20; }
+.cw .cwcell.ok { background:#BFF3DF; }
+.cw .cwcell input { width:100%; height:100%; border:0; background:transparent; text-align:center; font:800 17px/1 "Cairo",system-ui,sans-serif; color:#10102A; outline:none; padding:0; }
+.cw .cwnum { position:absolute; top:0; inset-inline-start:3px; font-size:8px; font-weight:800; color:#8A6A1E; }
+.cw .cwlegend { display:flex; gap:8px; justify-content:center; margin:0 0 8px; }
+.cw .cwlegend .l { font-size:11px; padding:2px 9px; border-radius:999px; background:var(--panel); border:2px solid var(--line); color:var(--muted); }
+.cw .cwlegend .me { color:var(--gold); border-color:var(--gold); }
+.cw .cwclues { background:var(--panel); border:3px solid var(--line); border-radius:14px; padding:8px 10px; margin:0 0 8px; }
+.cw .cwclues h4 { margin:0 0 6px; font-size:12px; color:var(--gold); display:flex; justify-content:space-between; }
+.cw .cwclues h4 span { color:var(--muted); font-weight:400; }
+.cw .cwclue { font-size:12px; line-height:1.5; padding:4px 6px; border-radius:8px; }
+.cw .cwclue b { color:var(--mint); }
+.cw .cwclue i { color:var(--muted); font-style:normal; }
+.cw .cwclue.solved { opacity:.45; text-decoration:line-through; }
+.cw .cwdone { background:var(--panel); border:3px solid var(--line); border-radius:14px; padding:12px; margin:0 0 10px; text-align:center; display:flex; flex-direction:column; gap:8px; }
+.cw .cwdone b { font-size:16px; color:var(--mint); }
+.cw .cwdone span { font-size:12px; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -2414,6 +2438,9 @@ window.WHO = (window.WHO || []).concat([
   { id: "w2704", t: "مين فينا اللي بيقعد في البلكونة أكتر؟" },
   { id: "w2705", t: "مين فينا اللي بيحب يتفرج على مسلسلات رمضان؟" },
 ]);
+
+/* crossword.js */
+window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":[".......","..جوافه","نوم..ر.","ا.ي..ا.","ر.ل.هوا",".....ل.","...ميه."],"words":[{"n":1,"answer":"جوافه","clue":"فاكهة مصرية ريحتها قوية","row":1,"col":2,"dir":"across"},{"n":1,"answer":"جميل","clue":"عكس وحش","row":1,"col":2,"dir":"down"},{"n":2,"answer":"فراوله","clue":"فاكهة حمرا صغيرة","row":1,"col":5,"dir":"down"},{"n":3,"answer":"نوم","clue":"بترتاح فيه","row":2,"col":0,"dir":"across"},{"n":3,"answer":"نار","clue":"بتولع وبتحرق","row":2,"col":0,"dir":"down"},{"n":4,"answer":"هوا","clue":"بتحس بيه ومش شايفه","row":4,"col":4,"dir":"across"},{"n":5,"answer":"ميه","clue":"مش بنعيش من غيرها","row":6,"col":3,"dir":"across"}]},{"id":"cw02","size":8,"grid":["....ساعه","......ج.","......ل.","..ع.قطه.","..ص.ف...","..فول...","..و.....",".سرير..."],"words":[{"n":1,"answer":"ساعه","clue":"بتقول لك الوقت","row":0,"col":4,"dir":"across"},{"n":2,"answer":"عجله","clue":"بتلف وبتشيل العربية","row":0,"col":6,"dir":"down"},{"n":3,"answer":"عصفور","clue":"طير صغير بيطير","row":3,"col":2,"dir":"down"},{"n":4,"answer":"قطه","clue":"بتنونو وبتحب السمك","row":3,"col":4,"dir":"across"},{"n":4,"answer":"قفل","clue":"بيمنع حد يدخل","row":3,"col":4,"dir":"down"},{"n":5,"answer":"فول","clue":"الفطار الشعبي في مصر","row":5,"col":2,"dir":"across"},{"n":6,"answer":"سرير","clue":"بتنام عليه","row":7,"col":1,"dir":"across"}]},{"id":"cw03","size":7,"grid":["ف...هوا","ل.ض.ر..","و.حلم.ق","سمك...ه",".س.ج..و","ترابيزه",".ح.ل..."],"words":[{"n":1,"answer":"فلوس","clue":"من غيرها مفيش حاجة","row":0,"col":0,"dir":"down"},{"n":2,"answer":"هرم","clue":"أثر كبير في الجيزة","row":0,"col":4,"dir":"down"},{"n":2,"answer":"هوا","clue":"بتحس بيه ومش شايفه","row":0,"col":4,"dir":"across"},{"n":3,"answer":"ضحك","clue":"أحلى حاجة في الدنيا","row":1,"col":2,"dir":"down"},{"n":4,"answer":"حلم","clue":"بتشوفه وانت نايم","row":2,"col":2,"dir":"across"},{"n":5,"answer":"قهوه","clue":"الصبح بيبدأ بيها عند ناس كتير","row":2,"col":6,"dir":"down"},{"n":6,"answer":"سمك","clue":"بيطلع من البحر وبيتقلي","row":3,"col":0,"dir":"across"},{"n":7,"answer":"مسرح","clue":"بتشوف عليه تمثيل","row":3,"col":1,"dir":"down"},{"n":8,"answer":"جبل","clue":"مرتفع عالي","row":4,"col":3,"dir":"down"},{"n":9,"answer":"ترابيزه","clue":"بتاكل عليها","row":5,"col":0,"dir":"across"}]},{"id":"cw04","size":8,"grid":["م....س..","اسكندريه","ن.ت..ي..","ج.ي..عنب","ه.رز..ج.",".....قمر",".....ف..","...جبل.."],"words":[{"n":1,"answer":"مانجه","clue":"فاكهة صيف أصفر","row":0,"col":0,"dir":"down"},{"n":2,"answer":"سريع","clue":"عكس بطيء","row":0,"col":5,"dir":"down"},{"n":3,"answer":"اسكندريه","clue":"مدينة على البحر","row":1,"col":0,"dir":"across"},{"n":4,"answer":"كتير","clue":"عكس قليل","row":1,"col":2,"dir":"down"},{"n":5,"answer":"عنب","clue":"فاكهة بتتعمل منها حاجة سودة","row":3,"col":5,"dir":"across"},{"n":6,"answer":"نجم","clue":"نقطة نور في السما","row":3,"col":6,"dir":"down"},{"n":7,"answer":"رز","clue":"بيتاكل مع كل حاجة","row":4,"col":2,"dir":"across"},{"n":8,"answer":"قمر","clue":"بيبان في السما بالليل","row":5,"col":5,"dir":"across"},{"n":8,"answer":"قفل","clue":"بيمنع حد يدخل","row":5,"col":5,"dir":"down"},{"n":9,"answer":"جبل","clue":"مرتفع عالي","row":7,"col":3,"dir":"across"}]},{"id":"cw05","size":7,"grid":[".......",".......","توم.ف..","ي.طريق.","ن.ا.ل.ض","..ر.ملح","......ك"],"words":[{"n":1,"answer":"توم","clue":"ريحته قوية وبيتحط في الأكل","row":2,"col":0,"dir":"across"},{"n":1,"answer":"تين","clue":"فاكهة الصبار","row":2,"col":0,"dir":"down"},{"n":2,"answer":"مطار","clue":"بتسافر منه","row":2,"col":2,"dir":"down"},{"n":3,"answer":"فيلم","clue":"بتتفرج عليه","row":2,"col":4,"dir":"down"},{"n":4,"answer":"طريق","clue":"بتمشي عليه","row":3,"col":2,"dir":"across"},{"n":5,"answer":"ضحك","clue":"أحلى حاجة في الدنيا","row":4,"col":6,"dir":"down"},{"n":6,"answer":"ملح","clue":"لو زاد في الأكل بيبوظه","row":5,"col":4,"dir":"across"}]},{"id":"cw06","size":8,"grid":[".....شتا","ملح..ط.س","ي.مخده.ك","ه.ا....ن",".كرسي..د",".ش.ك.قمر","زرار...ي",".ي..عجله"],"words":[{"n":1,"answer":"شطه","clue":"بتخلي الأكل حامي","row":0,"col":5,"dir":"down"},{"n":1,"answer":"شتا","clue":"فصل البرد","row":0,"col":5,"dir":"across"},{"n":2,"answer":"اسكندريه","clue":"مدينة على البحر","row":0,"col":7,"dir":"down"},{"n":3,"answer":"ملح","clue":"لو زاد في الأكل بيبوظه","row":1,"col":0,"dir":"across"},{"n":3,"answer":"ميه","clue":"مش بنعيش من غيرها","row":1,"col":0,"dir":"down"},{"n":4,"answer":"حمار","clue":"بينهق وبيساعد في الشغل","row":1,"col":2,"dir":"down"},{"n":5,"answer":"مخده","clue":"بتحط راسك عليها","row":2,"col":2,"dir":"across"},{"n":6,"answer":"كشري","clue":"أكلة مصرية فيها رز ومكرونة وعدس","row":4,"col":1,"dir":"down"},{"n":6,"answer":"كرسي","clue":"بتقعد عليه","row":4,"col":1,"dir":"across"},{"n":7,"answer":"سكر","clue":"بتحليه بيه","row":4,"col":3,"dir":"down"},{"n":8,"answer":"قمر","clue":"بيبان في السما بالليل","row":5,"col":5,"dir":"across"},{"n":9,"answer":"زرار","clue":"بتدوس عليه ينور","row":6,"col":0,"dir":"across"},{"n":10,"answer":"عجله","clue":"بتلف وبتشيل العربية","row":7,"col":4,"dir":"across"}]},{"id":"cw07","size":7,"grid":[".......","..شمس.ق","..غ.جبل","نيل.ا.م","و...د..","مدرسه..","..ز...."],"words":[{"n":1,"answer":"شغل","clue":"بتقضي فيه نص يومك","row":1,"col":2,"dir":"down"},{"n":1,"answer":"شمس","clue":"بتطلع الصبح وبتغيب بالليل","row":1,"col":2,"dir":"across"},{"n":2,"answer":"سجاده","clue":"بتتفرش على الأرض","row":1,"col":4,"dir":"down"},{"n":3,"answer":"قلم","clue":"بتكتب بيه","row":1,"col":6,"dir":"down"},{"n":4,"answer":"جبل","clue":"مرتفع عالي","row":2,"col":4,"dir":"across"},{"n":5,"answer":"نيل","clue":"أطول نهر في الدنيا","row":3,"col":0,"dir":"across"},{"n":5,"answer":"نوم","clue":"بترتاح فيه","row":3,"col":0,"dir":"down"},{"n":6,"answer":"مدرسه","clue":"بتروحها تتعلم","row":5,"col":0,"dir":"across"},{"n":7,"answer":"رز","clue":"بيتاكل مع كل حاجة","row":5,"col":2,"dir":"down"}]},{"id":"cw08","size":8,"grid":["..باب...","..ص..ا..","..ليمون.",".....ت..","..مكرونه","س.ط..ب..","و.اغنيه.","قمر..س.."],"words":[{"n":1,"answer":"بصل","clue":"بيقطع وبيخلي الواحد يعيط","row":0,"col":2,"dir":"down"},{"n":1,"answer":"باب","clue":"بتدخل منه الأوضة","row":0,"col":2,"dir":"across"},{"n":2,"answer":"اوتوبيس","clue":"بينقل ناس كتير","row":1,"col":5,"dir":"down"},{"n":3,"answer":"ليمون","clue":"حامي وبيتحط في الشاي","row":2,"col":2,"dir":"across"},{"n":4,"answer":"مكرونه","clue":"بتتعمل من الدقيق","row":4,"col":2,"dir":"across"},{"n":4,"answer":"مطار","clue":"بتسافر منه","row":4,"col":2,"dir":"down"},{"n":5,"answer":"سوق","clue":"بتروحه تشتري","row":5,"col":0,"dir":"down"},{"n":6,"answer":"اغنيه","clue":"بتسمعها وبتغنيها","row":6,"col":2,"dir":"across"},{"n":7,"answer":"قمر","clue":"بيبان في السما بالليل","row":7,"col":0,"dir":"across"}]},{"id":"cw09","size":7,"grid":[".......","......ص","س.ش...و","كلب.بيت","ر.ا.ط..","..كبير.","....خ.."],"words":[{"n":1,"answer":"صوت","clue":"بتسمعه بأذنك","row":1,"col":6,"dir":"down"},{"n":2,"answer":"سكر","clue":"بتحليه بيه","row":2,"col":0,"dir":"down"},{"n":3,"answer":"شباك","clue":"بتشوف منه الشارع","row":2,"col":2,"dir":"down"},{"n":4,"answer":"كلب","clue":"بيحرس البيت","row":3,"col":0,"dir":"across"},{"n":5,"answer":"بيت","clue":"بترجع له آخر اليوم","row":3,"col":4,"dir":"across"},{"n":5,"answer":"بطيخ","clue":"فاكهة الصيف الكبيرة","row":3,"col":4,"dir":"down"},{"n":6,"answer":"كبير","clue":"عكس صغير","row":5,"col":2,"dir":"across"}]},{"id":"cw10","size":8,"grid":["........","نمله....",".ط......","مرايا...","ص.غ...ج.","ر.ن.قلم.","..ي.ط.ي.",".قهوه.ل."],"words":[{"n":1,"answer":"نمله","clue":"حشرة صغيرة بتمشي في صف","row":1,"col":0,"dir":"across"},{"n":2,"answer":"مطر","clue":"بينزل من السما في الشتا","row":1,"col":1,"dir":"down"},{"n":3,"answer":"مرايا","clue":"بتشوف فيها نفسك","row":3,"col":0,"dir":"across"},{"n":3,"answer":"مصر","clue":"بلدنا","row":3,"col":0,"dir":"down"},{"n":4,"answer":"اغنيه","clue":"بتسمعها وبتغنيها","row":3,"col":2,"dir":"down"},{"n":5,"answer":"جميل","clue":"عكس وحش","row":4,"col":6,"dir":"down"},{"n":6,"answer":"قطه","clue":"بتنونو وبتحب السمك","row":5,"col":4,"dir":"down"},{"n":6,"answer":"قلم","clue":"بتكتب بيه","row":5,"col":4,"dir":"across"},{"n":7,"answer":"قهوه","clue":"الصبح بيبدأ بيها عند ناس كتير","row":7,"col":1,"dir":"across"}]},{"id":"cw11","size":7,"grid":["قهوه...",".ر.....","شمس....","غ.موز..","ل.ك.رز.","..ه.ا..","...سريع"],"words":[{"n":1,"answer":"قهوه","clue":"الصبح بيبدأ بيها عند ناس كتير","row":0,"col":0,"dir":"across"},{"n":2,"answer":"هرم","clue":"أثر كبير في الجيزة","row":0,"col":1,"dir":"down"},{"n":3,"answer":"شمس","clue":"بتطلع الصبح وبتغيب بالليل","row":2,"col":0,"dir":"across"},{"n":3,"answer":"شغل","clue":"بتقضي فيه نص يومك","row":2,"col":0,"dir":"down"},{"n":4,"answer":"سمكه","clue":"بتعيش في المية","row":2,"col":2,"dir":"down"},{"n":5,"answer":"موز","clue":"فاكهة صفرا بتتقشر","row":3,"col":2,"dir":"across"},{"n":6,"answer":"زرار","clue":"بتدوس عليه ينور","row":3,"col":4,"dir":"down"},{"n":7,"answer":"رز","clue":"بيتاكل مع كل حاجة","row":4,"col":4,"dir":"across"},{"n":8,"answer":"سريع","clue":"عكس بطيء","row":6,"col":3,"dir":"across"}]},{"id":"cw12","size":8,"grid":[".......ت",".....نيل",".ج.ص...ي","رز.و.صيف",".مفتاح.و",".ه...ر.ن","...كتاب.","........"],"words":[{"n":1,"answer":"تليفون","clue":"في إيدك طول اليوم","row":0,"col":7,"dir":"down"},{"n":2,"answer":"نيل","clue":"أطول نهر في الدنيا","row":1,"col":5,"dir":"across"},{"n":3,"answer":"جزمه","clue":"بتلبسها في رجلك","row":2,"col":1,"dir":"down"},{"n":4,"answer":"صوت","clue":"بتسمعه بأذنك","row":2,"col":3,"dir":"down"},{"n":5,"answer":"رز","clue":"بيتاكل مع كل حاجة","row":3,"col":0,"dir":"across"},{"n":6,"answer":"صحرا","clue":"أرض رملية واسعة","row":3,"col":5,"dir":"down"},{"n":6,"answer":"صيف","clue":"فصل الحر","row":3,"col":5,"dir":"across"},{"n":7,"answer":"مفتاح","clue":"بيفتح الباب","row":4,"col":1,"dir":"across"},{"n":8,"answer":"كتاب","clue":"بتقرا فيه","row":6,"col":3,"dir":"across"}]},{"id":"cw13","size":7,"grid":["..نحله.","....ي.ح","..توم.م","شاي.و.ا","ب.ن.نار","ا......","كتير..."],"words":[{"n":1,"answer":"نحله","clue":"بتعمل العسل","row":0,"col":2,"dir":"across"},{"n":2,"answer":"ليمون","clue":"حامي وبيتحط في الشاي","row":0,"col":4,"dir":"down"},{"n":3,"answer":"حمار","clue":"بينهق وبيساعد في الشغل","row":1,"col":6,"dir":"down"},{"n":4,"answer":"توم","clue":"ريحته قوية وبيتحط في الأكل","row":2,"col":2,"dir":"across"},{"n":4,"answer":"تين","clue":"فاكهة الصبار","row":2,"col":2,"dir":"down"},{"n":5,"answer":"شاي","clue":"حاجة بتشربها سخنة وانت بتتكلم","row":3,"col":0,"dir":"across"},{"n":5,"answer":"شباك","clue":"بتشوف منه الشارع","row":3,"col":0,"dir":"down"},{"n":6,"answer":"نار","clue":"بتولع وبتحرق","row":4,"col":4,"dir":"across"},{"n":7,"answer":"كتير","clue":"عكس قليل","row":6,"col":0,"dir":"across"}]},{"id":"cw14","size":8,"grid":[".مسرح...","..ا.....","..عنب..ق","قطه.ح..ا","ف..عربيه","ل.ج....ر","..بطانيه","فول....."],"words":[{"n":1,"answer":"مسرح","clue":"بتشوف عليه تمثيل","row":0,"col":1,"dir":"across"},{"n":2,"answer":"ساعه","clue":"بتقول لك الوقت","row":0,"col":2,"dir":"down"},{"n":3,"answer":"عنب","clue":"فاكهة بتتعمل منها حاجة سودة","row":2,"col":2,"dir":"across"},{"n":4,"answer":"بحر","clue":"بتسبح فيه في الصيف","row":2,"col":4,"dir":"down"},{"n":5,"answer":"قاهره","clue":"العاصمة","row":2,"col":7,"dir":"down"},{"n":6,"answer":"قطه","clue":"بتنونو وبتحب السمك","row":3,"col":0,"dir":"across"},{"n":6,"answer":"قفل","clue":"بيمنع حد يدخل","row":3,"col":0,"dir":"down"},{"n":7,"answer":"عربيه","clue":"بتركبها","row":4,"col":3,"dir":"across"},{"n":8,"answer":"جبل","clue":"مرتفع عالي","row":5,"col":2,"dir":"down"},{"n":9,"answer":"بطانيه","clue":"بتتدفى بيها","row":6,"col":2,"dir":"across"},{"n":10,"answer":"فول","clue":"الفطار الشعبي في مصر","row":7,"col":0,"dir":"across"}]},{"id":"cw15","size":7,"grid":[".......","....س..","ب.شجره.","حلم.ي..","ر.س.رز.",".بيت...","..ه...."],"words":[{"n":1,"answer":"سرير","clue":"بتنام عليه","row":1,"col":4,"dir":"down"},{"n":2,"answer":"بحر","clue":"بتسبح فيه في الصيف","row":2,"col":0,"dir":"down"},{"n":3,"answer":"شجره","clue":"بتدي ظل وفاكهة","row":2,"col":2,"dir":"across"},{"n":3,"answer":"شمسيه","clue":"بتفتحها في المطر","row":2,"col":2,"dir":"down"},{"n":4,"answer":"حلم","clue":"بتشوفه وانت نايم","row":3,"col":0,"dir":"across"},{"n":5,"answer":"رز","clue":"بيتاكل مع كل حاجة","row":4,"col":4,"dir":"across"},{"n":6,"answer":"بيت","clue":"بترجع له آخر اليوم","row":5,"col":1,"dir":"across"}]},{"id":"cw16","size":8,"grid":["..م.....",".اوتوبيس","..ز..ط.م","ص..ش.ا.ك","ي..مانجه","فلوس.ي..","...ي.هوا",".شطه...."],"words":[{"n":1,"answer":"موز","clue":"فاكهة صفرا بتتقشر","row":0,"col":2,"dir":"down"},{"n":2,"answer":"اوتوبيس","clue":"بينقل ناس كتير","row":1,"col":1,"dir":"across"},{"n":3,"answer":"بطانيه","clue":"بتتدفى بيها","row":1,"col":5,"dir":"down"},{"n":4,"answer":"سمكه","clue":"بتعيش في المية","row":1,"col":7,"dir":"down"},{"n":5,"answer":"صيف","clue":"فصل الحر","row":3,"col":0,"dir":"down"},{"n":6,"answer":"شمسيه","clue":"بتفتحها في المطر","row":3,"col":3,"dir":"down"},{"n":7,"answer":"مانجه","clue":"فاكهة صيف أصفر","row":4,"col":3,"dir":"across"},{"n":8,"answer":"فلوس","clue":"من غيرها مفيش حاجة","row":5,"col":0,"dir":"across"},{"n":9,"answer":"هوا","clue":"بتحس بيه ومش شايفه","row":6,"col":5,"dir":"across"},{"n":10,"answer":"شطه","clue":"بتخلي الأكل حامي","row":7,"col":1,"dir":"across"}]},{"id":"cw17","size":7,"grid":["....ح.ت","...جميل","....ا.ي","..مطر.ف",".ش.ر..و",".م.ي..ن",".سوق..."],"words":[{"n":1,"answer":"حمار","clue":"بينهق وبيساعد في الشغل","row":0,"col":4,"dir":"down"},{"n":2,"answer":"تليفون","clue":"في إيدك طول اليوم","row":0,"col":6,"dir":"down"},{"n":3,"answer":"جميل","clue":"عكس وحش","row":1,"col":3,"dir":"across"},{"n":4,"answer":"مطر","clue":"بينزل من السما في الشتا","row":3,"col":2,"dir":"across"},{"n":5,"answer":"طريق","clue":"بتمشي عليه","row":3,"col":3,"dir":"down"},{"n":6,"answer":"شمس","clue":"بتطلع الصبح وبتغيب بالليل","row":4,"col":1,"dir":"down"},{"n":7,"answer":"سوق","clue":"بتروحه تشتري","row":6,"col":1,"dir":"across"}]},{"id":"cw18","size":8,"grid":["...ت....","..ورده..","...ا....","...بصل..","...ي..س.",".س.زرار.","نمله..ي.",".ك..نار."],"words":[{"n":1,"answer":"ترابيزه","clue":"بتاكل عليها","row":0,"col":3,"dir":"down"},{"n":2,"answer":"ورده","clue":"بتهديها لحد بتحبه","row":1,"col":2,"dir":"across"},{"n":3,"answer":"بصل","clue":"بيقطع وبيخلي الواحد يعيط","row":3,"col":3,"dir":"across"},{"n":4,"answer":"سرير","clue":"بتنام عليه","row":4,"col":6,"dir":"down"},{"n":5,"answer":"سمك","clue":"بيطلع من البحر وبيتقلي","row":5,"col":1,"dir":"down"},{"n":6,"answer":"زرار","clue":"بتدوس عليه ينور","row":5,"col":3,"dir":"across"},{"n":7,"answer":"نمله","clue":"حشرة صغيرة بتمشي في صف","row":6,"col":0,"dir":"across"},{"n":8,"answer":"نار","clue":"بتولع وبتحرق","row":7,"col":4,"dir":"across"}]},{"id":"cw19","size":7,"grid":["..شمسيه","..ا....",".عيش.ك.","ن..نحله","ج..ط.ب.","مخده...","......."],"words":[{"n":1,"answer":"شاي","clue":"حاجة بتشربها سخنة وانت بتتكلم","row":0,"col":2,"dir":"down"},{"n":1,"answer":"شمسيه","clue":"بتفتحها في المطر","row":0,"col":2,"dir":"across"},{"n":2,"answer":"عيش","clue":"لو خلص من البيت البيت بيقلق","row":2,"col":1,"dir":"across"},{"n":3,"answer":"شنطه","clue":"بتشيل فيها حاجتك","row":2,"col":3,"dir":"down"},{"n":4,"answer":"كلب","clue":"بيحرس البيت","row":2,"col":5,"dir":"down"},{"n":5,"answer":"نجم","clue":"نقطة نور في السما","row":3,"col":0,"dir":"down"},{"n":6,"answer":"نحله","clue":"بتعمل العسل","row":3,"col":3,"dir":"across"},{"n":7,"answer":"مخده","clue":"بتحط راسك عليها","row":5,"col":0,"dir":"across"}]},{"id":"cw20","size":8,"grid":[".تين.ش..",".و.و.ت.ق",".م.مرايا","..م....ه","س.د.كبير","مصر.ت..ه","ك.سجاده.","..ه.ب..."],"words":[{"n":1,"answer":"تين","clue":"فاكهة الصبار","row":0,"col":1,"dir":"across"},{"n":1,"answer":"توم","clue":"ريحته قوية وبيتحط في الأكل","row":0,"col":1,"dir":"down"},{"n":2,"answer":"نوم","clue":"بترتاح فيه","row":0,"col":3,"dir":"down"},{"n":3,"answer":"شتا","clue":"فصل البرد","row":0,"col":5,"dir":"down"},{"n":4,"answer":"قاهره","clue":"العاصمة","row":1,"col":7,"dir":"down"},{"n":5,"answer":"مرايا","clue":"بتشوف فيها نفسك","row":2,"col":3,"dir":"across"},{"n":6,"answer":"مدرسه","clue":"بتروحها تتعلم","row":3,"col":2,"dir":"down"},{"n":7,"answer":"سمك","clue":"بيطلع من البحر وبيتقلي","row":4,"col":0,"dir":"down"},{"n":8,"answer":"كتاب","clue":"بتقرا فيه","row":4,"col":4,"dir":"down"},{"n":8,"answer":"كبير","clue":"عكس صغير","row":4,"col":4,"dir":"across"},{"n":9,"answer":"مصر","clue":"بلدنا","row":5,"col":0,"dir":"across"},{"n":10,"answer":"سجاده","clue":"بتتفرش على الأرض","row":6,"col":2,"dir":"across"}]},{"id":"cw21","size":7,"grid":["شمس.ب..","..جوافه","شتا.ب.ر","..د...م","شطه.ت..","غ...ي..","ليمون.."],"words":[{"n":1,"answer":"شمس","clue":"بتطلع الصبح وبتغيب بالليل","row":0,"col":0,"dir":"across"},{"n":2,"answer":"سجاده","clue":"بتتفرش على الأرض","row":0,"col":2,"dir":"down"},{"n":3,"answer":"باب","clue":"بتدخل منه الأوضة","row":0,"col":4,"dir":"down"},{"n":4,"answer":"جوافه","clue":"فاكهة مصرية ريحتها قوية","row":1,"col":2,"dir":"across"},{"n":5,"answer":"هرم","clue":"أثر كبير في الجيزة","row":1,"col":6,"dir":"down"},{"n":6,"answer":"شتا","clue":"فصل البرد","row":2,"col":0,"dir":"across"},{"n":7,"answer":"شطه","clue":"بتخلي الأكل حامي","row":4,"col":0,"dir":"across"},{"n":7,"answer":"شغل","clue":"بتقضي فيه نص يومك","row":4,"col":0,"dir":"down"},{"n":8,"answer":"تين","clue":"فاكهة الصبار","row":4,"col":4,"dir":"down"},{"n":9,"answer":"ليمون","clue":"حامي وبيتحط في الشاي","row":6,"col":0,"dir":"across"}]},{"id":"cw22","size":8,"grid":[".....ط..","...ساعه.","...ك.م.ن","ع.كرسي.و","ي.ش..هرم","شجره..ز.","..ي.....","........"],"words":[{"n":1,"answer":"طعميه","clue":"بتتعمل من الفول وبتتقلي","row":0,"col":5,"dir":"down"},{"n":2,"answer":"ساعه","clue":"بتقول لك الوقت","row":1,"col":3,"dir":"across"},{"n":2,"answer":"سكر","clue":"بتحليه بيه","row":1,"col":3,"dir":"down"},{"n":3,"answer":"نوم","clue":"بترتاح فيه","row":2,"col":7,"dir":"down"},{"n":4,"answer":"عيش","clue":"لو خلص من البيت البيت بيقلق","row":3,"col":0,"dir":"down"},{"n":5,"answer":"كرسي","clue":"بتقعد عليه","row":3,"col":2,"dir":"across"},{"n":5,"answer":"كشري","clue":"أكلة مصرية فيها رز ومكرونة وعدس","row":3,"col":2,"dir":"down"},{"n":6,"answer":"هرم","clue":"أثر كبير في الجيزة","row":4,"col":5,"dir":"across"},{"n":7,"answer":"رز","clue":"بيتاكل مع كل حاجة","row":4,"col":6,"dir":"down"},{"n":8,"answer":"شجره","clue":"بتدي ظل وفاكهة","row":5,"col":0,"dir":"across"}]},{"id":"cw23","size":7,"grid":["....م.ف","ا..كرسي","غ.س.ا.ل","نجم.ي.م","ي.كتاب.","ه.ه..ا.","...عنب."],"words":[{"n":1,"answer":"مرايا","clue":"بتشوف فيها نفسك","row":0,"col":4,"dir":"down"},{"n":2,"answer":"فيلم","clue":"بتتفرج عليه","row":0,"col":6,"dir":"down"},{"n":3,"answer":"اغنيه","clue":"بتسمعها وبتغنيها","row":1,"col":0,"dir":"down"},{"n":4,"answer":"كرسي","clue":"بتقعد عليه","row":1,"col":3,"dir":"across"},{"n":5,"answer":"سمكه","clue":"بتعيش في المية","row":2,"col":2,"dir":"down"},{"n":6,"answer":"نجم","clue":"نقطة نور في السما","row":3,"col":0,"dir":"across"},{"n":7,"answer":"كتاب","clue":"بتقرا فيه","row":4,"col":2,"dir":"across"},{"n":8,"answer":"باب","clue":"بتدخل منه الأوضة","row":4,"col":5,"dir":"down"},{"n":9,"answer":"عنب","clue":"فاكهة بتتعمل منها حاجة سودة","row":6,"col":3,"dir":"across"}]},{"id":"cw24","size":8,"grid":[".تين.نوم","...ج.ا..","...مصر.ن","....ح..ح","....ر..ل","..بطانيه","..ي..ي..","صوت.ملح."],"words":[{"n":1,"answer":"تين","clue":"فاكهة الصبار","row":0,"col":1,"dir":"across"},{"n":2,"answer":"نجم","clue":"نقطة نور في السما","row":0,"col":3,"dir":"down"},{"n":3,"answer":"نار","clue":"بتولع وبتحرق","row":0,"col":5,"dir":"down"},{"n":3,"answer":"نوم","clue":"بترتاح فيه","row":0,"col":5,"dir":"across"},{"n":4,"answer":"مصر","clue":"بلدنا","row":2,"col":3,"dir":"across"},{"n":5,"answer":"صحرا","clue":"أرض رملية واسعة","row":2,"col":4,"dir":"down"},{"n":6,"answer":"نحله","clue":"بتعمل العسل","row":2,"col":7,"dir":"down"},{"n":7,"answer":"بيت","clue":"بترجع له آخر اليوم","row":5,"col":2,"dir":"down"},{"n":7,"answer":"بطانيه","clue":"بتتدفى بيها","row":5,"col":2,"dir":"across"},{"n":8,"answer":"نيل","clue":"أطول نهر في الدنيا","row":5,"col":5,"dir":"down"},{"n":9,"answer":"صوت","clue":"بتسمعه بأذنك","row":7,"col":0,"dir":"across"},{"n":10,"answer":"ملح","clue":"لو زاد في الأكل بيبوظه","row":7,"col":4,"dir":"across"}]},{"id":"cw25","size":7,"grid":["....توم","....ي.ي","...شنطه",".ك...ر.",".ت.كبير",".ا.ل.ق.",".باب..."],"words":[{"n":1,"answer":"توم","clue":"ريحته قوية وبيتحط في الأكل","row":0,"col":4,"dir":"across"},{"n":1,"answer":"تين","clue":"فاكهة الصبار","row":0,"col":4,"dir":"down"},{"n":2,"answer":"ميه","clue":"مش بنعيش من غيرها","row":0,"col":6,"dir":"down"},{"n":3,"answer":"شنطه","clue":"بتشيل فيها حاجتك","row":2,"col":3,"dir":"across"},{"n":4,"answer":"طريق","clue":"بتمشي عليه","row":2,"col":5,"dir":"down"},{"n":5,"answer":"كتاب","clue":"بتقرا فيه","row":3,"col":1,"dir":"down"},{"n":6,"answer":"كبير","clue":"عكس صغير","row":4,"col":3,"dir":"across"},{"n":6,"answer":"كلب","clue":"بيحرس البيت","row":4,"col":3,"dir":"down"},{"n":7,"answer":"باب","clue":"بتدخل منه الأوضة","row":6,"col":1,"dir":"across"}]},{"id":"cw26","size":8,"grid":["........","سكر.مسرح",".ر..ل..ل",".س.سوق.م","عيش.خ...","..بطيخ..","هوا.ه...","..ك....."],"words":[{"n":1,"answer":"سكر","clue":"بتحليه بيه","row":1,"col":0,"dir":"across"},{"n":2,"answer":"كرسي","clue":"بتقعد عليه","row":1,"col":1,"dir":"down"},{"n":3,"answer":"ملوخيه","clue":"أكلة خضرا مصرية محتاجة توية كتير","row":1,"col":4,"dir":"down"},{"n":3,"answer":"مسرح","clue":"بتشوف عليه تمثيل","row":1,"col":4,"dir":"across"},{"n":4,"answer":"حلم","clue":"بتشوفه وانت نايم","row":1,"col":7,"dir":"down"},{"n":5,"answer":"سوق","clue":"بتروحه تشتري","row":3,"col":3,"dir":"across"},{"n":6,"answer":"عيش","clue":"لو خلص من البيت البيت بيقلق","row":4,"col":0,"dir":"across"},{"n":7,"answer":"شباك","clue":"بتشوف منه الشارع","row":4,"col":2,"dir":"down"},{"n":8,"answer":"بطيخ","clue":"فاكهة الصيف الكبيرة","row":5,"col":2,"dir":"across"},{"n":9,"answer":"هوا","clue":"بتحس بيه ومش شايفه","row":6,"col":0,"dir":"across"}]},{"id":"cw27","size":7,"grid":[".عربيه.",".ص.ص.رز",".فول.م.",".و.....","سريع...","م......","كشري..."],"words":[{"n":1,"answer":"عربيه","clue":"بتركبها","row":0,"col":1,"dir":"across"},{"n":1,"answer":"عصفور","clue":"طير صغير بيطير","row":0,"col":1,"dir":"down"},{"n":2,"answer":"بصل","clue":"بيقطع وبيخلي الواحد يعيط","row":0,"col":3,"dir":"down"},{"n":3,"answer":"هرم","clue":"أثر كبير في الجيزة","row":0,"col":5,"dir":"down"},{"n":4,"answer":"رز","clue":"بيتاكل مع كل حاجة","row":1,"col":5,"dir":"across"},{"n":5,"answer":"فول","clue":"الفطار الشعبي في مصر","row":2,"col":1,"dir":"across"},{"n":6,"answer":"سريع","clue":"عكس بطيء","row":4,"col":0,"dir":"across"},{"n":6,"answer":"سمك","clue":"بيطلع من البحر وبيتقلي","row":4,"col":0,"dir":"down"},{"n":7,"answer":"كشري","clue":"أكلة مصرية فيها رز ومكرونة وعدس","row":6,"col":0,"dir":"across"}]},{"id":"cw28","size":8,"grid":["ساعه....","م.ن.ف...","ك.بطيخ..","ه...ل.م.","....مخده",".م.ص..ر.","اوتوبيس.",".ز.ت..ه."],"words":[{"n":1,"answer":"ساعه","clue":"بتقول لك الوقت","row":0,"col":0,"dir":"across"},{"n":1,"answer":"سمكه","clue":"بتعيش في المية","row":0,"col":0,"dir":"down"},{"n":2,"answer":"عنب","clue":"فاكهة بتتعمل منها حاجة سودة","row":0,"col":2,"dir":"down"},{"n":3,"answer":"فيلم","clue":"بتتفرج عليه","row":1,"col":4,"dir":"down"},{"n":4,"answer":"بطيخ","clue":"فاكهة الصيف الكبيرة","row":2,"col":2,"dir":"across"},{"n":5,"answer":"مدرسه","clue":"بتروحها تتعلم","row":3,"col":6,"dir":"down"},{"n":6,"answer":"مخده","clue":"بتحط راسك عليها","row":4,"col":4,"dir":"across"},{"n":7,"answer":"موز","clue":"فاكهة صفرا بتتقشر","row":5,"col":1,"dir":"down"},{"n":8,"answer":"صوت","clue":"بتسمعه بأذنك","row":5,"col":3,"dir":"down"},{"n":9,"answer":"اوتوبيس","clue":"بينقل ناس كتير","row":6,"col":0,"dir":"across"}]},{"id":"cw29","size":7,"grid":["....ط.ح","..مصر.م","....ي.ا","ن.ض.قمر","ملح..ط.","ل.كتير.","ه......"],"words":[{"n":1,"answer":"طريق","clue":"بتمشي عليه","row":0,"col":4,"dir":"down"},{"n":2,"answer":"حمار","clue":"بينهق وبيساعد في الشغل","row":0,"col":6,"dir":"down"},{"n":3,"answer":"مصر","clue":"بلدنا","row":1,"col":2,"dir":"across"},{"n":4,"answer":"نمله","clue":"حشرة صغيرة بتمشي في صف","row":3,"col":0,"dir":"down"},{"n":5,"answer":"ضحك","clue":"أحلى حاجة في الدنيا","row":3,"col":2,"dir":"down"},{"n":6,"answer":"قمر","clue":"بيبان في السما بالليل","row":3,"col":4,"dir":"across"},{"n":7,"answer":"مطر","clue":"بينزل من السما في الشتا","row":3,"col":5,"dir":"down"},{"n":8,"answer":"ملح","clue":"لو زاد في الأكل بيبوظه","row":4,"col":0,"dir":"across"},{"n":9,"answer":"كتير","clue":"عكس قليل","row":5,"col":2,"dir":"across"}]},{"id":"cw30","size":8,"grid":["........",".ق.نجم..",".ف..ز.ق.","قلم.مطار","..ف.ه.ه.","ش.ت...رز","ترابيزه.","ا.ح....."],"words":[{"n":1,"answer":"قفل","clue":"بيمنع حد يدخل","row":1,"col":1,"dir":"down"},{"n":2,"answer":"نجم","clue":"نقطة نور في السما","row":1,"col":3,"dir":"across"},{"n":3,"answer":"جزمه","clue":"بتلبسها في رجلك","row":1,"col":4,"dir":"down"},{"n":4,"answer":"قاهره","clue":"العاصمة","row":2,"col":6,"dir":"down"},{"n":5,"answer":"قلم","clue":"بتكتب بيه","row":3,"col":0,"dir":"across"},{"n":6,"answer":"مفتاح","clue":"بيفتح الباب","row":3,"col":2,"dir":"down"},{"n":7,"answer":"مطار","clue":"بتسافر منه","row":3,"col":4,"dir":"across"},{"n":8,"answer":"شتا","clue":"فصل البرد","row":5,"col":0,"dir":"down"},{"n":9,"answer":"رز","clue":"بيتاكل مع كل حاجة","row":5,"col":6,"dir":"across"},{"n":10,"answer":"ترابيزه","clue":"بتاكل عليها","row":6,"col":0,"dir":"across"}]}]};
 
 /* art.js */
 /* رسومات اللعبة: كلها SVG مرسومة بالإيد، مفيش صور من بره غير الأفاتارات */
@@ -3194,6 +3221,7 @@ window.WHO = (window.WHO || []).concat([
     mcq:      { name: "اختار من أربعة",  desc: "١٠ أسئلة · أربع اختيارات وواحد صح", rounds: 10, limitMs: 45000, dot: "#FF9F1C", kind: "mcq" },
     tf:       { name: "صح ولا غلط",      desc: "١٠ جمل · صح ولا غلط بسرعة", rounds: 10, limitMs: 20000, dot: "#FF6FB5", kind: "mcq" },
     num:      { name: "الأقرب يكسب",     desc: "١٠ أرقام · خمّن وقرب", rounds: 10, limitMs: 30000, dot: "#4CD7A5", kind: "number" },
+    cw:       { name: "كلمات متقاطعة",   desc: "لوحة واحدة · كل واحد شايف نص الدلائل", rounds: 1, limitMs: 0, dot: "#7BC8FF", kind: "cw" },
   };
 
   /* الشاشة بتعرض ألعاب، مش مدد. الطول اختيار جوه إعداد اللعبة نفسها */
@@ -3207,7 +3235,9 @@ window.WHO = (window.WHO || []).concat([
     { id: "tf", name: "صح ولا غلط", game: "tf", dot: "#FF6FB5",
       desc: "جملة وقرارين، صح ولا غلط، والسرعة بتحسم." },
     { id: "num", name: "الأقرب يكسب", game: "num", dot: "#4CD7A5",
-      desc: "رقم مخفي، كل واحد يخمّن، والأقرب ياخد النقط." }
+      desc: "رقم مخفي، كل واحد يخمّن، والأقرب ياخد النقط." },
+    { id: "cw", name: "كلمات متقاطعة", game: "cw", dot: "#7BC8FF",
+      desc: "لوحة واحدة، وكل واحد شايف نص الدلائل. لازم تتكلموا عشان تخلصوها." }
   ];
   var LENGTHS = { 6: ["قصيرة", "٣٠ ثانية للسؤال", 30000], 12: ["كاملة", "٦٠ ثانية للسؤال", 60000], 18: ["ماراثون", "٤٥ ثانية للسؤال", 45000] };
 
@@ -3705,6 +3735,7 @@ window.WHO = (window.WHO || []).concat([
     if (!S.role) return urlRoom ? "join" : "home";
     var m = meta();
     if (!m) return "lobby";
+    if (m.game === "cw" && m.cw) return "cw";
     if (!m.roundStartedAt) {
       if (!S.solo && !bothIn()) return "lobby";
       if (!m.game) return "games";
@@ -4677,6 +4708,144 @@ window.WHO = (window.WHO || []).concat([
       '</div>';
   }
 
+
+  /* ---------------- كلمات متقاطعة ---------------- */
+  function cwList() { return (window.CW && window.CW.puzzles) || []; }
+  function cwPuzzle() {
+    var m = meta() || {}, list = cwList(), i;
+    for (i = 0; i < list.length; i++) if (list[i].id === m.cw) return list[i];
+    return list[0] || null;
+  }
+  function cwCells() {
+    var d = (S.doc && S.doc.cw) || {};
+    return d.cells || {};
+  }
+  function cwFilled() { var c = cwCells(), n = 0; for (var k in c) if (c[k]) n++; return n; }
+  function cwWordOk(w, cells) {
+    var dr = w.dir === "across" ? 0 : 1, dc = w.dir === "across" ? 1 : 0;
+    for (var i = 0; i < w.answer.length; i++) {
+      var k = (w.row + dr * i) + ":" + (w.col + dc * i);
+      if ((cells[k] || "") !== w.answer[i]) return false;
+    }
+    return true;
+  }
+  function cwSolvedCount(pz, cells) {
+    var n = 0;
+    for (var i = 0; i < pz.words.length; i++) if (cwWordOk(pz.words[i], cells)) n++;
+    return n;
+  }
+  function cwDone() {
+    var pz = cwPuzzle();
+    return !!pz && cwSolvedCount(pz, cwCells()) === pz.words.length;
+  }
+  function pickCw() {
+    var list = cwList(), seen = [];
+    try { seen = JSON.parse(localStorage.getItem("mq_cw_seen") || "[]"); } catch (e) {}
+    for (var i = 0; i < list.length; i++) {
+      if (seen.indexOf(list[i].id) < 0) {
+        try { localStorage.setItem("mq_cw_seen", JSON.stringify(seen.concat([list[i].id]).slice(-200))); } catch (e) {}
+        return list[i].id;
+      }
+    }
+    return list.length ? list[(Date.now() / 1000 | 0) % list.length].id : null;
+  }
+  function screenCw() {
+    var pz = cwPuzzle();
+    if (!pz) return screenGames();
+    var cells = cwCells(), size = pz.size, i, r, c;
+    var starts = {};
+    for (i = 0; i < pz.words.length; i++) {
+      var k0 = pz.words[i].row + ":" + pz.words[i].col;
+      if (!starts[k0]) starts[k0] = pz.words[i].n;
+    }
+    var solved = cwSolvedCount(pz, cells), total = pz.words.length;
+    var done = solved === total;
+    var mine = S.role === "B" ? "down" : "across";
+    var grid = '<div class="cwgrid" style="grid-template-columns:repeat(' + size + ',1fr)">';
+    for (r = 0; r < size; r++) {
+      for (c = 0; c < size; c++) {
+        if (pz.grid[r][c] === ".") { grid += '<div class="cwcell block"></div>'; continue; }
+        var k = r + ":" + c, v = cells[k] || "";
+        var okc = false;
+        for (i = 0; i < pz.words.length; i++) {
+          var w = pz.words[i];
+          var dr = w.dir === "across" ? 0 : 1, dc = w.dir === "across" ? 1 : 0;
+          for (var j = 0; j < w.answer.length; j++) {
+            if (w.row + dr * j === r && w.col + dc * j === c && cwWordOk(w, cells)) okc = true;
+          }
+        }
+        grid += '<div class="cwcell' + (okc ? " ok" : "") + '">' +
+          (starts[k] ? '<span class="cwnum">' + starts[k] + '</span>' : '') +
+          '<input data-cw="' + k + '" maxlength="1" value="' + esc(v) + '" autocomplete="off" inputmode="text" enterkeyhint="next"></div>';
+      }
+    }
+    grid += "</div>";
+    function clueCol(dir, title, who) {
+      var h = '<div class="cwclues"><h4>' + title + ' <span>' + who + "</span></h4>";
+      for (i = 0; i < pz.words.length; i++) {
+        var w2 = pz.words[i];
+        if (w2.dir !== dir) continue;
+        h += '<div class="cwclue' + (cwWordOk(w2, cells) ? " solved" : "") + '">' +
+          '<b>' + w2.n + ".</b> " + esc(w2.clue) + ' <i>(' + w2.answer.length + ")</i></div>";
+      }
+      return h + "</div>";
+    }
+    return '<div class="screen cw" data-screen="cw">' +
+      '<div class="navrow"><button class="navbtn" data-t="cwback">' + icon("back", 16) + '<span>رجوع</span></button><span class="navsp"></span></div>' +
+      '<div class="cwhead"><b>كلمات متقاطعة</b><span class="cwprog">' + solved + " / " + total + "</span></div>" +
+      (done
+        ? '<div class="cwdone"><b>خلصتوها كلها 🎉</b><span>اللوحة اتكملت. جامدين.</span>' +
+          '<button class="btn btn-primary" data-t="cwback">لعبة تانية</button></div>'
+        : "") +
+      grid +
+      '<div class="cwlegend"><span class="l me">' + (mine === "across" ? "انت: أفقي" : "انت: رأسي") + "</span>" +
+      '<span class="l other">صاحبك: ' + (mine === "across" ? "رأسي" : "أفقي") + "</span></div>" +
+      clueCol(mine, mine === "across" ? "أفقي" : "رأسي", nameOf(S.role) || "") +
+      '<button class="btn btn-ghost small" data-t="cwswitch">شوف دلائل ' + (mine === "across" ? "رأسي" : "أفقي") + "</button>" +
+      chatBar() + "</div>";
+  }
+  function bindCw() {
+    var pz = cwPuzzle(); if (!pz) return;
+    var ins = app.querySelectorAll("input[data-cw]");
+    function nextCell(key, dir) {
+      var rc = key.split(":"), r = +rc[0], c = +rc[1];
+      var d = dir || (S.cwDir || "across");
+      var dr = d === "across" ? 0 : 1, dc = d === "across" ? 1 : 0;
+      for (var k = 1; k < pz.size; k++) {
+        var rr = r + dr * k, cc = c + dc * k;
+        if (rr >= pz.size || cc >= pz.size) return null;
+        if (pz.grid[rr][cc] !== ".") return rr + ":" + cc;
+      }
+      return null;
+    }
+    Array.prototype.forEach.call(ins, function (inp) {
+      inp.addEventListener("input", function () {
+        var v = (inp.value || "").replace(/\s/g, "").slice(-1);
+        inp.value = v;
+        var key = inp.getAttribute("data-cw");
+        set("cw/cells/" + key, v || null);
+        if (v) {
+          var nx = nextCell(key);
+          if (nx) { var el = app.querySelector('input[data-cw="' + nx + '"]'); if (el) { try { el.focus(); el.select(); } catch (e) {} } }
+        }
+        S.renderKey = null;
+      });
+      inp.addEventListener("keydown", function (ev2) {
+        var key = inp.getAttribute("data-cw");
+        if (ev2.key === "Backspace" && !inp.value) {
+          var rc = key.split(":"), r = +rc[0], c = +rc[1];
+          var d = S.cwDir || "across";
+          var dr = d === "across" ? 0 : 1, dc = d === "across" ? 1 : 0;
+          var pr = r - dr, pc = c - dc;
+          if (pr >= 0 && pc >= 0 && pz.grid[pr][pc] !== ".") {
+            var el = app.querySelector('input[data-cw="' + pr + ":" + pc + '"]');
+            if (el) { try { el.focus(); } catch (e) {} }
+          }
+        }
+      });
+    });
+  }
+
   function curScreen() { return S.view === "chat" ? "chat" : (S.panel || phase()); }
   function stay() { try { history.pushState({ mq: 1 }, "", location.search || "?"); } catch (e) {} }
   function leaveRoom() {
@@ -4824,14 +4993,14 @@ window.WHO = (window.WHO || []).concat([
     var key = [p, roundNo(), S.submitted ? 1 : 0, meta() && meta().roundStartedAt ? 1 : 0,
       meta() && meta().game, (meta() && (meta().cats || []).join("-")) || "", meta() && meta().rounds,
       ratingsOf(roundNo()) ? 1 : 0, unread(), S.inline ? 1 : 0, (S.rec ? "r" : ""), allMsgs().length,
-      S.status, (S.joinSlow ? "slow" : ""), (S.askName ? "ask" : ""), (meta() && (meta().qids || []).join(",")) || "", S.confirmExit ? 1 : 0, S.needEdit ? 1 : 0,
+      S.status, (S.joinSlow ? "slow" : ""), (S.askName ? "ask" : ""), (meta() && (meta().qids || []).join(",")) || "", cwFilled(), (meta() && meta().cw) || "", S.confirmExit ? 1 : 0, S.needEdit ? 1 : 0,
       (function () { var a = answersOf(roundNo()) || {}; return (a.A ? (a.A.pick || a.A.text || a.A.num || "1") : "-") + "/" + (a.B ? (a.B.pick || a.B.text || a.B.num || "1") : "-"); })()].join("|");
     if (key === S.renderKey) { update(); return; }
     S.renderKey = key;
     S.screen = p;
     var html = p === "home" ? screenHome() : p === "join" ? screenJoin() : p === "lobby" ? screenLobby() :
       p === "games" ? screenGames() : p === "cats" ? screenCats() :
-      p === "play" ? screenPlay() : p === "rate" ? screenRate() : p === "reveal" ? screenReveal() : screenResult();
+      p === "play" ? screenPlay() : p === "cw" ? screenCw() : p === "rate" ? screenRate() : p === "reveal" ? screenReveal() : screenResult();
     if (p === "reveal") html = html.replace('<div class="nextline">', '<button class="btn btn-primary nextbtn" data-t="nextround">التالي</button><div class="nextline">');
     if (S.confirmExit) html += confirmExitBox();
     var _cs = captureChatState();
@@ -4843,6 +5012,7 @@ window.WHO = (window.WHO || []).concat([
       var _nm = _scr.getAttribute("data-screen") || "";
       if (_nm !== S._lastScr) { S._lastScr = _nm; _scr.classList.add("enter"); setTimeout(function () { try { _scr.classList.remove("enter"); } catch (e) {} }, 420); }
     }
+    if (p === "cw") bindCw();
     if (p === "play") preloadNext();
     if (p === "play" && !("ontouchstart" in window)) {
       var inp = app.querySelector('[data-t="answer"]');
@@ -5190,6 +5360,15 @@ window.WHO = (window.WHO || []).concat([
         set("meta/game", fam.game);
         set("meta/rounds", gg.rounds);
         set("meta/limitMs", gg.limitMs);
+        if (gg.kind === "cw") {
+          set("meta/gameKind", "cw");
+          set("meta/cw", pickCw());
+          set("meta/cwAt", Date.now());
+          set("meta/qids", []);
+          set("meta/round", 0);
+          set("meta/roundStartedAt", Date.now());
+          S.roundSeen = 0; S.roundSeenAt = Date.now(); S.renderKey = null;
+        }
         render();
       }
     }
@@ -5220,6 +5399,19 @@ window.WHO = (window.WHO || []).concat([
         set("answers", null); set("ratings", null);
         set("meta/rounds", rr);
         var gk2 = (GAMES[mm.game] || {}).kind || "quiz";
+        if (gk2 === "cw") {
+          set("meta/gameKind", "cw");
+          set("meta/rounds", 1);
+          set("meta/cw", pickCw());
+          set("meta/cwAt", Date.now());
+          set("meta/qids", []);
+          set("meta/round", 0);
+          set("meta/roundStartedAt", Date.now());
+          S.roundSeen = 0; S.roundSeenAt = Date.now(); S.submitted = false;
+          S.renderKey = null;
+          render();
+          return;
+        }
         var pickedIds = pickQuestions(rr, mm.cats || [], gk2);
         set("meta/gameKind", gk2);
         if (gk2 === "number") {
@@ -5239,6 +5431,7 @@ window.WHO = (window.WHO || []).concat([
         render();
       }
     }
+    else if (t === "cwback") { S.panel = "games"; S.renderKey = null; render(); }
     else if (t === "create") createRoom();
     else if (t === "solo") startSolo();
     else if (t === "solosubmit") submitSolo();
