@@ -3354,7 +3354,14 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     if (!qq) return "lobby";
     var both = a[S.role] && a[other(S.role)];
     var startedAt = (m && m.roundStartedAt) || S.roundSeenAt;
-    var timedOut = Date.now() - startedAt >= limitOf();
+    /* أول ما حد يجاوب، اللي جنبه عنده ٨ ثواني بس — مفيش تعليق مستني */
+    var firstLock = null;
+    ["A", "B"].forEach(function (r2) {
+      var x = a[r2];
+      if (x && x.at && (firstLock === null || x.at < firstLock)) firstLock = x.at;
+    });
+    var locked = !S.solo && firstLock !== null && !both && (Date.now() - firstLock >= 8000);
+    var timedOut = Date.now() - startedAt >= limitOf() || locked;
     if (qq.type === "who" || qq.type === "number" || qq.type === "mcq") return (both || timedOut) ? "reveal" : "play";
     if (qq.type === "personal") {
       var g = guesserOf(roundNo()), t = other(g);
