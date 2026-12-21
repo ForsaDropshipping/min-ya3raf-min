@@ -1903,6 +1903,14 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .cw .cwcell { position:relative; aspect-ratio:1/1; border-radius:6px; background:#F7F3E8; display:flex; align-items:center; justify-content:center; }
 .cw .cwcell.block { background:#0C0C20; }
 .cw .cwcell.ok { background:#BFF3DF; }
+.cw .cwcell.sel { box-shadow: inset 0 0 0 3px #FFC53D; background: #FFF4D6; }
+.cw .cwch { font: 800 17px/1 "Cairo", system-ui, sans-serif; color: #10102A; }
+.cw .cwpop { margin: 8px 2px 4px; background: #FFFDF6; border: 3px solid #14142B; border-radius: 16px; padding: 10px 12px; box-shadow: 4px 4px 0 #14142B; }
+.cw .cwpopq { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.cw .cwpopq i { font-style: normal; opacity: .6; }
+.cw .cwin { width: 100%; }
+.cw .cwpopb { display: flex; gap: 6px; margin-top: 6px; }
+.cw .cwtrying { font-size: 12px; opacity: .75; margin: 4px 2px; }
 .cw .cwcell input { width:100%; height:100%; border:0; background:transparent; text-align:center; font:800 17px/1 "Cairo",system-ui,sans-serif; color:#10102A; outline:none; padding:0; }
 .cw .cwnum { position:absolute; top:0; inset-inline-start:3px; font-size:8px; font-weight:800; color:#8A6A1E; }
 .cw .cwlegend { display:flex; gap:8px; justify-content:center; margin:0 0 8px; }
@@ -4711,6 +4719,54 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":[".......","..�
 
   /* ---------------- كلمات متقاطعة ---------------- */
   function cwList() { return (window.CW && window.CW.puzzles) || []; }
+  function cwWordCells(w) {
+    var out = [], dr = w.dir === "across" ? 0 : 1, dc = w.dir === "across" ? 1 : 0;
+    for (var i = 0; i < w.answer.length; i++) out.push((w.row + dr * i) + ":" + (w.col + dc * i));
+    return out;
+  }
+  function cwWordAt(key, pref) {
+    var pz = cwPuzzle(); if (!pz) return null;
+    var rc = key.split(":"), r = +rc[0], c = +rc[1], i, w;
+    var order = pref === "down" ? ["down", "across"] : ["across", "down"];
+    for (var d = 0; d < 2; d++) {
+      for (i = 0; i < pz.words.length; i++) {
+        w = pz.words[i];
+        if (w.dir !== order[d]) continue;
+        if (cwWordCells(w).indexOf(r + ":" + c) >= 0) return w;
+      }
+    }
+    return null;
+  }
+  function cwWordSpan(aKey, bKey, pref) {
+    var pz = cwPuzzle(); if (!pz) return null;
+    var a = aKey.split(":"), b = bKey.split(":"), r1 = +a[0], c1 = +a[1], r2 = +b[0], c2 = +b[1];
+    var horiz = Math.abs(c2 - c1) >= Math.abs(r2 - r1);
+    var dir = horiz ? "across" : "down";
+    if (horiz && r1 !== r2) r2 = r1;
+    if (!horiz && c1 !== c2) c2 = c1;
+    var i, w, cs;
+    for (i = 0; i < pz.words.length; i++) {
+      w = pz.words[i];
+      if (w.dir !== dir) continue;
+      cs = cwWordCells(w);
+      if (cs.indexOf(r1 + ":" + c1) >= 0 && cs.indexOf(r2 + ":" + c2) >= 0) return w;
+    }
+    return cwWordAt(aKey, pref);
+  }
+  function cwPopup() {
+    var w = S.cwWord; if (!w) return "";
+    var cells = cwCells(), solved = cwWordOk(w, cells);
+    return '<div class="cwpop">' +
+      '<div class="cwpopq"><b>' + w.n + ".</b> " + esc(w.clue) + ' <i>(' + w.answer.length + ")</i></div>" +
+      '<input class="input cwin" data-t="cwin" value="' + esc(S.cwDraft || "") + '" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="اكتب الكلمة كلها">' +
+      '<p class="err" data-t="cwerr">' + esc(S.cwErr || "") + '</p>' +
+      '<div class="cwpopb">' +
+      '<button class="btn btn-primary small" data-t="cwcheck">تحقّق</button>' +
+      (solved ? '<button class="btn btn-ghost small" data-t="cwclear">امسح الكلمة</button>' : "") +
+      '<button class="btn btn-ghost small" data-t="cwcancel">إلغاء</button>' +
+      '</div></div>';
+  }
+
   function cwPuzzle() {
     var m = meta() || {}, list = cwList(), i;
     for (i = 0; i < list.length; i++) if (list[i].id === m.cw) return list[i];
@@ -4774,9 +4830,10 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":[".......","..�
             if (w.row + dr * j === r && w.col + dc * j === c && cwWordOk(w, cells)) okc = true;
           }
         }
-        grid += '<div class="cwcell' + (okc ? " ok" : "") + '">' +
+        var selc = S.cwWord && cwWordCells(S.cwWord).indexOf(k) >= 0;
+        grid += '<div class="cwcell' + (okc ? " ok" : "") + (selc ? " sel" : "") + '" data-t="cwcell" data-k="' + k + '">' +
           (starts[k] ? '<span class="cwnum">' + starts[k] + '</span>' : '') +
-          '<input data-cw="' + k + '" maxlength="1" value="' + esc(v) + '" autocomplete="off" inputmode="text" enterkeyhint="next"></div>';
+          '<b class="cwch">' + esc(v) + '</b></div>';
       }
     }
     grid += "</div>";
@@ -4798,6 +4855,9 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":[".......","..�
           '<button class="btn btn-primary" data-t="cwback">لعبة تانية</button></div>'
         : "") +
       grid +
+      (S.cwTry && S.cwTry.by && S.cwTry.by !== S.role && Date.now() - (S.cwTry.at || 0) < 20000
+        ? '<p class="hint cwtrying">' + esc(nameOf(S.cwTry.by)) + ' بيحاول في ' + esc(S.cwTry.n || "") + '</p>' : "") +
+      cwPopup() +
       '<div class="cwlegend"><span class="l me">' + (mine === "across" ? "انت: أفقي" : "انت: رأسي") + "</span>" +
       '<span class="l other">صاحبك: ' + (mine === "across" ? "رأسي" : "أفقي") + "</span></div>" +
       clueCol(mine, mine === "across" ? "أفقي" : "رأسي", nameOf(S.role) || "") +
@@ -4806,43 +4866,40 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":[".......","..�
   }
   function bindCw() {
     var pz = cwPuzzle(); if (!pz) return;
-    var ins = app.querySelectorAll("input[data-cw]");
-    function nextCell(key, dir) {
-      var rc = key.split(":"), r = +rc[0], c = +rc[1];
-      var d = dir || (S.cwDir || "across");
-      var dr = d === "across" ? 0 : 1, dc = d === "across" ? 1 : 0;
-      for (var k = 1; k < pz.size; k++) {
-        var rr = r + dr * k, cc = c + dc * k;
-        if (rr >= pz.size || cc >= pz.size) return null;
-        if (pz.grid[rr][cc] !== ".") return rr + ":" + cc;
-      }
-      return null;
+    var gridEl = app.querySelector(".cwgrid");
+    if (!gridEl) return;
+    var dragFrom = null, moved = false;
+    function cellKey(e) {
+      var t = e.target;
+      while (t && t !== gridEl && !(t.getAttribute && t.getAttribute("data-t") === "cwcell")) t = t.parentNode;
+      return t && t !== gridEl ? t.getAttribute("data-k") : null;
     }
-    Array.prototype.forEach.call(ins, function (inp) {
-      inp.addEventListener("input", function () {
-        var v = (inp.value || "").replace(/\s/g, "").slice(-1);
-        inp.value = v;
-        var key = inp.getAttribute("data-cw");
-        set("cw/cells/" + key, v || null);
-        if (v) {
-          var nx = nextCell(key);
-          if (nx) { var el = app.querySelector('input[data-cw="' + nx + '"]'); if (el) { try { el.focus(); el.select(); } catch (e) {} } }
-        }
-        S.renderKey = null;
-      });
-      inp.addEventListener("keydown", function (ev2) {
-        var key = inp.getAttribute("data-cw");
-        if (ev2.key === "Backspace" && !inp.value) {
-          var rc = key.split(":"), r = +rc[0], c = +rc[1];
-          var d = S.cwDir || "across";
-          var dr = d === "across" ? 0 : 1, dc = d === "across" ? 1 : 0;
-          var pr = r - dr, pc = c - dc;
-          if (pr >= 0 && pc >= 0 && pz.grid[pr][pc] !== ".") {
-            var el = app.querySelector('input[data-cw="' + pr + ":" + pc + '"]');
-            if (el) { try { el.focus(); } catch (e) {} }
-          }
-        }
-      });
+    function openWord(w) {
+      if (!w) return;
+      S.cwWord = { n: w.n, clue: w.clue, dir: w.dir, row: w.row, col: w.col, answer: w.answer, len: w.answer.length };
+      S.cwDraft = ""; S.cwErr = "";
+      S.renderKey = null; render();
+      var i = app.querySelector('[data-t="cwin"]');
+      if (i) { try { i.focus(); } catch (e) {} }
+      try { set("cw/try", { by: S.role, n: w.n, at: Date.now() }); } catch (e) {}
+    }
+    gridEl.addEventListener("pointerdown", function (e) {
+      var k = cellKey(e); if (!k) return;
+      dragFrom = k; moved = false;
+      try { e.preventDefault(); } catch (er) {}
+    });
+    gridEl.addEventListener("pointermove", function (e) {
+      if (!dragFrom) return;
+      var k = cellKey(e); if (!k) return;
+      if (k !== dragFrom) moved = true;
+    });
+    gridEl.addEventListener("pointerup", function (e) {
+      var k = cellKey(e) || dragFrom;
+      if (!dragFrom) return;
+      var pref = S.role === "B" ? "down" : "across";
+      var w = (moved && k && k !== dragFrom) ? cwWordSpan(dragFrom, k, pref) : cwWordAt(dragFrom, pref);
+      dragFrom = null; moved = false;
+      if (w) openWord(w);
     });
   }
 
@@ -4939,6 +4996,50 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":[".......","..�
         '<button class="btn btn-primary" data-t="hardreset">رجّعني للرئيسية</button></div></div></div>';
     }
   }
+  /* لو فيه خانة كتابة عليها التركيز، الشاشة مبنتبنيش من الأول: بنحدّث القيم
+     مكانها. إعادة البناء بتشيل الخانة والكيبورد بيتقفل معاها على الموبايل. */
+  function focusedInput() {
+    var a = document.activeElement;
+    if (!a || !a.getAttribute) return null;
+    if (!app.contains(a)) return null;
+    if (a.getAttribute("data-cw") != null) return a;
+    if (a.getAttribute("data-t") === "chatt") return a;
+    return null;
+  }
+  function cwPatchInPlace() {
+    var pz = cwPuzzle(); if (!pz) return false;
+    var cells = cwCells();
+    var ins = app.querySelectorAll('input[data-cw]');
+    if (!ins.length) return false;
+    var solved = cwSolvedCount(pz, cells), total = pz.words.length;
+    for (var i = 0; i < ins.length; i++) {
+      var k = ins[i].getAttribute("data-cw"), v = cells[k] || "";
+      if (ins[i].value !== v) ins[i].value = v;
+      var rc = k.split(":"), rr = +rc[0], cc = +rc[1], ok = false;
+      for (var j = 0; j < pz.words.length; j++) {
+        var w = pz.words[j], dr = w.dir === "across" ? 0 : 1, dc = w.dir === "across" ? 1 : 0;
+        for (var q = 0; q < w.answer.length; q++) {
+          if (w.row + dr * q === rr && w.col + dc * q === cc && cwWordOk(w, cells)) ok = true;
+        }
+      }
+      var cell = ins[i].parentNode;
+      var cls = "cwcell" + (ok ? " ok" : "");
+      if (cell.className !== cls) cell.className = cls;
+    }
+    var prog = app.querySelector(".cwprog");
+    if (prog) prog.textContent = solved + " / " + total;
+    var order = [], m;
+    for (m = 0; m < pz.words.length; m++) if (pz.words[m].dir === "across") order.push(pz.words[m]);
+    for (m = 0; m < pz.words.length; m++) if (pz.words[m].dir !== "across") order.push(pz.words[m]);
+    var clues = app.querySelectorAll(".cwclue");
+    for (m = 0; m < clues.length && m < order.length; m++) {
+      var on = cwWordOk(order[m], cells);
+      var want = "cwclue" + (on ? " solved" : "");
+      if (clues[m].className !== want) clues[m].className = want;
+    }
+    return true;
+  }
+
   function renderSafe() {
     if (S.panel && (meta() && meta().roundStartedAt) !== (S.panelAt || null)) { S.panel = null; }
     if (S.view === "chat") {
@@ -4988,6 +5089,10 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":[".......","..�
       return;
     }
     var p = S.panel || phase();
+    if (p === "cw" && S.cwWord) {
+      var _pw = app.querySelector('[data-t="cwin"]');
+      if (_pw && cwPatchInPlace()) { S.renderKey = "cw-soft"; return; }
+    }
     if (p === "reveal" && S.revealRound !== roundNo()) { S.revealRound = roundNo(); S.revealAt = Date.now(); }
     if (p === "rate" && S.rateRound !== roundNo()) { S.rateRound = roundNo(); S.rateAt = Date.now(); }
     var key = [p, roundNo(), S.submitted ? 1 : 0, meta() && meta().roundStartedAt ? 1 : 0,
@@ -5431,7 +5536,42 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":[".......","..�
         render();
       }
     }
-    else if (t === "cwback") { S.panel = "games"; S.renderKey = null; render(); }
+    else if (t === "cwback") { S.panel = "games"; S.cwWord = null; S.renderKey = null; render(); }
+    else if (t === "cwcheck") {
+      var w = S.cwWord; if (!w) return;
+      var inp2 = app.querySelector('[data-t="cwin"]');
+      var typed = norm((inp2 ? inp2.value : "") || "");
+      var want = norm(w.answer);
+      if (!typed) { S.cwErr = "اكتب الكلمة الأول"; var e1 = app.querySelector('[data-t="cwerr"]'); if (e1) e1.textContent = S.cwErr; var i3 = app.querySelector('[data-t="cwin"]'); if (i3) i3.focus(); return; }
+      if (typed === want) {
+        var dr2 = w.dir === "across" ? 0 : 1, dc2 = w.dir === "across" ? 1 : 0;
+        var merged = {}, cur = cwCells(), kk;
+        for (kk in cur) merged[kk] = cur[kk];
+        for (var j2 = 0; j2 < w.answer.length; j2++) merged[(w.row + dr2 * j2) + ":" + (w.col + dc2 * j2)] = w.answer[j2];
+        set("cw/cells", merged);
+        try { set("cw/try", null); } catch (e) {}
+        S.cwWord = null; S.cwDraft = ""; S.cwErr = ""; S.renderKey = null; render();
+        if (navigator.vibrate) navigator.vibrate(12);
+      } else {
+        S.cwErr = "غلط. مش مسجلين حاجة، جرّب تاني.";
+        var e2 = app.querySelector('[data-t="cwerr"]'); if (e2) e2.textContent = S.cwErr;
+        var i4 = app.querySelector('[data-t="cwin"]'); if (i4) { try { i4.focus(); i4.select(); } catch (e) {} }
+      }
+    }
+    else if (t === "cwclear") {
+      var w2 = S.cwWord; if (!w2) return;
+      var cur2 = cwCells(), m2 = {}, k3;
+      for (k3 in cur2) m2[k3] = cur2[k3];
+      var cs2 = cwWordCells(w2);
+      for (var j3 = 0; j3 < cs2.length; j3++) delete m2[cs2[j3]];
+      set("cw/cells", m2);
+      S.cwWord = null; S.renderKey = null; render();
+    }
+    else if (t === "cwcancel") {
+      S.cwWord = null; S.cwDraft = ""; S.cwErr = ""; S.renderKey = null;
+      try { set("cw/try", null); } catch (e) {}
+      render();
+    }
     else if (t === "create") createRoom();
     else if (t === "solo") startSolo();
     else if (t === "solosubmit") submitSolo();
