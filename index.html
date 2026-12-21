@@ -3249,10 +3249,21 @@ window.WHO = (window.WHO || []).concat([
     return out;
   }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  /* الأرقام العربية والفارسية بتتحول لأرقام إنجليزي قبل أي حاجة:
+     من غير كده «٢٧» كانت بتتشال بالكامل من المقارنة والإجابة تتحسب غلط */
+  var AR_DIGITS = "٠١٢٣٤٥٦٧٨٩", FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+  function normDigits(s) {
+    return String(s || "").replace(/[٠-٩۰-۹]/g, function (d) {
+      var i = AR_DIGITS.indexOf(d);
+      return i >= 0 ? String(i) : String(FA_DIGITS.indexOf(d));
+    });
+  }
   function norm(s) {
-    return String(s || "").replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    return normDigits(s).replace(/[\u064B-\u0652\u0670\u0640]/g, "")
       .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه")
-      .replace(/[^\u0621-\u064Aa-zA-Z0-9\s]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+      .replace(/[^\u0621-\u064Aa-zA-Z0-9\s]/g, " ").replace(/\s+/g, " ").trim().toLowerCase()
+      /* «ال» التعريف: الناس بتكتب «بنطلون» و«البنطلون» لنفس الحاجة */
+      .replace(/^ال(.{3,})$/, "$1");
   }
   function lev(a, b) {
     var m = a.length, n = b.length;
@@ -3271,6 +3282,9 @@ window.WHO = (window.WHO || []).concat([
     return (q.a || []).some(function (opt) {
       var b = norm(opt); if (!b) return false;
       if (a === b) return true;
+      /* الكلمة القصيرة لازم تكون هي هي: التسامح في حرف من تلاتة بيخلي إجابة
+         غلط تعدي، والتسامح في حرف من ستة بيسامح على كتابة مختلفة */
+      if (Math.min(a.length, b.length) < 6) return false;
       return 1 - lev(a, b) / Math.max(a.length, b.length) >= 0.8;
     });
   }
@@ -3845,6 +3859,13 @@ window.WHO = (window.WHO || []).concat([
   }
   function sendText(text) {
     if (!text) return;
+    /* الكيبورد كان بيتقفل مع كل رسالة: بنرجّع الفوكس بعد الإرسال */
+    setTimeout(function () {
+      try {
+        var inp = app.querySelector('[data-t="chatt"]');
+        if (inp && document.activeElement !== inp) inp.focus({ preventScroll: true });
+      } catch (e) {}
+    }, 0);
     var id = S.role + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
     set("msgs/" + id, { by: S.role, kind: "text", text: text.slice(0, 300), at: Date.now() });
     S.chatSeen = Date.now();
@@ -4363,7 +4384,7 @@ window.WHO = (window.WHO || []).concat([
         ? '<div class="sent"><span class="tick">✓</span><span class="sent-text">' + esc(a[S.role].text) + '</span>' +
           '<button class="linkbtn" data-t="editans">عدّل إجابتك</button></div>'
         : askwho +
-          '<input class="input big" data-t="answer" placeholder="' + ph + '" maxlength="70" autocomplete="off" enterkeyhint="send">' +
+          '<input class="input big" data-t="answer" placeholder="' + ph + '" maxlength="70" autocomplete="off" enterkeyhint="send" inputmode="text" dir="auto" spellcheck="false">' +
           '<button class="btn btn-primary big" data-t="submit">' + icon("send", 22) + ' ابعت</button>';
     }
     return '<div class="screen play' + ((qq && (qq.type === "who" || qq.type === "mcq")) ? " noart" : "") + '" data-screen="play">' + topbar() + timerLine() +
