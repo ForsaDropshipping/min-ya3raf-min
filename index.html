@@ -2969,7 +2969,7 @@ window.WHO = (window.WHO || []).concat([
   var MQ_BROKERS = ["wss://broker.hivemq.com:8884/mqtt", "wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
 
   function MqttSync(room, role, onDoc, onStatus, onFail) {
-    var doc = {}, pending = [], client = null, ready = false, brokerIdx = 0, destroyed = false, fails = 0, everReady = false;
+    var doc = {}, pending = [], client = null, ready = false, brokerIdx = 0, destroyed = false, fails = 0, everReady = false, dirty = true, askStep = 0, askedMsgs = false;
     var me = role + "-" + Math.random().toString(36).slice(2, 9);
     var topic = "mqgame/" + String(room).toLowerCase();
     var isHost = role === "A";
@@ -2991,8 +2991,19 @@ window.WHO = (window.WHO || []).concat([
       obj.from = me;
       try { client.publish(topic, JSON.stringify(obj), opts || { qos: 1 }); return true; } catch (e) { return false; }
     }
-    /* الحالة الكاملة: المضيف بيبعتها كل شوية، فأي رسالة ضايعة بتتصلح لوحدها */
-    function fullDoc() { if (isHost) pub({ t: "doc", doc: doc }); }
+    /* الحالة الكاملة من غير الرسايل: الرسالة الصوتية base64 وبتتقاس بالكيلوبايت،
+       ولو راحت جوه الحالة الكاملة كانت بتتبعت كل شوية وتخنق الاتصال */
+    function docNoMsgs() {
+      var d = {};
+      for (var k in doc) { if (k === "msgs") continue; d[k] = doc[k]; }
+      return d;
+    }
+    function fullDoc(force) {
+      if (!isHost) return;
+      if (!force && !dirty) return;
+      dirty = false;
+      pub({ t: "doc", doc: docNoMsgs() });
+    }
     /* الضيف بيسأل عن الحالة لحد ما تيجي — مش مرة واحدة وبس */
     function askDoc() {
       if (isHost || destroyed || !ready) return;
@@ -3000,16 +3011,21 @@ window.WHO = (window.WHO || []).concat([
     }
     function startAsk() {
       if (isHost || askTimer) return;
-      askTimer = setInterval(function () {
-        if (destroyed) return;
-        if (!ready) { forceReconnect(); return; }
-        if (!gotDoc || Date.now() - lastDocAt > 15000) askDoc();
-      }, 2000);
+      askStep = 0;
+      (function loop() {
+        askTimer = setTimeout(function () {
+          if (destroyed) return;
+          if (!ready) forceReconnect();
+          else if (!gotDoc || Date.now() - lastDocAt > 15000) { askDoc(); askStep = Math.min(askStep + 1, 4); }
+          else askStep = 0;
+          loop();
+        }, [2000, 3000, 5000, 8000, 10000][askStep] || 10000);
+      })();
     }
-    function stopAsk() { if (askTimer) { clearInterval(askTimer); askTimer = null; } }
+    function stopAsk() { if (askTimer) { clearTimeout(askTimer); askTimer = null; } }
     function startBeat() {
       if (!isHost || beatTimer) return;
-      beatTimer = setInterval(function () { if (ready && !destroyed) fullDoc(); }, 6000);
+      beatTimer = setInterval(function () { if (ready && !destroyed) fullDoc(); }, 12000);
     }
     function forceReconnect() {
       if (destroyed) return;
@@ -3030,15 +3046,21 @@ window.WHO = (window.WHO || []).concat([
       try { m = JSON.parse(payload); } catch (e) { return; }
       if (!m || !m.t || m.from === me) return;
       if (m.to && m.to !== me && m.to !== role) return;
-      if (m.t === "hi") { if (isHost) pub({ t: "doc", doc: doc, to: m.from }); return; }
+      if (m.t === "hi") { if (isHost) { pub({ t: "doc", doc: docNoMsgs(), to: m.from }); pub({ t: "msgs", msgs: doc.msgs || {}, to: m.from }); } return; }
+      if (m.t === "msgs?") { if (isHost) pub({ t: "msgs", msgs: doc.msgs || {}, to: m.from }); return; }
+      if (m.t === "msgs") { if (!isHost) { doc.msgs = m.msgs || {}; save(); onDoc(clone(doc)); } return; }
       if (m.t === "doc") {
+        var keptMsgs = doc.msgs || null;
         doc = m.doc || {};
+        if (keptMsgs && !doc.msgs) doc.msgs = keptMsgs;
+        if (!askedMsgs && (!doc.msgs || !Object.keys(doc.msgs).length)) { askedMsgs = true; try { pub({ t: "msgs?" }); } catch (e) {} }
         pending.forEach(function (p) { applyPath(doc, p.path, p.value); });
         save(); onDoc(clone(doc)); flush();
         gotDoc = true; lastDocAt = Date.now();
         return;
       }
       if (m.t === "set") {
+        dirty = true;
         applyPath(doc, m.path, m.value);
         save(); onDoc(clone(doc));
         if (isHost) pub({ t: "patch", path: m.path, value: m.value, to: m.from });
@@ -3108,13 +3130,14 @@ window.WHO = (window.WHO || []).concat([
       document.addEventListener("visibilitychange", function () {
         if (destroyed || document.visibilityState !== "visible") return;
         if (!client || !client.connected) forceReconnect();
-        else if (isHost) fullDoc(); else askDoc();
+        else if (isHost) fullDoc(true); else askDoc();
       });
       window.addEventListener("online", function () { forceReconnect(); });
     });
 
     return {
       set: function (path, value) {
+        dirty = true;
         applyPath(doc, path, value);
         save(); onDoc(clone(doc));
         if (ready) {
