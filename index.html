@@ -4768,6 +4768,20 @@ window.WHO = (window.WHO || []).concat([
       if (key === S.renderKey) { update(); return; }
       /* لو اللي اتغير هو عدد الرسايل بس، بنضيف الجديدة في آخر القايمة.
          إعادة بناء الشاشة بتشيل مربع الكتابة من الصفحة والكيبورد بيتقفل معاها. */
+      /* لو اللاعب واقف بيكتب، الشاشة مبنتبنيش من الأول خالص: بنحدّث قايمة
+         الرسايل بس ومربع الكتابة بيفضل هو هو، فالكيبورد مايتقفلش مهما اتغير
+         في الحالة (رسالة جديدة، مؤشر كتابة، رد من السيرفر). */
+      var _act = document.activeElement;
+      if (_act && _act.getAttribute && _act.getAttribute("data-t") === "chatt" && app.querySelector('[data-t="chatt"]') === _act) {
+        var _le = app.querySelector('[data-t="msglist"]');
+        if (_le) {
+          var _ms = allMsgs();
+          _le.innerHTML = _ms.length ? _ms.map(bubble).join("") : '<div class="emptychat">لسه مفيش رسايل هنا</div>';
+          _le.scrollTop = _le.scrollHeight;
+          S.renderKey = key;
+          return;
+        }
+      }
       var _pk = String(S.renderKey || "");
       if (_pk.indexOf("chat|") === 0) {
         var _pa = _pk.split("|"), _pb = key.split("|");
