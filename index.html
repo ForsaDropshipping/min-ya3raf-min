@@ -1911,6 +1911,13 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .cw .cwin { width: 100%; }
 .cw .cwpopb { display: flex; gap: 6px; margin-top: 6px; }
 .cw .cwtrying { font-size: 12px; opacity: .75; margin: 4px 2px; }
+.chatfab { position: fixed; left: 14px; bottom: 14px; z-index: 40; width: 52px; height: 52px; border-radius: 50%;
+  border: 3px solid var(--line, #14142B); background: #FFC53D; color: #201500; font-size: 22px; line-height: 1;
+  display: grid; place-items: center; box-shadow: 3px 3px 0 #14142B; cursor: pointer; }
+.chatfab:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #14142B; }
+.chatfab .cbadge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: 10px; background: #E23B3B; color: #fff; font: 800 12px/20px "Cairo", system-ui, sans-serif;
+  text-align: center; box-shadow: 0 0 0 2px #FFFDF6; }
 .cw .cwcell input { width:100%; height:100%; border:0; background:transparent; text-align:center; font:800 17px/1 "Cairo",system-ui,sans-serif; color:#10102A; outline:none; padding:0; }
 .cw .cwnum { position:absolute; top:0; inset-inline-start:3px; font-size:8px; font-weight:800; color:#8A6A1E; }
 .cw .cwlegend { display:flex; gap:8px; justify-content:center; margin:0 0 8px; }
@@ -3692,8 +3699,20 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       .filter(function (v) { return v && v.at; })
       .sort(function (a, b) { return a.at - b.at; });
   }
+  function seenAt() {
+    var d = (S.doc && S.doc.seen) || {};
+    return d[S.role] || 0;
+  }
+  /* العداد بيتحسب من حالة الغرفة: كل واحد ليه آخر وقت قرأ فيه،
+     فالناس اللي قريت مش بتتحسبله، واللي مقراهاش بتتحسبله هو بس. */
   function unread() {
-    return allMsgs().filter(function (m) { return m.by !== S.role && m.at > S.chatSeen; }).length;
+    var seen = seenAt();
+    return allMsgs().filter(function (m) { return m.by !== S.role && m.at > seen; }).length;
+  }
+  function markSeen() {
+    if (!S.role) return;
+    var seen = seenAt(), last = allMsgs().slice(-1)[0];
+    if (last && last.at > seen) { try { set("seen/" + S.role, Date.now()); } catch (e) {} }
   }
 
   function score() {
@@ -5083,6 +5102,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       }
       S.renderKey = key;
       S.screen = "chat";
+      try { markSeen(); } catch (e) {}
       var cs = captureChatState();
       app.innerHTML = screenChat();
       restoreChatState(cs);
@@ -5110,6 +5130,11 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     if (S.confirmExit) html += confirmExitBox();
     var _cs = captureChatState();
     app.innerHTML = html;
+    if (S.role) {
+      var _un = unread();
+      app.insertAdjacentHTML("beforeend", '<button class="chatfab" data-t="openchat" aria-label="الشات">💬' +
+        (_un ? '<span class="cbadge">' + (_un > 9 ? "9+" : _un) + '</span>' : "") + '</button>');
+    }
     restoreChatState(_cs);
     if (S.chatOpen) { var scr0 = app.querySelector(".screen"); if (scr0) scr0.classList.add("chat-open"); }
     var _scr = app.querySelector(".screen");
@@ -5482,7 +5507,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     }
     else if (t === "pickcat") {
       var cc = el.getAttribute("data-c");
-      if (isHost()) {
+      if (true) {
         var cur = (meta() && meta().cats) ? meta().cats.slice() : [];
         if (!cc) cur = [];
         else if (cur.indexOf(cc) >= 0) cur.splice(cur.indexOf(cc), 1);
@@ -5539,6 +5564,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         render();
       }
     }
+    else if (t === "openchat") { S.view = "chat"; S.chatSeen = Date.now(); markSeen(); S.renderKey = null; render(); }
     else if (t === "cwback") { S.panel = "games"; S.panelAt = (meta() && meta().roundStartedAt) || null; S.cwWord = null; S.renderKey = null; render(); }
     else if (t === "cwnew") {
       /* لعبة تانية = لغز جديد لنفس الغرفة، مش غرفة جديدة: بنكتب اللغز الجديد
