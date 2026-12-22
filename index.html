@@ -280,6 +280,7 @@ h1, h2, .q, .roundpill, .pval, .big-num, .score-big, .ratebtn b {
 .diffchip { font: 800 13px/1 "Cairo", system-ui, sans-serif; padding: 7px 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--panel-2); color: var(--ink, #14142B); }
 .diffchip.on { background: var(--a); color: #201500; box-shadow: 2px 2px 0 var(--line); }
 .dchip.dec { background: #FFC53D; border-color: var(--line); color: #201500; }
+.flame { font: 800 11px/1 "Cairo", system-ui, sans-serif; background: #FFE0A8; border: 2px solid var(--line); border-radius: 999px; padding: 2px 6px; margin-inline-start: 2px; }
 .badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0 2px; }
 .badge { display: flex; flex-direction: column; align-items: center; gap: 1px; background: #FFF6DE; border: 2px solid var(--line); border-radius: 12px; padding: 5px 10px; box-shadow: 2px 2px 0 var(--line); }
 .badge b { font: 800 12px/1.2 "Cairo", system-ui, sans-serif; color: #6B3600; }
@@ -3694,6 +3695,8 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     var themAns2 = !!answersOf(roundNo())[other(S.role)];
     function chip(role) {
       var p = players()[role] || {};
+      var stk = 0;
+      try { stk = answerStats(role).now; } catch (e) { stk = 0; }
       var thinking = role === other(S.role) && phase() === "play" && !themAns2;
       var myTurn = role === S.role && phase() === "play" && !answersOf(roundNo())[S.role];
       return '<div class="pchip' + (role === S.role ? " me" : "") + (thinking ? " thinking" : "") + (myTurn ? " turn" : "") + '" data-p="' + role + '">' +
@@ -3709,7 +3712,10 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
 
   function timerLine() {
     var isDecider = totalRounds() > 1 && roundNo() === totalRounds() - 1;
+    var stkMe = 0;
+    try { stkMe = S.role ? answerStats(S.role).now : 0; } catch (e) { stkMe = 0; }
     return '<div class="timerline">' +
+      (stkMe >= 2 ? '<span class="flame" data-streak="' + S.role + '">سلسلة ' + ar(stkMe) + '</span>' : '') +
       (isDecider ? '<span class="dchip dec">السؤال الفاصل · ×٣</span>' : '') +
       '<span class="secs" data-t="secs">٦٠</span><div class="timerbar"><i data-t="bar"></i></div></div>';
   }
@@ -4802,7 +4808,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     if (S.confirmExit) html += confirmExitBox();
     var _cs = captureChatState();
     app.innerHTML = html;
-    if (S.role && p !== "result") {
+    if (S.role && p !== "result" && p !== "play" && p !== "reveal" && p !== "rate") {
       var _un = unread();
       app.insertAdjacentHTML("beforeend", '<button class="chatfab" data-t="openchat" aria-label="الشات">💬' +
         (_un ? '<span class="cbadge">' + (_un > 9 ? "9+" : _un) + '</span>' : "") + '</button>');
