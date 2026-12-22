@@ -4300,7 +4300,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
   function resultSentence(winner, loser, sc) {
     function pts(n) {
       if (!n) return "صفر نقاط";
-      return ar(n) + (n === 1 ? " نقطة" : n === 2 ? " نقطتين" : " نقاط");
+      return (n === 1 ? "نقطة" : n === 2 ? "نقطتين" : ar(n) + " نقاط");
     }
     var a = nameOf("A") + " " + pts(sc.pts.A), b = nameOf("B") + " " + pts(sc.pts.B);
     if (!winner) return a + " · " + b + " — تعادل";
