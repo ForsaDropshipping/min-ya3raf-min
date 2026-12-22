@@ -280,6 +280,7 @@ h1, h2, .q, .roundpill, .pval, .big-num, .score-big, .ratebtn b {
 .diffchip { font: 800 13px/1 "Cairo", system-ui, sans-serif; padding: 7px 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--panel-2); color: var(--ink, #14142B); }
 .diffchip.on { background: var(--a); color: #201500; box-shadow: 2px 2px 0 var(--line); }
 .dchip.dec { background: #FFC53D; border-color: var(--line); color: #201500; }
+.shieldnote { font: 800 12px/1.6 "Cairo", system-ui, sans-serif; color: #0B6B4F; background: #DDF7EC; border: 2px solid var(--line); border-radius: 999px; padding: 3px 10px; display: inline-block; margin-top: 6px; }
 .dchip { display: inline-block; margin: 2px auto 0; font-size: 11px; font-weight: 800; color: #6B3600; background: #FFE0A8; border: 2px solid var(--line); border-radius: 999px; padding: 1px 9px; }
 .pts { font-size: 12px; font-weight: 800; border: 2px solid var(--line); border-radius: 999px; padding: 0 7px; background: var(--panel-2); }
 .pchip.minus { background: #FFE1E1 !important; color: #8A1B1B !important; border-color: #8A1B1B !important; }
@@ -3297,6 +3298,17 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     if (last && last.at > seen) { try { set("seen/" + S.role, Date.now()); } catch (e) {} }
   }
 
+  /* درع واحد لكل لاعب في الماتش: أول غلطة في اختيار من أربعة بتعدي ببلاش */
+  function shieldUsedAt(r, role) {
+    var m = meta(); if (!m) return false;
+    for (var i = 0; i <= r; i++) {
+      var qq = qAt(i); if (!qq || qq.type !== "mcq") continue;
+      var a = answersOf(i)[role];
+      if (!a || a.pick === undefined || a.pick === null || a.pick === "") continue;
+      if (parseInt(a.pick, 10) !== qq.a) return i === r;
+    }
+    return false;
+  }
   function score() {
     var out = { pts: { A: 0, B: 0 }, known: { A: 0, B: 0 }, know: { A: 0, B: 0 } };
     var m = meta(); if (!m) return out;
@@ -3322,6 +3334,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         ["A", "B"].forEach(function (role) {
           if (!a[role] || a[role].pick === undefined || a[role].pick === null || a[role].pick === "") return;
           if (parseInt(a[role].pick, 10) === qq.a) { out.pts[role] += 3 * mult; out.known[role] += 3; }
+          else if (shieldUsedAt(r, role)) { out.shieldSave = out.shieldSave || {}; out.shieldSave[role] = true; }
           else { out.pts[role] -= 1; }
         });
         continue;
@@ -4158,7 +4171,8 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
             '</div>';
         }).join("") + '</div>' +
         '<div class="verdict"><div class="vline">' + esc(v) + '</div>' +
-        pchips([[ "A", !a.A ? 0 : (okA ? 3 * (qq.d === 3 ? 2 : 1) : -1) ], [ "B", !a.B ? 0 : (okB ? 3 * (qq.d === 3 ? 2 : 1) : -1) ]]) + '</div>' +
+        pchips([[ "A", !a.A ? 0 : (okA ? 3 * (qq.d === 3 ? 2 : 1) : (shieldUsedAt(r, "A") ? 0 : -1)) ], [ "B", !a.B ? 0 : (okB ? 3 * (qq.d === 3 ? 2 : 1) : (shieldUsedAt(r, "B") ? 0 : -1)) ]]) +
+        ((!okA && a.A && shieldUsedAt(r, "A")) || (!okB && a.B && shieldUsedAt(r, "B")) ? '<div class="shieldnote">الدرع أنقذ الغلطة الأولى</div>' : '') + '</div>' +
         '</div>' +
         nextHint() + chatBar() + '</div>';
     }
