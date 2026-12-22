@@ -1984,8 +1984,8 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen .dock:not(.open) .docknote { display: none !important; }
 
 /* ---- اللوبي: الأفاتار مش على بلوك رمادي، و«تغيير» شيب صغير تحته ---- */
-.avatarpick { position: relative; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 0 18px; display: inline-flex; flex-direction: column; align-items: center; }
-.avatarpick .camera { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); background: #FFF3D6; border: 2.5px solid var(--line); border-radius: 999px; padding: 1px 10px; font-size: 11px; font-weight: 800; color: #3B2E22; white-space: nowrap; }
+.avatarpick { position: relative; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+.avatarpick .camera { position: static; transform: none; display: inline-block; margin-top: 8px; background: #FFF3D6; border: 2.5px solid var(--line); border-radius: 999px; padding: 1px 10px; font-size: 11px; font-weight: 800; color: #3B2E22; white-space: nowrap; }
 /* ---- شات وقت جولة شغالة: شريط يرجعك للسؤال ---- */
 .chatlive { width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; background: #FFF3D6; border: 2.5px solid var(--line); border-radius: 12px; padding: 8px 10px; margin: 6px 0 2px; font-weight: 800; font-size: 13px; color: #3B2E22; cursor: pointer; }
 /* ---- شاشة السلّم: صفوف الكشف، صندوق الإجابة، ومساحة الشاشة ---- */
@@ -3925,7 +3925,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     var open = false;
     return '<div class="dock' + (S.solo ? " solo" : "") + '">' +
       '<button class="dockhead" data-t="toggledock">' +
-        '<span class="dico">✉</span>' +
+        '<span class="dico">' + icon("chat", 18) + '</span>' +
         '<span class="dprev">' + esc(String(prev).slice(0, 64)) + '</span>' +
         (n && !open ? '<b class="badge">' + n + '</b>' : '') +
         '<span class="dchev">' + (open ? "▾" : "▴") + '</span>' +
@@ -5105,7 +5105,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     app.innerHTML = html;
     if (S.role && p !== "result" && p !== "play" && p !== "reveal" && p !== "rate" && p !== "ladder") {
       var _un = unread();
-      app.insertAdjacentHTML("beforeend", '<button class="chatfab" data-t="openchat" aria-label="الشات">💬' +
+      app.insertAdjacentHTML("beforeend", '<button class="chatfab" data-t="openchat" aria-label="الشات">' + icon("chat", 22) +
         (_un ? '<span class="cbadge">' + (_un > 9 ? "9+" : _un) + '</span>' : "") + '</button>');
     }
     restoreChatState(_cs);
