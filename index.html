@@ -280,6 +280,10 @@ h1, h2, .q, .roundpill, .pval, .big-num, .score-big, .ratebtn b {
 .diffchip { font: 800 13px/1 "Cairo", system-ui, sans-serif; padding: 7px 12px; border-radius: 999px; border: 2px solid var(--line); background: var(--panel-2); color: var(--ink, #14142B); }
 .diffchip.on { background: var(--a); color: #201500; box-shadow: 2px 2px 0 var(--line); }
 .dchip.dec { background: #FFC53D; border-color: var(--line); color: #201500; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0 2px; }
+.badge { display: flex; flex-direction: column; align-items: center; gap: 1px; background: #FFF6DE; border: 2px solid var(--line); border-radius: 12px; padding: 5px 10px; box-shadow: 2px 2px 0 var(--line); }
+.badge b { font: 800 12px/1.2 "Cairo", system-ui, sans-serif; color: #6B3600; }
+.badge span { font: 700 11px/1.2 "Cairo", system-ui, sans-serif; color: #201500; }
 .shieldnote { font: 800 12px/1.6 "Cairo", system-ui, sans-serif; color: #0B6B4F; background: #DDF7EC; border: 2px solid var(--line); border-radius: 999px; padding: 3px 10px; display: inline-block; margin-top: 6px; }
 .dchip { display: inline-block; margin: 2px auto 0; font-size: 11px; font-weight: 800; color: #6B3600; background: #FFE0A8; border: 2px solid var(--line); border-radius: 999px; padding: 1px 9px; }
 .pts { font-size: 12px; font-weight: 800; border: 2px solid var(--line); border-radius: 999px; padding: 0 7px; background: var(--panel-2); }
@@ -3309,6 +3313,26 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     }
     return false;
   }
+  /* سلسلة الإجابات الصح، أسرع إجابة، وأصعب الأسئلة اللي اتجاوبت صح */
+  function answerStats(role) {
+    var m = meta(); if (!m) return { now: 0, best: 0, fast: null, hard: 0 };
+    var now = 0, best = 0, fast = null, hard = 0;
+    for (var i = 0; i < totalRounds(); i++) {
+      var qq = qAt(i); if (!qq) continue;
+      var a = answersOf(i)[role];
+      var ok = false;
+      if (qq.type === "mcq") ok = !!(a && a.pick !== undefined && a.pick !== null && a.pick !== "" && parseInt(a.pick, 10) === qq.a);
+      else if (qq.type === "known") ok = !!(a && a.text && isCorrect(a.text, qq));
+      if (ok) {
+        now++; if (now > best) best = now;
+        if (qq.d === 3) hard++;
+        if (a.at) { var dt = a.at - (m.roundStartedAt || a.at); if (fast === null || dt < fast) fast = dt; }
+      } else if (a && ((qq.type === "mcq" && a.pick !== undefined && a.pick !== null && a.pick !== "") || (qq.type === "known" && a.text))) {
+        now = 0;
+      }
+    }
+    return { now: now, best: best, fast: fast, hard: hard };
+  }
   function score() {
     var out = { pts: { A: 0, B: 0 }, known: { A: 0, B: 0 }, know: { A: 0, B: 0 } };
     var m = meta(); if (!m) return out;
@@ -4261,7 +4285,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         '<div class="wpts">' + sc.pts[winner] + '</div>' +
         '<div class="scorebits">' + esc(resultSentence(winner, loser, sc)) + '</div></div>' +
         '<div class="loserrow">' + ART.avatar(players()[loser] || {}, loser, 44, "sad") +
-        '<b>' + esc(nameOf(loser)) + '</b><span>' + sc.pts[loser] + '</span></div>';
+        '<b>' + esc(nameOf(loser)) + '</b><span>' + ar(sc.pts[loser]) + '</span></div>';
     } else {
       hero = '<div class="winhero tie">' +
         '<div class="tieSplit">' +
@@ -4278,8 +4302,20 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         '</div>' +
         '<div class="scorebits">' + esc(resultSentence(winner, loser, sc)) + '</div></div>';
     }
+    var stA = answerStats("A"), stB = answerStats("B");
+    var badges = [];
+    if (stA.best > stB.best && stA.best >= 2) badges.push(["أطول سلسلة", nameOf("A"), stA.best]);
+    else if (stB.best > stA.best && stB.best >= 2) badges.push(["أطول سلسلة", nameOf("B"), stB.best]);
+    if (stA.hard > stB.hard) badges.push(["القنّاص", nameOf("A"), stA.hard]);
+    else if (stB.hard > stA.hard) badges.push(["القنّاص", nameOf("B"), stB.hard]);
+    if (stA.fast !== null && (stB.fast === null || stA.fast < stB.fast)) badges.push(["الأسرع", nameOf("A"), null]);
+    else if (stB.fast !== null) badges.push(["الأسرع", nameOf("B"), null]);
+    if (winner) badges.push(["بطل المعلومات", nameOf(winner), sc.pts[winner]]);
+    var badgeHtml = badges.length ? '<div class="badges">' + badges.map(function (b) {
+      return '<div class="badge"><b>' + esc(b[0]) + '</b><span>' + esc(b[1]) + (b[2] !== null ? ' · ' + ar(b[2]) : '') + '</span></div>';
+    }).join("") + '</div>' : '';
     return '<div class="screen result" data-screen="result">' + navRow() +
-      '<div class="rgroup"><div class="rtitle">' + icon("trophy", 20) + ' النتيجة النهائية</div>' + hero +
+      '<div class="rgroup"><div class="rtitle">' + icon("trophy", 20) + ' النتيجة النهائية</div>' + hero + badgeHtml +
       '<button class="btn btn-primary big" data-t="again">' + icon("rematch", 22) + ' ماتش تاني</button>' +
       ((isHost() || S.solo) ? '<button class="btn btn-ghost small" data-t="changegame">' + icon("quiz", 18) + ' غيّر اللعبة</button>' : '') +
       '<button class="btn btn-primary big sharebig" data-t="sharereresult">' + icon("share", 22) + ' شارك النتيجة كصورة</button>' +
@@ -4766,7 +4802,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     if (S.confirmExit) html += confirmExitBox();
     var _cs = captureChatState();
     app.innerHTML = html;
-    if (S.role) {
+    if (S.role && p !== "result") {
       var _un = unread();
       app.insertAdjacentHTML("beforeend", '<button class="chatfab" data-t="openchat" aria-label="الشات">💬' +
         (_un ? '<span class="cbadge">' + (_un > 9 ? "9+" : _un) + '</span>' : "") + '</button>');
