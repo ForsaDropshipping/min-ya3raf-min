@@ -3357,12 +3357,13 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         continue;
       }
       if (qq.type === "mcq") {
-        var mult = qq.d === 3 ? (r === totalRounds() - 1 && totalRounds() > 1 ? 3 : 2) : 1;
+        var isLastQ = totalRounds() > 1 && r === totalRounds() - 1;
+        var mult = qq.d === 3 ? (isLastQ ? 3 : 2) : (isLastQ ? 2 : 1);
         ["A", "B"].forEach(function (role) {
           if (!a[role] || a[role].pick === undefined || a[role].pick === null || a[role].pick === "") return;
           if (parseInt(a[role].pick, 10) === qq.a) { out.pts[role] += 3 * mult; out.known[role] += 3; }
           else if (shieldUsedAt(r, role)) { out.shieldSave = out.shieldSave || {}; out.shieldSave[role] = true; }
-          else { out.pts[role] -= 1; }
+          else { out.pts[role] -= (isLastQ ? 2 : 1); }
         });
         continue;
       }
@@ -3718,7 +3719,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     try { stkMe = S.role ? answerStats(S.role).now : 0; } catch (e) { stkMe = 0; }
     return '<div class="timerline">' +
       (stkMe >= 2 ? '<span class="flame" data-streak="' + S.role + '">سلسلة ' + ar(stkMe) + '</span>' : '') +
-      (isDecider ? '<span class="dchip dec">السؤال الفاصل · ×٣</span>' : '') +
+      (isDecider ? '<span class="dchip dec">السؤال الفاصل · دبل</span>' : '') +
       '<span class="secs" data-t="secs">٦٠</span><div class="timerbar"><i data-t="bar"></i></div></div>';
   }
   function chatBar() {
@@ -4203,7 +4204,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
             '</div>';
         }).join("") + '</div>' +
         '<div class="verdict"><div class="vline">' + esc(v) + '</div>' +
-        pchips([[ "A", !a.A ? 0 : (okA ? 3 * (qq.d === 3 ? 2 : 1) : (shieldUsedAt(r, "A") ? 0 : -1)) ], [ "B", !a.B ? 0 : (okB ? 3 * (qq.d === 3 ? 2 : 1) : (shieldUsedAt(r, "B") ? 0 : -1)) ]]) +
+                pchips([[ "A", !a.A ? 0 : (okA ? 3 * (qq.d === 3 ? (totalRounds() > 1 && r === totalRounds() - 1 ? 3 : 2) : (totalRounds() > 1 && r === totalRounds() - 1 ? 2 : 1)) : (shieldUsedAt(r, "A") ? 0 : -(totalRounds() > 1 && r === totalRounds() - 1 ? 2 : 1))) ], [ "B", !a.B ? 0 : (okB ? 3 * (qq.d === 3 ? (totalRounds() > 1 && r === totalRounds() - 1 ? 3 : 2) : (totalRounds() > 1 && r === totalRounds() - 1 ? 2 : 1)) : (shieldUsedAt(r, "B") ? 0 : -(totalRounds() > 1 && r === totalRounds() - 1 ? 2 : 1))) ]]) +
         ((!okA && a.A && shieldUsedAt(r, "A")) || (!okB && a.B && shieldUsedAt(r, "B")) ? '<div class="shieldnote">الدرع أنقذ الغلطة الأولى</div>' : '') + '</div>' +
         '</div>' +
         nextHint() + chatBar() + '</div>';
