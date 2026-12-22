@@ -3336,6 +3336,17 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     }
     return { now: now, best: best, fast: fast, hard: hard };
   }
+  /* توقيت الكشف: ١ الاختيارات، ٢ الحقيقة، ٣ النقط */
+  function revealBeatAt(t0, now) {
+    var dt = now - t0;
+    if (dt >= 2600) return 3;
+    if (dt >= 1200) return 2;
+    return 1;
+  }
+  try { window.__beatAt = revealBeatAt; } catch (e) {}
+  function isLastQ(r) { return totalRounds() > 1 && r === totalRounds() - 1; }
+  function mcqMark(qq, r) { return 3 * (qq.d === 3 ? (isLastQ(r) ? 3 : 2) : (isLastQ(r) ? 2 : 1)); }
+  function mcqPenalty(qq, r) { return isLastQ(r) ? 2 : 1; }
   function score() {
     var out = { pts: { A: 0, B: 0 }, known: { A: 0, B: 0 }, know: { A: 0, B: 0 } };
     var m = meta(); if (!m) return out;
@@ -3357,13 +3368,12 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         continue;
       }
       if (qq.type === "mcq") {
-        var isLastQ = totalRounds() > 1 && r === totalRounds() - 1;
-        var mult = qq.d === 3 ? (isLastQ ? 3 : 2) : (isLastQ ? 2 : 1);
+        var mult = qq.d === 3 ? (isLastQ(r) ? 3 : 2) : (isLastQ(r) ? 2 : 1);
         ["A", "B"].forEach(function (role) {
           if (!a[role] || a[role].pick === undefined || a[role].pick === null || a[role].pick === "") return;
           if (parseInt(a[role].pick, 10) === qq.a) { out.pts[role] += 3 * mult; out.known[role] += 3; }
           else if (shieldUsedAt(r, role)) { out.shieldSave = out.shieldSave || {}; out.shieldSave[role] = true; }
-          else { out.pts[role] -= (isLastQ ? 2 : 1); }
+          else { out.pts[role] -= mcqPenalty(qq, r); }
         });
         continue;
       }
@@ -4187,27 +4197,29 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
 
     if (qq.type === "mcq") {
       var oa = a.A ? parseInt(a.A.pick, 10) : -1, ob = a.B ? parseInt(a.B.pick, 10) : -1;
-      var right = (qq.o || [])[qq.a] || "";
       var okA = oa === qq.a, okB = ob === qq.a;
       var v = (!a.A && !a.B) ? "محدش اختار، خدوا بالكم من الإجابة" : (okA && okB ? "الاتنين عرفوها" : okA || okB ? "واحد عرفها" : "الاتنين غلط");
-      return '<div class="screen reveal" data-screen="reveal">' + topbar() +
+      var beat = revealBeatAt(S.revealAt || Date.now(), Date.now());
+      var opts = (qq.o || []).map(function (txt, i) {
+        var cls = (i === qq.a && beat >= 2) ? "right" : "";
+        var who = [];
+        if (oa === i && a.A) who.push("A");
+        if (ob === i && a.B) who.push("B");
+        return '<div class="mrev ' + cls + '"><b>' + esc(txt) + '</b>' +
+          (i === qq.a && beat >= 2 ? '<span class="oktag">الإجابة الصح</span>' : '') +
+          (who.length ? '<span class="whotag">' + who.map(function (rl) { return esc(nameOf(rl)); }).join(" · ") + '</span>' : '') +
+          '</div>';
+      }).join("");
+      var markA = !a.A ? 0 : (okA ? mcqMark(qq, r) : (shieldUsedAt(r, "A") ? 0 : -mcqPenalty(qq, r)));
+      var markB = !a.B ? 0 : (okB ? mcqMark(qq, r) : (shieldUsedAt(r, "B") ? 0 : -mcqPenalty(qq, r)));
+      var shieldNote = ((!okA && a.A && shieldUsedAt(r, "A")) || (!okB && a.B && shieldUsedAt(r, "B"))) ? '<div class="shieldnote">الدرع أنقذ الغلطة الأولى</div>' : '';
+      return '<div class="screen reveal" data-screen="reveal" data-beat="' + beat + '">' + topbar() +
         '<div class="mid mcqmid">' +
         '<div class="rq">' + esc(qq.q) + '</div>' +
-        '<div class="mcqreveal">' + (qq.o || []).map(function (txt, i) {
-          var cls = i === qq.a ? "right" : "";
-          var who = [];
-          if (oa === i && a.A) who.push("A");
-          if (ob === i && a.B) who.push("B");
-          return '<div class="mrev ' + cls + '"><b>' + esc(txt) + '</b>' +
-            (i === qq.a ? '<span class="oktag">الإجابة الصح</span>' : '') +
-            (who.length ? '<span class="whotag">' + who.map(function (r) { return esc(nameOf(r)); }).join(" · ") + '</span>' : '') +
-            '</div>';
-        }).join("") + '</div>' +
-        '<div class="verdict"><div class="vline">' + esc(v) + '</div>' +
-                pchips([[ "A", !a.A ? 0 : (okA ? 3 * (qq.d === 3 ? (totalRounds() > 1 && r === totalRounds() - 1 ? 3 : 2) : (totalRounds() > 1 && r === totalRounds() - 1 ? 2 : 1)) : (shieldUsedAt(r, "A") ? 0 : -(totalRounds() > 1 && r === totalRounds() - 1 ? 2 : 1))) ], [ "B", !a.B ? 0 : (okB ? 3 * (qq.d === 3 ? (totalRounds() > 1 && r === totalRounds() - 1 ? 3 : 2) : (totalRounds() > 1 && r === totalRounds() - 1 ? 2 : 1)) : (shieldUsedAt(r, "B") ? 0 : -(totalRounds() > 1 && r === totalRounds() - 1 ? 2 : 1))) ]]) +
-        ((!okA && a.A && shieldUsedAt(r, "A")) || (!okB && a.B && shieldUsedAt(r, "B")) ? '<div class="shieldnote">الدرع أنقذ الغلطة الأولى</div>' : '') + '</div>' +
-        '</div>' +
-        nextHint() + chatBar() + '</div>';
+        '<div class="mcqreveal">' + opts + '</div>' +
+        (beat >= 2 ? '<div class="verdict"><div class="vline">' + esc(v) + '</div>' +
+          (beat >= 3 ? pchips([["A", markA], ["B", markB]]) + shieldNote : '') + '</div>' : '') +
+        '</div>' + nextHint() + chatBar() + '</div>';
     }
 
     if (qq.type === "number") {
@@ -4794,7 +4806,18 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       var _pw = app.querySelector('[data-t="cwin"]');
       if (_pw && cwPatchInPlace()) { S.renderKey = "cw-soft"; return; }
     }
-    if (p === "reveal" && S.revealRound !== roundNo()) { S.revealRound = roundNo(); S.revealAt = Date.now(); }
+    if (p === "reveal") {
+      if (S.revealRound !== roundNo()) {
+        S.revealRound = roundNo(); S.revealAt = Date.now();
+        if (S.beatT1) clearTimeout(S.beatT1);
+        if (S.beatT2) clearTimeout(S.beatT2);
+        S.beatT1 = setTimeout(function () { S.renderKey = null; render(); }, 1240);
+        S.beatT2 = setTimeout(function () { S.renderKey = null; render(); }, 2660);
+      }
+    } else {
+      if (S.beatT1) { clearTimeout(S.beatT1); S.beatT1 = null; }
+      if (S.beatT2) { clearTimeout(S.beatT2); S.beatT2 = null; }
+    }
     if (p === "rate" && S.rateRound !== roundNo()) { S.rateRound = roundNo(); S.rateAt = Date.now(); }
     var key = [p, roundNo(), S.submitted ? 1 : 0, meta() && meta().roundStartedAt ? 1 : 0,
       meta() && meta().game, (meta() && (meta().cats || []).join("-")) || "", meta() && meta().rounds,
