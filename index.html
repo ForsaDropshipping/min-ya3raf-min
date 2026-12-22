@@ -2006,7 +2006,10 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 /* ---- نتيجة: العنوان فوق كارت الفايز من غير ما يتغطى ---- */
 .screen.result .rgroup { justify-content: flex-start; overflow-y: auto; gap: 10px; padding-top: 18px; }
 .screen.result .rtitle { flex: 0 0 auto; min-height: 22px; position: relative; z-index: 3; }
-.screen.result .winhero { flex: 0 0 auto; }
+.screen.result .winhero { flex: 0 0 auto; padding: 12px 12px 12px; gap: 6px; }
+.screen.result .winhero .av { width: clamp(80px, 26vw, 116px) !important; height: clamp(80px, 26vw, 116px) !important; }
+.screen.result .winhero .wpts { font-size: clamp(30px, 9vw, 44px); }
+.screen.result .rgroup { gap: 8px; }
 </style>
 </head>
 <body>
