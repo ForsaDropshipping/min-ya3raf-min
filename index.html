@@ -283,6 +283,8 @@ h1, h2, .q, .roundpill, .pval, .big-num, .score-big, .ratebtn b {
 .flame { font: 800 11px/1 "Cairo", system-ui, sans-serif; background: #FFE0A8; border: 2px solid var(--line); border-radius: 999px; padding: 2px 6px; margin-inline-start: 2px; }
 .waitbox { display: inline-flex; align-items: center; gap: 6px; background: #FFF6DE; border: 2px solid var(--line); border-radius: 999px; padding: 4px 10px; font: 700 12px/1.3 "Cairo", system-ui, sans-serif; }
 .waitbox i { font-style: normal; opacity: .75; }
+.loserrow { border: 2px solid var(--line); border-radius: 14px; padding: 6px 12px; background: #FFFDF6; box-shadow: 2px 2px 0 var(--line); margin: 8px auto 2px; display: inline-flex; align-items: center; gap: 8px; }
+.llbl { font: 800 11px/1 "Cairo", system-ui, sans-serif; color: #5B5F87; background: #EDF0FF; border-radius: 999px; padding: 3px 8px; }
 .badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0 2px; }
 .badge { display: flex; flex-direction: column; align-items: center; gap: 1px; background: #FFF6DE; border: 2px solid var(--line); border-radius: 12px; padding: 5px 10px; box-shadow: 2px 2px 0 var(--line); }
 .badge b { font: 800 12px/1.2 "Cairo", system-ui, sans-serif; color: #6B3600; }
@@ -1961,6 +1963,25 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .cw .cwdone { background:var(--panel); border:3px solid var(--line); border-radius:14px; padding:12px; margin:0 0 10px; text-align:center; display:flex; flex-direction:column; gap:8px; }
 .cw .cwdone b { font-size:16px; color:var(--mint); }
 .cw .cwdone span { font-size:12px; color:var(--muted); }
+/* شات من غير رسايل: مفيش مساحة فاضية كبيرة تحت السؤال */
+.dock:has(.emptychat) .sheetlist { display: none !important; min-height: 0 !important; }
+.dock:has(.emptychat) { flex: 0 0 auto !important; height: auto !important; max-height: none !important; }
+.dock:has(.emptychat) .dockbody { flex: 0 0 auto !important; }
+/* الدوك الفاضي: شريط رفيع بس، مش صندوق كبير */
+.screen .dock:not(.open):has(.emptychat),
+.screen .dock:not(.open):has(.emptychat) .dockbody {
+  flex: 0 0 48px !important; height: 48px !important; min-height: 48px !important;
+  max-height: 48px !important; overflow: hidden !important; border-radius: 999px !important;
+}
+.screen .dock:not(.open):has(.emptychat) .sheetlist,
+.screen .dock:not(.open):has(.emptychat) .docknote { display: none !important; }
+/* الدوك المقفول دايمًا شريط ٤٨ بكسل، مهما كان فاضي أو فيه رسايل */
+.screen .dock:not(.open) {
+  min-height: 0 !important; height: 48px !important; max-height: 48px !important;
+  flex: 0 0 48px !important; overflow: hidden !important; border-radius: 999px !important;
+}
+.screen .dock:not(.open) .sheetlist,
+.screen .dock:not(.open) .docknote { display: none !important; }
 </style>
 </head>
 <body>
@@ -3719,7 +3740,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         (lead === role ? '<span class="crown">' + icon("crown", 13) + '</span>' : '') + '</div>';
     }
     return navRow() + '<div class="topbar">' + chip("A") +
-      '<div class="roundpill"><span class="rp-l">سؤال</span> <b>' + ar(Math.min(roundNo() + 1, totalRounds())) + '</b>/' + ar(totalRounds()) + '</div>' +
+      '<div class="roundpill"><span class="rp-l">سؤال</span> <bdi dir="ltr"><b>' + ar(Math.min(roundNo() + 1, totalRounds())) + '</b>/' + ar(totalRounds()) + '</bdi></div>' +
       chip("B") + '</div>';
   }
 
@@ -4212,7 +4233,10 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       }).join("");
       var markA = !a.A ? 0 : (okA ? mcqMark(qq, r) : (shieldUsedAt(r, "A") ? 0 : -mcqPenalty(qq, r)));
       var markB = !a.B ? 0 : (okB ? mcqMark(qq, r) : (shieldUsedAt(r, "B") ? 0 : -mcqPenalty(qq, r)));
-      var shieldNote = ((!okA && a.A && shieldUsedAt(r, "A")) || (!okB && a.B && shieldUsedAt(r, "B"))) ? '<div class="shieldnote">الدرع أنقذ الغلطة الأولى</div>' : '';
+      var savedNames = [];
+      if (!okA && a.A && shieldUsedAt(r, "A")) savedNames.push(nameOf("A"));
+      if (!okB && a.B && shieldUsedAt(r, "B")) savedNames.push(nameOf("B"));
+      var shieldNote = savedNames.length ? '<div class="shieldnote">درع ' + savedNames.map(esc).join(" و") + ' أنقذ الغلطة الأولى</div>' : '';
       return '<div class="screen reveal" data-screen="reveal" data-beat="' + beat + '">' + topbar() +
         '<div class="mid mcqmid">' +
         '<div class="rq">' + esc(qq.q) + '</div>' +
@@ -4303,23 +4327,23 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         '<div class="crownbig">' + icon("crown", 40) + '</div>' +
         ART.avatar(players()[winner] || {}, winner, 132, "happy") +
         '<div class="wname">' + esc(nameOf(winner)) + '</div>' +
-        '<div class="wpts">' + sc.pts[winner] + '</div>' +
+        '<div class="wpts">' + ar(sc.pts[winner]) + '</div>' +
         '<div class="scorebits">' + esc(resultSentence(winner, loser, sc)) + '</div></div>' +
-        '<div class="loserrow">' + ART.avatar(players()[loser] || {}, loser, 44, "sad") +
+        '<div class="loserrow"><span class="llbl">التاني</span>' + ART.avatar(players()[loser] || {}, loser, 44, "sad") +
         '<b>' + esc(nameOf(loser)) + '</b><span>' + ar(sc.pts[loser]) + '</span></div>';
     } else {
       hero = '<div class="winhero tie">' +
         '<div class="tieSplit">' +
           '<div class="tside a">' + ART.avatar(players().A || {}, "A", 118) +
             '<div class="tstack"><div class="tname">' + esc(nameOf("A")) + '</div>' +
-            '<div class="tpts">' + sc.pts.A + '</div></div></div>' +
+            '<div class="tpts">' + ar(sc.pts.A) + '</div></div></div>' +
           '<div class="tmid">' +
             '<span class="meet">' + icon("who", 30) + '</span>' +
             '<div class="tbadge">تعادل</div>' +
-            '<div class="tiepts">' + sc.pts.A + ' : ' + sc.pts.B + '</div></div>' +
+            '<div class="tiepts">' + ar(sc.pts.A) + ' : ' + ar(sc.pts.B) + '</div></div>' +
           '<div class="tside b">' + ART.avatar(players().B || {}, "B", 118) +
             '<div class="tstack"><div class="tname">' + esc(nameOf("B")) + '</div>' +
-            '<div class="tpts">' + sc.pts.B + '</div></div></div>' +
+            '<div class="tpts">' + ar(sc.pts.B) + '</div></div></div>' +
         '</div>' +
         '<div class="scorebits">' + esc(resultSentence(winner, loser, sc)) + '</div></div>';
     }
