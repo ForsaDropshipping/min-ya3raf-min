@@ -153,7 +153,9 @@ h1, h2, .q, .roundpill, .pval, .big-num, .score-big, .ratebtn b {
 .linkbtn { background: none; border: 0; padding: 4px; font: inherit; font-size: 11px; color: #8B87C4; text-decoration: underline; cursor: pointer; }
 
 /* ---------- شريط اللاعبين ---------- */
-.topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 0 0 auto; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 0 0 auto; margin-top: 8px; }
+.topbar .pchip { position: relative; }
+.topbar .pchip .crown { top: -10px; }
 .pchip {
   position: relative; display: flex; align-items: center; gap: 6px;
   background: var(--panel); border: 3px solid var(--line); border-radius: 16px;
@@ -991,7 +993,7 @@ body::after {
 
 
 /* الشات في التقسيمة: هيدر مخفي، بيكر 10 أعمدة 32px من غير قص */
-.screen.play .dock.open .dockhead, .screen[data-screen="reveal"] .dock.open .dockhead { display: none; }
+
 .screen.play .dock .docknote, .screen[data-screen="reveal"] .dock .docknote { padding: 2px 10px 0; font-size: 9px; }
 .stickergrid { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; padding: 7px 8px; max-height: none; overflow: hidden; }
 .stickergrid .stk { min-width: 0; min-height: 0; height: 32px; aspect-ratio: auto; padding: 1px; border-radius: 8px; border-width: 2px; }
@@ -1161,7 +1163,7 @@ body::after {
 /* نفس مساحة الشات في وضع التجربة (الشاشة مش .play) */
 .screen[data-screen="play"] .dock { flex: 0 0 auto; max-height: none; }
 .screen[data-screen="play"] .dock .sheetlist { min-height: 208px; }
-.screen[data-screen="play"] .dock.open .dockhead { display: none; }
+
 
 /* الكارت بياخد ارتفاع الخانة بالظبط، والصورة هي اللي بتتنازل مش النص */
 .screen.play .q-card, .screen[data-screen="reveal"] .q-card { height: 100%; max-height: 100%; display: flex; flex-direction: column; }
@@ -2015,6 +2017,21 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .screen.result .winhero .av { width: clamp(80px, 26vw, 116px) !important; height: clamp(80px, 26vw, 116px) !important; }
 .screen.result .winhero .wpts { font-size: clamp(30px, 9vw, 44px); }
 .screen.result .rgroup { gap: 8px; }
+
+/* ---- الشات لوحة تحت: قدها قد 40% من الشاشة، والسؤال بيفضل باين فوقها ---- */
+.dock.open { max-height: 46vh; display: flex; flex-direction: column; }
+.dock.open .msglist { flex: 1 1 auto; min-height: 0; max-height: 34vh; overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.dock.open .chatin { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 8px; border-top: 3px solid var(--line); }
+.dock.open .chatin .input { flex: 1 1 auto; width: auto; min-width: 0; min-height: 44px; height: 44px; padding: 8px 12px; border-radius: 12px; font-size: 14px; }
+.dock.open .chatin .sendbtn { flex: 0 0 auto; width: auto; min-width: 66px; }
+.dock.open .chatin .micbtn { flex: 0 0 auto; width: 40px; height: 40px; }
+.dock.open .emptychat { padding: 10px 4px; }
+.dock.open .dockhead { flex: 0 0 auto; position: relative; z-index: 2; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+.dock.open .chatin .sendbtn { background: var(--a, #FFB020); color: #3B2E22; border: 3px solid var(--line); border-radius: 12px; box-shadow: 2px 2px 0 var(--line); font-weight: 800; font-size: 14px; min-height: 44px; height: 44px; padding: 0 16px; }
+.dock.open .chatin .micbtn { background: var(--panel-2, #26264F); border: 3px solid var(--line); border-radius: 12px; box-shadow: 2px 2px 0 var(--line); width: 44px; height: 44px; display: grid; place-items: center; }
+.dock.open .chatin .micbtn svg { stroke: #fff; }
+
+.dock.open .dockhead { display: flex !important; }
 </style>
 </head>
 <body>
@@ -3922,16 +3939,24 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     var prev = last
       ? (last.kind === "sticker" ? "ستيكر" : last.kind === "voice" ? "رسالة صوتية" : String(last.text || ""))
       : (S.solo ? "الشات في وضع التجربة" : "ابعت أول رسالة");
-    var open = false;
-    return '<div class="dock' + (S.solo ? " solo" : "") + '">' +
+    var open = !!S.dockOpen;
+    var body = open
+      ? '<div class="msglist" data-t="msglist">' +
+          (list.length ? list.map(bubble).join("") : '<div class="emptychat">لسه مفيش رسايل هنا</div>') +
+        '</div>' +
+        '<div class="chatin">' +
+          '<textarea class="input" data-t="chatt" rows="1" placeholder="اكتب رسالة…" maxlength="300" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="enter">' + esc(S.chatDraft || '') + '</textarea>' +
+          '<button class="sendbtn" data-t="sendmsg" tabindex="-1" onmousedown="event.preventDefault()">إرسال</button>' +
+          '<button class="micbtn" data-t="mic" aria-label="رسالة صوتية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3B2E22" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg></button>' +
+        '</div>'
+      : chatPeek();
+    return '<div class="dock' + (S.solo ? " solo" : "") + (open ? " open" : "") + '">' +
       '<button class="dockhead" data-t="toggledock">' +
         '<span class="dico">' + icon("chat", 18) + '</span>' +
         '<span class="dprev">' + esc(String(prev).slice(0, 64)) + '</span>' +
         (n && !open ? '<b class="badge">' + n + '</b>' : '') +
         '<span class="dchev">' + (open ? "▾" : "▴") + '</span>' +
-      '</button>' +
-      chatPeek() +
-      '</div>';
+      '</button>' + body + '</div>';
   }
 
   function chatPeek() {
@@ -4593,7 +4618,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     return '<div class="screen result" data-screen="result">' + navRow() +
       '<div class="rgroup"><div class="rtitle">' + icon("trophy", 20) + ' النتيجة النهائية</div>' + hero + badgeHtml +
       '<button class="btn btn-primary big" data-t="again">' + icon("rematch", 22) + ' ماتش تاني</button>' +
-      ((isHost() || S.solo) ? '<button class="btn btn-ghost small" data-t="changegame">' + icon("quiz", 18) + ' غيّر اللعبة</button>' : '') +
+      ((true) ? '<button class="btn btn-ghost small" data-t="changegame">' + icon("quiz", 18) + ' غيّر اللعبة</button>' : '') +
       '<button class="btn btn-primary big sharebig" data-t="sharereresult">' + icon("share", 22) + ' شارك النتيجة كصورة</button>' +
       '<button class="btn btn-ghost small" data-t="shareresult">' + icon("share", 18) + ' ابعت نص على واتساب</button>' +
       '</div>' + chatBar() + '</div>';
@@ -5485,7 +5510,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
         S.renderKey = null;
         render();
         var gkOne = (GAMES[fam.game] || {}).kind || "quiz";
-        if (isHost() && (gkOne === "mcq" || gkOne === "number" || gkOne === "who" || gkOne === "ladder")) {
+        if (gkOne === "mcq" || gkOne === "number" || gkOne === "who" || gkOne === "ladder") {
           setTimeout(function () {
             var b = app.querySelector('[data-t="startgame"]');
             if (b && curScreen() === "cats") b.click();
@@ -5510,7 +5535,6 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       S.renderKey = null; render();
     }
     else if (t === "laddernext") {
-      if (!isHost()) return;
       var rr0 = roundNo(), sn0 = (meta() || {}).seen || {};
       if (!(sn0.A === rr0 && sn0.B === rr0) && !(S.revealAt && Date.now() - S.revealAt > 6000)) return;
       var r0 = roundNo(), rung0 = ladderRung();
@@ -5537,7 +5561,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       }
     }
     else if (t === "pickround") {
-      if (isHost()) {
+      if (true) {
         var rn = parseInt(el.getAttribute("data-n"), 10);
         set("meta/rounds", rn);
         if (LENGTHS[rn]) set("meta/limitMs", LENGTHS[rn][2]);
@@ -5545,7 +5569,8 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       }
     }
     else if (t === "startgame") {
-      if (isHost()) {
+      /* مفيش صاحب غرفة: أي واحد فيهم يدوس ابدأ واللعبة بتبدأ عند الاتنين */
+      if (true) {
         var mm = meta() || {}, gsel = GAMES[mm.game] || GAMES.full;
         var rr = mm.rounds || gsel.rounds;
         S.panel = null; S.panelAt = null;
@@ -5669,9 +5694,21 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       S.soundMsg = aa ? ("الصوت شغال · حالة الصوت: " + aa.state) : "المتصفح مش سامح بالصوت خالص";
       S.renderKey = null; render();
     }
-    else if (t === "toggledock" || t === "openchat") {
-      S.view = "chat"; S.chatOpen = false; S.chatSeen = Date.now(); markSeen(); S.renderKey = null; render();
+    else if (t === "toggledock") {
+      /* نفس الزرار يفتح ويقفل: الشات لوحة تحت، مش شاشة كاملة */
+      S.dockOpen = !S.dockOpen;
+      if (S.dockOpen) { S.chatSeen = Date.now(); markSeen(); }
+      S.renderKey = null; render();
       var ml = app.querySelector('[data-t="msglist"]'); if (ml) ml.scrollTop = ml.scrollHeight;
+    }
+    else if (t === "openchat") {
+      var phc = phase();
+      if (phc === "play" || phc === "reveal" || phc === "rate" || phc === "result") {
+        S.dockOpen = true; S.chatSeen = Date.now(); markSeen(); S.renderKey = null; render();
+        var ml2 = app.querySelector('[data-t="msglist"]'); if (ml2) ml2.scrollTop = ml2.scrollHeight;
+      } else {
+        S.view = "chat"; S.chatSeen = Date.now(); markSeen(); S.renderKey = null; render();
+      }
     }
     else if (t === "togglestk") { S.stkBar = !S.stkBar; S.renderKey = null; render(); }
     else if (t === "closeinline") { S.inline = false; S.renderKey = null; render(); }
