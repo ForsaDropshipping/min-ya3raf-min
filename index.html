@@ -1982,6 +1982,31 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 }
 .screen .dock:not(.open) .sheetlist,
 .screen .dock:not(.open) .docknote { display: none !important; }
+
+/* ---- شاشة السلّم: صفوف الكشف، صندوق الإجابة، ومساحة الشاشة ---- */
+.lrung {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #FFFDF6; border: 3px solid var(--line, #14142B); border-radius: 16px;
+  box-shadow: 0 3px 0 var(--line, #14142B); padding: 10px 12px; margin: 6px 0 0;
+}
+.lrung b { flex: 0 0 auto; font-size: 14px; color: #4B4E76; }
+.lrung span {
+  flex: 1 1 auto; min-width: 0; text-align: left; font-weight: 800; font-size: 15px; color: #14142B;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lrung .oktag {
+  flex: 0 0 auto; font-style: normal; font-weight: 900; font-size: 12px; color: #0B6B4F;
+  background: #CFF5E7; border: 2px solid #0B6B4F; border-radius: 999px; padding: 1px 8px;
+}
+.screen[data-screen="ladder"] > .mid { flex: 1 1 auto; justify-content: center; gap: clamp(8px, 1.6vh, 14px); padding: clamp(4px, 1.6vh, 14px) 0; }
+.screen[data-screen="ladder"] .lrung { margin-top: 0; }
+.ladderin { display: flex; align-items: center; gap: 8px; padding: 0 2px; }
+.ladderin .input { flex: 1 1 auto; width: auto; min-width: 0; min-height: 48px; height: 48px; padding: 0 14px; border-radius: 14px; font-size: 15px; }
+.ladderin .btn { flex: 0 0 auto; width: auto; min-width: 92px; min-height: 48px; padding: 0 18px; font-size: 15px; }
+/* ---- نتيجة: العنوان فوق كارت الفايز من غير ما يتغطى ---- */
+.screen.result .rgroup { justify-content: flex-start; overflow-y: auto; gap: 10px; padding-top: 18px; }
+.screen.result .rtitle { flex: 0 0 auto; min-height: 22px; position: relative; z-index: 3; }
+.screen.result .winhero { flex: 0 0 auto; }
 </style>
 </head>
 <body>
@@ -2249,7 +2274,8 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       '<path d="M14 10h44a8 8 0 0 1 8 8v20a8 8 0 0 1-8 8H30l-10 9v-9h-6a8 8 0 0 1-8-8V18a8 8 0 0 1 8-8z" fill="#FFF6E0"/>' +
       '<path d="M31 20c0-4 3-6 6-6s6 2 6 6c0 5-6 5-6 9" fill="none" stroke-width="3"/>' +
       '<circle cx="37" cy="36" r="2" fill="#141225" stroke="none"/>' +
-      '<path d="M74 24a9 9 0 1 1 4 8v4h-4z" fill="#FFD98A"/><path d="M76 40v6" stroke-width="3"/>' +
+      '<path d="M82 14a11 11 0 0 1 7 19c-1 1-2 2-2 4h-10c0-2-1-3-2-4a11 11 0 0 1 7-19z" fill="#FFD98A"/>' +
+      '<path d="M78 41h9" stroke-width="3"/><path d="M79 46h7" stroke-width="3"/>' +
       '</g>',
     iq: '<g stroke="#141225" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">' +
       '<path d="M40 14a16 16 0 0 1 16 16c0 7-4 10-6 14H46c-2-4-6-7-6-14A16 16 0 0 1 40 14z" fill="#FFE9A8"/>' +
@@ -4369,8 +4395,8 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       : '<div class="ladderin"><input class="input" data-t="ladderin" placeholder="اكتب الكلمة…" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"><button class="btn btn-primary" data-t="laddersub">ابعت</button></div>';
     var giveBtn = '<button class="btn btn-ghost small" data-t="laddergive">' + (give[S.role] ? "مستني موافقة صاحبك على الاستسلام" : "نستسلم؟") + '</button>';
     return head + '<div class="mid">' + clueCard +
-      '<div class="hint">' + (mine ? 'إجابتك: ' + esc(mine.text) : 'الدليل ' + ar(rung + 1) + ' من ١٠ — كل ما تنزل بيبقى أوضح والنقط بتقل') + '</div></div>' +
-      mePart + giveBtn + chatBar() + '</div>';
+      '<div class="hint">' + (mine ? 'إجابتك: ' + esc(mine.text) : 'الدليل ' + ar(rung + 1) + ' من ١٠ — كل ما تنزل بيبقى أوضح والنقط بتقل') + '</div>' +
+      mePart + '</div>' + giveBtn + chatBar() + '</div>';
   }
 
   function screenReveal() {
@@ -5058,7 +5084,7 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     if (S.confirmExit) html += confirmExitBox();
     var _cs = captureChatState();
     app.innerHTML = html;
-    if (S.role && p !== "result" && p !== "play" && p !== "reveal" && p !== "rate") {
+    if (S.role && p !== "result" && p !== "play" && p !== "reveal" && p !== "rate" && p !== "ladder") {
       var _un = unread();
       app.insertAdjacentHTML("beforeend", '<button class="chatfab" data-t="openchat" aria-label="الشات">💬' +
         (_un ? '<span class="cbadge">' + (_un > 9 ? "9+" : _un) + '</span>' : "") + '</button>');
