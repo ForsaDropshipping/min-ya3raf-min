@@ -2040,6 +2040,7 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 .whorev.a { border-color: var(--a); }
 .whorev.b { border-color: var(--b); }
 .whorev > b { font-size: 13px; }
+.whowrap { flex: 0 0 auto; }
 .wrline { display: flex; align-items: center; gap: 6px; font-size: 12px; width: 100%; justify-content: center; }
 .wrline span { color: #6A6E96; }
 .wrline b { font-size: 13px; }
@@ -4780,7 +4781,7 @@ window.WHO = (window.WHO || []).concat([
       var line = !bothPicked ? "واحد مجاوبش" : (gotA && gotB ? "الاتنين توقّعوا صح" : gotA ? nameOf("A") + " توقّع صح" : gotB ? nameOf("B") + " توقّع صح" : "محدش توقّع صح");
       return '<div class="screen reveal" data-screen="reveal">' + topbar() +
         '<div class="rq">' + esc(qq.q) + '</div>' +
-        '<div class="stampwrap"><div class="whorevrow">' + whoHalf("A") + whoHalf("B") + '</div></div>' +
+        '<div class="stampwrap whowrap"><div class="whorevrow">' + whoHalf("A") + whoHalf("B") + '</div></div>' +
         '<div class="verdict"><div class="vline">' + esc(line) + '</div>' +
         pchips([["A", gotA ? 1 : 0], ["B", gotB ? 1 : 0]]) + '</div>' +
         nextHint() +
