@@ -3613,13 +3613,20 @@ window.WHO = (window.WHO || []).concat([
     if (kind === "who") {
       var allW = (window.WHO || []).map(function (w) { return w.id; });
       var seenW = seenGet().filter(function (id) { return allW.indexOf(id) >= 0; });
+      /* دورة جديدة بتبدأ بس لما مفيش ولا سؤال مشوفتوش */
+      if (seenW.length >= allW.length) { seenW = []; S.exhausted = true; }
+      else S.exhausted = false;
       var freshW = shuffle(allW.filter(function (id) { return seenW.indexOf(id) < 0; }));
       var wid = freshW.slice(0, n);
       if (wid.length < n) {
+        /* آخر شوية في الدورة بيتقدّموا كلهم الأول، والباقي من دورة جديدة —
+           فمفيش سؤال بيتكرر قبل ما آخر سؤال مشوفتوش يتقدّم */
+        var restW = shuffle(allW.filter(function (id) { return wid.indexOf(id) < 0; }));
+        wid = wid.concat(restW.slice(0, n - wid.length));
+        seenW = [];
         S.exhausted = true;
-        wid = wid.concat(shuffle(allW.filter(function (id) { return wid.indexOf(id) < 0; })).slice(0, n - wid.length));
-      } else S.exhausted = false;
-      seenSave(seenGet().concat(wid));
+      }
+      seenSave(seenW.concat(wid));
       return wid;
     }
     if (kind === "ladder") {
