@@ -2947,8 +2947,6 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
     { id: "ladder", name: "خليك لمّاح", game: "ladder", dot: "#9B7BFF", desc: "دليل ورا دليل — اللي يعرف الأول يكسب" },
     { id: "quiz", name: "مين يعرف مين", game: "full", dot: "#FFC53D",
       desc: "سؤال واحد بيوصلكم الاتنين في نفس اللحظة، وكل واحد يجاوب لوحده." },
-    { id: "who", name: "مين فينا؟", game: "who", dot: "#FF6FB5",
-      desc: "جملة واحدة، تختاروا واحد منكم، وكل اتفاق بينكم بيكسبكم." },
     { id: "mcq", name: "اختار من أربعة", game: "mcq", dot: "#FF9F1C",
       desc: "سؤال وأربع اختيارات، كل واحد يختار لوحده، والإجابة الصح بتكسب." },
     { id: "tf", name: "صح ولا غلط", game: "tf", dot: "#FF6FB5",
@@ -3317,16 +3315,20 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
 
   /* ---------------- اختيار الأسئلة ---------------- */
   /* الأسئلة اللي اتلعبت قبل كده بتتحفظ على الجهاز لنفس اللاعبين */
-  function pairKey() {
-    if (S.solo) return "solo";
-    var a = String(nameOf("A") || "").trim().toLowerCase(), b = String(nameOf("B") || "").trim().toLowerCase();
-    return [a, b].sort().join("|") || "pair";
+  /* الأسئلة اللي اتلعبت بتتحفظ على الجهاز نفسه، مش على اسم اللاعبين:
+     الاسم بيتغير وبيتكتب متأخر، فالمفتاح القديم كان بيبدأ من الصفر كل مرة
+     والعجلة ترجع لنفس الأسئلة. دلوقتي المفتاح للجهاز ولكل بنك لوحده. */
+  function seenKind() {
+    try {
+      var k = gameKind();
+      return (k === "who" || k === "ladder" || k === "cw" || k === "mcq" || k === "number") ? k : "quiz";
+    } catch (e) { return "quiz"; }
   }
   function seenGet() {
-    try { var v = JSON.parse(localStorage.getItem("mq_seen_" + pairKey()) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+    try { var v = JSON.parse(localStorage.getItem("mq_seen2_" + seenKind()) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
   function seenSave(arr) {
-    try { localStorage.setItem("mq_seen_" + pairKey(), JSON.stringify(arr.slice(-1500))); } catch (e) {}
+    try { localStorage.setItem("mq_seen2_" + seenKind(), JSON.stringify(arr.slice(-2000))); } catch (e) {}
   }
 
   function pickQuestions(n, cats, kind) {
@@ -3393,7 +3395,9 @@ window.CW = {"version":1,"puzzles":[{"id":"cw01","size":7,"grid":["..جوافه"
       ids = [FORCE_Q].concat(ids.filter(function (id) { return id !== FORCE_Q; }));
       return ids;
     }
-    seenSave(seen.concat(ids));
+    /* خلصنا كل أسئلة البنك: بنبدأ دورة جديدة من غير ما نكرر اللي في إيدنا */
+    if (exhausted) seenSave(ids.slice());
+    else seenSave(seen.concat(ids));
     S.exhausted = exhausted;
     return ids;
   }
