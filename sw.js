@@ -1,59 +1,101 @@
-/* سيرفس وركر — نسخة 9
-   الهدف: اللعبة تفتح من غير نت، وأي تحديث جديد يوصل من غير ما الكاش القديم يمسكه */
-const CACHE = "mq-v10";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+/* سيرفس وركر — نسخة 11
+   اللعبة كلها في index.html، فالكاش القديم هو اللي كان بيخلّي النسخة القديمة شغالة.
+   القاعدة هنا:
+   1) المستند بيتجاب من الشبكة الأول دايمًا (no-store)، فلو في نت بتيجي أحدث نسخة.
+   2) الكاش بيتخزن باسم بصمة محتوى الملف (SHA-256)، فأي تعديل بيعمل كاش جديد
+      ويمسح اللي قبله. مفيش «نسخة محفوظة من أول تثبيت» بتفضل للأبد.
+   3) الكاش مالوش لازمة غير وقت انقطاع النت.
+*/
+const SHELL_CACHE = "mq-shell-v11";
+const SHELL = ["./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const DOC_PREFIX = "mq-doc-";
+const DOC_KEY = "./index.html";
 
-self.addEventListener("install", (e) => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then((c) => Promise.all(SHELL.map((u) => c.add(u).catch(() => {}))))
-      .then(() => self.skipWaiting())
-      .catch(() => {})
-  );
+async function hashText(text) {
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).slice(0, 10).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  } catch (e) {
+    /* لو المتصفح مش سامح بـ crypto.subtle: الطول على الأقل بيتغير مع التعديل */
+    return "len" + text.length;
+  }
+}
+
+self.addEventListener("install", function (e) {
+  e.waitUntil((async function () {
+    try {
+      const c = await caches.open(SHELL_CACHE);
+      await Promise.all(SHELL.map(function (u) { return c.add(u).catch(function () {}); }));
+    } catch (e) {}
+    try { await self.skipWaiting(); } catch (e) {}
+  })());
 });
 
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-      .catch(() => {})
-  );
+self.addEventListener("activate", function (e) {
+  e.waitUntil((async function () {
+    try {
+      const keys = await caches.keys();
+      /* كواشي النسخ القديمة (mq-v9, mq-v10, …) بتتمسح */
+      await Promise.all(keys.filter(function (k) {
+        return k !== SHELL_CACHE && k.indexOf(DOC_PREFIX) !== 0;
+      }).map(function (k) { return caches.delete(k); }));
+    } catch (e) {}
+    try { await self.clients.claim(); } catch (e) {}
+  })());
 });
 
-self.addEventListener("message", (e) => {
+self.addEventListener("message", function (e) {
   if (e.data === "skip-waiting") self.skipWaiting();
 });
 
-self.addEventListener("fetch", (e) => {
+/* بنحفظ نسخة المستند تحت اسم بصمتها، وبعدها بنمسح أي نسخة تانية */
+async function saveDoc(res) {
+  const text = await res.clone().text();
+  const name = DOC_PREFIX + (await hashText(text));
+  const c = await caches.open(name);
+  await c.put(DOC_KEY, new Response(text, {
+    status: 200,
+    headers: { "content-type": "text/html; charset=utf-8" }
+  }));
+  const keys = await caches.keys();
+  await Promise.all(keys.filter(function (k) {
+    return k.indexOf(DOC_PREFIX) === 0 && k !== name;
+  }).map(function (k) { return caches.delete(k); }));
+}
+
+self.addEventListener("fetch", function (e) {
   const req = e.request;
   if (req.method !== "GET") return;
-  const url = new URL(req.url);
+  let url;
+  try { url = new URL(req.url); } catch (er) { return; }
   if (url.origin !== location.origin) return;
 
-  /* التنقل بين الصفحات: الشبكة الأول، والكاش بس لو مفيش نت */
   if (req.mode === "navigate") {
-    e.respondWith(
-      fetch(req, { cache: "no-store" })
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put("./index.html", copy)).catch(() => {});
-          return res;
-        })
-        .catch(() => caches.match("./index.html").then((h) => h || caches.match("./")))
-    );
+    e.respondWith((async function () {
+      try {
+        const res = await fetch(req, { cache: "no-store" });
+        if (res && res.ok) { try { await saveDoc(res); } catch (er) {} }
+        return res;
+      } catch (er) {
+        const hit = await caches.match(DOC_KEY);
+        if (hit) return hit;
+        return new Response("مفيش نت ومفيش نسخة محفوظة. افتح اللعبة وأنت متصل مرة واحدة.", {
+          status: 503,
+          headers: { "content-type": "text/plain; charset=utf-8" }
+        });
+      }
+    })());
     return;
   }
 
-  /* ملفات ثابتة: الكاش الأول عشان السرعة، والتحميل بيتحدّث مع كل نسخة جديدة */
-  e.respondWith(
-    caches.match(req).then((hit) => {
-      if (hit) return hit;
-      return fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
-        return res;
-      });
-    })
-  );
+  /* الأيقونات والمانيفست: من الكاش، والتحديث في الخلفية */
+  e.respondWith((async function () {
+    const hit = await caches.match(req, { cacheName: SHELL_CACHE });
+    if (hit) return hit;
+    const res = await fetch(req);
+    if (res && res.ok) {
+      try { const c = await caches.open(SHELL_CACHE); c.put(req, res.clone()).catch(function () {}); } catch (er) {}
+    }
+    return res;
+  })());
 });
