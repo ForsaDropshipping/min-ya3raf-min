@@ -1,0 +1,13 @@
+{
+  "name": "min-ya3raf-min",
+  "private": true,
+  "version": "1.0.0",
+  "description": "مين يعرف مين — لعبة أسئلة بين اتنين، ملف واحد static",
+  "scripts": {
+    "test": "node test/play.mjs",
+    "test:local": "node test/play.mjs http://localhost:8080/"
+  },
+  "devDependencies": {
+    "puppeteer": "^23.0.0"
+  }
+}
